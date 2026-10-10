@@ -131,13 +131,13 @@ jobs:
           Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force
           Import-Module PSScriptAnalyzer -RequiredVersion 1.25.0
           Import-Module Pester -RequiredVersion 5.7.1
-          foreach ($path in @('tools/WindowsSigning.psm1', 'tools/WindowsSigning.Tests.ps1'))
+          foreach ($path in @('tools/WindowsSigning.psm1', 'tools/WindowsSigning.Tests.ps1', 'tools/VelopackSigning.Tests.ps1'))
           {
              $findings = @(Invoke-ScriptAnalyzer -Path $path -Settings configs/shell/PSScriptAnalyzerSettings.psd1)
              if ($findings.Count -gt 0) { $findings | Format-Table; throw "Script analysis failed: $path" }
           }
           $configuration = New-PesterConfiguration
-          $configuration.Run.Path = 'tools/WindowsSigning.Tests.ps1'
+          $configuration.Run.Path = @('tools/WindowsSigning.Tests.ps1', 'tools/VelopackSigning.Tests.ps1')
           $configuration.Run.Exit = $true
           Invoke-Pester -Configuration $configuration
 
