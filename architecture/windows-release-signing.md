@@ -40,7 +40,10 @@ at `http://timestamp.acs.microsoft.com` are mandatory when signing is enabled.
 ## Caller inputs and artifact order
 
 Set `sign: true` and a newline-separated `signing-files` list. Every pattern must
-match; missing binaries fail rather than quietly omitting a signature. For NuGet,
+match; missing binaries fail rather than quietly omitting a signature.
+Owned and preserved `.exe`/`.dll` headers must parse before a catalog is written;
+hash preservation cannot prove an already corrupt source is executable. MSI/MSIX
+use their package/signature validation paths rather than PE parsing. For NuGet,
 use exact checkout-relative built DLL paths. For Velopack, use publish-relative
 paths such as `app/MyApp.exe`, `app/MyApp.dll`, `app/MyApp.Core.dll` and
 `cli/myapp.exe`. Include all owned modules. Exclude third-party dependencies.
