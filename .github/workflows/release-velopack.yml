@@ -26,7 +26,7 @@
 #            app unpackaged and self-contained, and the optional CLI as a single file.
 #   package  (Windows, environment `release`): optionally Authenticode-sign the
 #            published binaries with Azure Trusted Signing over OIDC (input `sign`,
-#            off until exception EX-0002 closes), download the previous release on the
+#            enabled after repository signing verification), download the previous release on the
 #            same channel as the delta baseline, `vpk pack` (which signs Setup.exe with
 #            the same identity when `sign` is on), and zip the CLI. Only this build's
 #            Velopack assets (from assets.<channel>.json) are kept, with a
@@ -333,12 +333,12 @@ jobs:
       - name: Prepare owned binary signing catalog
         if: inputs.sign
         id: signing
-        uses: KofTwentyTwo/standards/.github/actions/windows-signing@b5ab18cba211ac7bfc381b60356c4af03ca4a38e # unreleased signing helpers
+        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4dfde0976a59f3a2b07b974444e837574310c083 # unreleased signing helpers
         with:
           operation: prepare
           root: publish
           signing-files: ${{ inputs.signing-files }}
-          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT }}
+          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT || vars.TRUSTED_SIGNING_SUBJECT }}
           preserve-other-binaries: "true"
 
       - name: Require verified Azure signing configuration
@@ -351,7 +351,7 @@ jobs:
           ARTIFACT_SIGNING_ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT || vars.TRUSTED_SIGNING_ENDPOINT }}
           ARTIFACT_SIGNING_ACCOUNT: ${{ vars.ARTIFACT_SIGNING_ACCOUNT || vars.TRUSTED_SIGNING_ACCOUNT }}
           ARTIFACT_SIGNING_PROFILE: ${{ vars.ARTIFACT_SIGNING_PROFILE || vars.TRUSTED_SIGNING_PROFILE }}
-          ARTIFACT_SIGNING_SUBJECT: ${{ vars.ARTIFACT_SIGNING_SUBJECT }}
+          ARTIFACT_SIGNING_SUBJECT: ${{ vars.ARTIFACT_SIGNING_SUBJECT || vars.TRUSTED_SIGNING_SUBJECT }}
         run: |
           foreach ($name in @('AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_SUBSCRIPTION_ID', 'ARTIFACT_SIGNING_ENDPOINT', 'ARTIFACT_SIGNING_ACCOUNT', 'ARTIFACT_SIGNING_PROFILE', 'ARTIFACT_SIGNING_SUBJECT'))
           {
@@ -395,11 +395,11 @@ jobs:
 
       - name: Verify signed binaries and preserved dependencies
         if: inputs.sign
-        uses: KofTwentyTwo/standards/.github/actions/windows-signing@b5ab18cba211ac7bfc381b60356c4af03ca4a38e # unreleased signing helpers
+        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4dfde0976a59f3a2b07b974444e837574310c083 # unreleased signing helpers
         with:
           operation: verify
           manifest: ${{ steps.signing.outputs.manifest }}
-          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT }}
+          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT || vars.TRUSTED_SIGNING_SUBJECT }}
 
       # vpk signs what it adds (Setup.exe and the update stub) with the same identity,
       # reading this metadata file and the Azure CLI login above.
@@ -510,12 +510,12 @@ jobs:
 
       - name: Verify final installer, portable, full update and CLI assets
         if: inputs.sign
-        uses: KofTwentyTwo/standards/.github/actions/windows-signing@b5ab18cba211ac7bfc381b60356c4af03ca4a38e # unreleased signing helpers
+        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4dfde0976a59f3a2b07b974444e837574310c083 # unreleased signing helpers
         with:
           operation: verify-distribution
           directory: release
           manifest: ${{ steps.signing.outputs.manifest }}
-          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT }}
+          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT || vars.TRUSTED_SIGNING_SUBJECT }}
 
       # Verification precedes upload, SBOM attestations, hashes and provenance.
       - name: Upload signed app output for its SBOM

@@ -29,8 +29,8 @@ Set these environment variables using verified deployed values:
 | `ARTIFACT_SIGNING_PROFILE` | Existing active profile name |
 | `ARTIFACT_SIGNING_SUBJECT` | Profile certificate's verified subject |
 
-Velopack callers can retain legacy `TRUSTED_SIGNING_ENDPOINT`, `_ACCOUNT` and
-`_PROFILE` names; the new names take precedence. The verified subject is required.
+Callers can retain legacy `TRUSTED_SIGNING_ENDPOINT`, `_ACCOUNT`, `_PROFILE` and
+`_SUBJECT` names; the new names take precedence. The verified subject is required.
 Both builders use official full-SHA-pinned `azure/login` v3 and
 `azure/artifact-signing-action` v2, Windows runners and `AzureCliCredential` only.
 Signing jobs run in `release` with `contents: read` and `id-token: write`. No
@@ -74,3 +74,18 @@ Run `signtool verify /pa /all /v` on final installers and extracted shipped bina
 Record publisher, trust, timestamp, exact artifact hashes and the CI run. An active
 profile, a mocked test or a signed Microsoft tool does not prove an application's
 signing works. Retain any signing exception until real end-to-end evidence exists.
+
+## Prepared rollout
+
+This implementation is prepared against published standards v1.0.0. Preserve that
+release's metadata, policy changes and signing evidence. Its released Velopack
+path lacks the explicit owned-file catalog and its NuGet path lacks these signing
+inputs, so it is not sufficient for an AppKit caller that requires them.
+
+The prepared workflows reference helper snapshot `4dfde0976a59f3a2b07b974444e837574310c083`,
+which includes the final missing-dependency checks. These references remain
+unreleased placeholders until the reviewed helper commit is available on GitHub
+and the completed builder is published with its proper version comment. Verify
+that exact helper revision, not an older catalog implementation. Keep consumer
+publication blocked until the reviewed builder is published, pinned and proven
+with representative signed artifacts. Local tests do not authorize rollout.

@@ -199,11 +199,11 @@ jobs:
       - name: Prepare owned binary signing catalog
         if: inputs.sign
         id: signing
-        uses: KofTwentyTwo/standards/.github/actions/windows-signing@b5ab18cba211ac7bfc381b60356c4af03ca4a38e # unreleased signing helpers
+        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4dfde0976a59f3a2b07b974444e837574310c083 # unreleased signing helpers
         with:
           operation: prepare
           signing-files: ${{ inputs.signing-files }}
-          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT }}
+          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT || vars.TRUSTED_SIGNING_SUBJECT }}
 
       - name: Require verified Azure signing configuration
         if: inputs.sign
@@ -212,10 +212,10 @@ jobs:
           AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
           AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
           AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-          ARTIFACT_SIGNING_ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
-          ARTIFACT_SIGNING_ACCOUNT: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
-          ARTIFACT_SIGNING_PROFILE: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
-          ARTIFACT_SIGNING_SUBJECT: ${{ vars.ARTIFACT_SIGNING_SUBJECT }}
+          ARTIFACT_SIGNING_ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT || vars.TRUSTED_SIGNING_ENDPOINT }}
+          ARTIFACT_SIGNING_ACCOUNT: ${{ vars.ARTIFACT_SIGNING_ACCOUNT || vars.TRUSTED_SIGNING_ACCOUNT }}
+          ARTIFACT_SIGNING_PROFILE: ${{ vars.ARTIFACT_SIGNING_PROFILE || vars.TRUSTED_SIGNING_PROFILE }}
+          ARTIFACT_SIGNING_SUBJECT: ${{ vars.ARTIFACT_SIGNING_SUBJECT || vars.TRUSTED_SIGNING_SUBJECT }}
         run: |
           foreach ($name in @('AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_SUBSCRIPTION_ID', 'ARTIFACT_SIGNING_ENDPOINT', 'ARTIFACT_SIGNING_ACCOUNT', 'ARTIFACT_SIGNING_PROFILE', 'ARTIFACT_SIGNING_SUBJECT'))
           {
@@ -234,9 +234,9 @@ jobs:
         if: inputs.sign
         uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
         with:
-          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
-          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
-          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT || vars.TRUSTED_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT || vars.TRUSTED_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE || vars.TRUSTED_SIGNING_PROFILE }}
           files-catalog: ${{ steps.signing.outputs.catalog }}
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
@@ -255,11 +255,11 @@ jobs:
 
       - name: Verify signed binaries
         if: inputs.sign
-        uses: KofTwentyTwo/standards/.github/actions/windows-signing@b5ab18cba211ac7bfc381b60356c4af03ca4a38e # unreleased signing helpers
+        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4dfde0976a59f3a2b07b974444e837574310c083 # unreleased signing helpers
         with:
           operation: verify
           manifest: ${{ steps.signing.outputs.manifest }}
-          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT }}
+          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT || vars.TRUSTED_SIGNING_SUBJECT }}
 
       - name: Pack
         shell: pwsh
@@ -269,12 +269,12 @@ jobs:
 
       - name: Verify the exact binaries shipped in NuGet packages
         if: inputs.sign
-        uses: KofTwentyTwo/standards/.github/actions/windows-signing@b5ab18cba211ac7bfc381b60356c4af03ca4a38e # unreleased signing helpers
+        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4dfde0976a59f3a2b07b974444e837574310c083 # unreleased signing helpers
         with:
           operation: verify-distribution
           directory: artifacts/nuget
           manifest: ${{ steps.signing.outputs.manifest }}
-          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT }}
+          expected-subject: ${{ vars.ARTIFACT_SIGNING_SUBJECT || vars.TRUSTED_SIGNING_SUBJECT }}
 
       # Maps each package to the project folder whose packages.lock.json describes its
       # dependencies, for the SBOM job. Package ids come from the produced file names.
