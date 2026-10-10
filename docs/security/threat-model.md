@@ -73,7 +73,9 @@ trust boundaries change.
 
 - **Prepared AppKit signing extension, 2026-10-10:** Explicit owned-file selection
   excludes third-party binaries from re-signing, retains their hashes and requires
-  their presence in final archives. Final owned binaries and installers must pass
+  their presence in final archives. Catalog preparation parses owned/preserved
+  `.exe`/`.dll` headers before writes; already corrupt dependencies cannot pass
+  solely because hashes are unchanged. Final owned binaries and installers require
   publisher, trust, SHA256 and timestamp checks before upload or publication. The
   SignTool packaging wrapper preserves valid signatures and refuses invalid ones.
   NuGet signs before packing and checks embedded DLL bytes. Existing protected

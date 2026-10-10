@@ -333,7 +333,7 @@ jobs:
       - name: Prepare owned binary signing catalog
         if: inputs.sign
         id: signing
-        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4dfde0976a59f3a2b07b974444e837574310c083 # unreleased signing helpers
+        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4a7f028976163cb80730126eda1b029005803325 # unreleased signing helpers
         with:
           operation: prepare
           root: publish
@@ -395,7 +395,7 @@ jobs:
 
       - name: Verify signed binaries and preserved dependencies
         if: inputs.sign
-        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4dfde0976a59f3a2b07b974444e837574310c083 # unreleased signing helpers
+        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4a7f028976163cb80730126eda1b029005803325 # unreleased signing helpers
         with:
           operation: verify
           manifest: ${{ steps.signing.outputs.manifest }}
@@ -510,7 +510,7 @@ jobs:
 
       - name: Verify final installer, portable, full update and CLI assets
         if: inputs.sign
-        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4dfde0976a59f3a2b07b974444e837574310c083 # unreleased signing helpers
+        uses: KofTwentyTwo/standards/.github/actions/windows-signing@4a7f028976163cb80730126eda1b029005803325 # unreleased signing helpers
         with:
           operation: verify-distribution
           directory: release

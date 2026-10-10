@@ -85,8 +85,8 @@ release's metadata, policy changes and signing evidence. Its released Velopack
 path lacks the explicit owned-file catalog and its NuGet path lacks these signing
 inputs, so it is not sufficient for an AppKit caller that requires them.
 
-The prepared workflows reference helper snapshot `4dfde0976a59f3a2b07b974444e837574310c083`,
-which includes the final missing-dependency checks. These references remain
+The prepared workflows reference helper snapshot `4a7f028976163cb80730126eda1b029005803325`,
+which includes source PE parsing and final missing-dependency checks. These references remain
 unreleased placeholders until the reviewed helper commit is available on GitHub
 and the completed builder is published with its proper version comment. Verify
 that exact helper revision, not an older catalog implementation. Keep consumer
