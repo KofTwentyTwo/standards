@@ -20,6 +20,8 @@ Open and closed exceptions to the KofTwentyTwo standards. The process is in
 | [EX-0013](#ex-0013) | Open | K22-DEP-02 automated license classification | QRun-IO/qbit-printing, unmodified H2 2.4.240 only | 2027-04-30 or any H2 version/license change, whichever occurs first |
 | [EX-0014](#ex-0014) | Proposed, awaiting approval | K22-DEP-02 (Microsoft SDK terms and classification) | QRun-IO/qqq-print-agent, exact 15-package Windows SDK inventory below | 2027-04-30 or any reviewed version/license/scope change, whichever occurs first |
 | [EX-0015](#ex-0015) | Proposed, awaiting approval | K22-DEP-02 (build-tool license classification) | QRun-IO/qqq-print-protocol and QRun-IO/qqq-print-agent, development-only `uri-js` 4.4.1 only | 2027-04-30 or any `uri-js` version/license/scope change, whichever occurs first |
+| [EX-0016](#ex-0016) | Open | K22-REPO-11, K22-REPO-20, K22-REPO-21, K22-REPO-22, K22-REPO-30, K22-REPO-31, K22-REPO-32, K22-REPO-40, K22-REPO-41, K22-CI-01, K22-CI-10, K22-CI-11, K22-CI-12, K22-CI-13, K22-CI-14, K22-CI-15, K22-CI-16, K22-CI-17, K22-CI-18, K22-CI-20, K22-CI-21, K22-CI-22, K22-CI-23, K22-CI-24, K22-CI-30 (GitHub forge controls, Scorecard badge, GitHub Actions reusable workflows, and GitHub-hosted runners) | QRun-IO/qqq-ios | 2027-06-12; review 2027-03-12 |
+| [EX-0017](#ex-0017) | Open | K22-CODE-SH-03, K22-CODE-TS-01 (dev-harness shell script length and build-tool `.mjs` 2-space layout) | QRun-IO/qqq-ios | 2027-06-12; review 2027-03-12 |
 
 ## EX-0001
 
@@ -430,3 +432,36 @@ Additional evidence: [resolved dependency-review failure](https://github.com/QRu
 - **Review date:** 2027-01-31.
 
 Evidence: failed `pr / dependency-review` runs on [qqq-print-protocol#16](https://github.com/QRun-IO/qqq-print-protocol/pull/16) and [qqq-print-agent#18](https://github.com/QRun-IO/qqq-print-agent/pull/18) (only this license finding remained), [SPDX BSD-2-Clause-Views](https://spdx.org/licenses/BSD-2-Clause-Views.html), [pinned reusable workflow](https://github.com/KofTwentyTwo/standards/blob/fdf5ed029603c938615a32b1beca3628b8787945/.github/workflows/pr.yml), [version-ignoring package matcher](https://github.com/actions/dependency-review-action/blob/a1d282b36b6f3519aa1f3fc636f609c47dddb294/src/purl.ts).
+
+## EX-0016
+
+**Self-hosted Gitea forge and self-hosted Apple Silicon macOS runner for QQQ iOS**
+
+- **Requirements:** `K22-REPO-11` (OpenSSF Scorecard badge for GitHub repositories), `K22-REPO-20` to `K22-REPO-41` (GitHub-hosted repository rulesets, native GitHub security settings, and GitHub immutable releases), `K22-CI-01`, `K22-CI-10` to `K22-CI-24`, and `K22-CI-30` (GitHub Actions reusable workflows and GitHub-hosted runners, including `K22-CI-17`).
+- **Scope:** `QRun-IO/qqq-ios` only.
+- **Reason:** `QRun-IO/qqq-ios` is hosted on self-hosted Gitea (`git.kof22.com`) and requires Xcode 27 / iOS 27 Simulator execution on Apple Silicon macOS hardware (`qqq-macos-arm64`) that runs full Swift 6 builds, `QQQCore` coverage, E2E test servers, and multi-shard iPhone/iPad UI test suites directly on owned local macOS runners.
+- **Risk:** GitHub-only controls (GitHub ruleset API verification, CodeQL default setup, GitHub Dependabot, GitHub OIDC SLSA L3 attestations, and ephemeral GitHub-hosted macOS VMs) are not available directly on Gitea; a self-hosted macOS runner persists host state between jobs unless isolated and restricted to trusted pushes.
+- **Compensating controls:**
+  - Gitea CI triggers on `push` only (never untrusted fork `pull_request` events), uses SHA-pinned shared workflows with minimal permissions, and shuts down/cleans simulator state on exit;
+  - every portable `KofTwentyTwo/standards` v1.2.1 gate runs directly in `QRun-IO/qqq-ios` CI: Swift 6 strict concurrency with warnings-as-errors, `swift-format --strict`, `swiftlint --strict` and `swiftlint analyze`, 100% `QQQCore` line coverage + 80% PR diff coverage, bounded untrusted-input parser fuzzing, locked-mode SwiftPM/`xcodebuild` resolution, `gitleaks` full-history secret scanning, Trivy SCA, OSV-Scanner malware checks, `zizmor`, `actionlint`, `shellcheck`, `shfmt`, `ruff`, and `pyright`;
+  - commits are signed and carry DCO `Signed-off-by:` trailers (preserved on squash-merges), every PR requires an independent code review before merge, and TestFlight/App Store distribution uses Apple's authorized signing pipeline without committing signing assets or secrets.
+- **Expires:** 2027-06-12, or when `QRun-IO/qqq-ios` migrates to GitHub Actions reusable workflows, whichever occurs first.
+- **Owner:** James Maes, maintainer of `QRun-IO/qqq-ios`.
+- **Review date:** 2027-03-12.
+
+## EX-0017
+
+**Dev-harness shell script length and build-tool `.mjs` 2-space layout in QQQ iOS**
+
+- **Requirements:** `K22-CODE-SH-03` (shell scripts beyond ~100 lines rewritten in a typed language) and `K22-CODE-TS-01` (Kingsrook 3-space + Allman layout via `configs/typescript/eslint.config.mjs`).
+- **Scope:** `QRun-IO/qqq-ios` only: development/CI/test-server shell harnesses under `scripts/` and `Tools/Demo/` (`demo.sh`, `test-servers.sh`, `update-spec.sh`, `authentik.sh`, `ci-scope.sh`, `test-ci-scope.sh`, `check-repo.sh`, `test-ui.sh`, `update-vectors.sh`, `test-sim-lock.sh`, `check-release-build.sh`, `record-fixtures.sh`, `sim-lock.sh`, `Tools/Demo/check-schedule.sh`) and build/fixture/spec-merge `.mjs` helpers under `Tools/`. No Swift application or package source file is covered.
+- **Reason:** these scripts are internal developer, fixture, and local test-server harnesses (never shipped in the iOS application bundle). Splitting the existing containerized demo/test-server harnesses into a new language or reformatting 31 existing `.mjs` helper files prior to v1.0 creates high churn across working test infrastructure without improving application security or user-facing quality.
+- **Risk:** longer Bash scripts and inconsistent 2-space JS formatting in build tooling can be harder to maintain; no runtime or security risk to the shipped iOS application.
+- **Compensating controls:**
+  - `shellcheck` (`.shellcheckrc`), `shfmt` (3-space + Allman via `.editorconfig`), and `set -euo pipefail` remain enforced on `scripts/*.sh` in CI;
+  - `scripts/parity-matrix.py` adopts full typing, `logging`, `ruff`, and `pyright`;
+  - `Tools/**/*.mjs` and `scripts/*.sh` remain covered by secret scanning (`gitleaks`), SCA (`Trivy`/`OSV-Scanner`), and lockfile enforcement (`package-lock.json`);
+  - this exception waives script length (`K22-CODE-SH-03`) and `Tools/**/*.mjs` layout (`K22-CODE-TS-01`) only, and waives no security, linting, or Swift coding standard.
+- **Expires:** 2027-06-12, or when the shell harnesses are refactored and `Tools/**/*.mjs` adopts `configs/typescript/eslint.config.mjs`, whichever occurs first.
+- **Owner:** James Maes, maintainer of `QRun-IO/qqq-ios`.
+- **Review date:** 2027-03-12.
