@@ -59,6 +59,19 @@ indent_size = 3
 [*.swift]
 indent_size = 3
 
+# Kotlin: ktlint_official layout at 3 spaces, no line limit (K22-CODE-08), no wildcard
+# imports (K22-CODE-14), trailing commas. Identical to configs/kotlin/.editorconfig.
+[*.{kt,kts}]
+indent_size = 3
+max_line_length = off
+ktlint_code_style = ktlint_official
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+ij_kotlin_name_count_to_use_star_import = 2147483647
+ij_kotlin_name_count_to_use_star_import_for_members = 2147483647
+ij_kotlin_packages_to_use_import_on_demand = unset
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
 [*.cs]
 #### Formatting (IDE0055 makes every rule below a build error) ####
 dotnet_diagnostic.IDE0055.severity = warning

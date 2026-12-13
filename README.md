@@ -4,6 +4,10 @@
 repository holds the policies, the coding standard, the reference architectures, and
 everything that enforces them: IDE and linter configs, security scanner configs,
 reusable GitHub Actions workflows, repository templates, and a conformance checker.
+**Gitea on [git.kof22.com](https://git.kof22.com) is the canonical forge**: its CI runs
+the shared Gitea Actions workflows in
+[`KofTwentyTwo/ci-workflows`](https://git.kof22.com/KofTwentyTwo/ci-workflows), and the
+standards cover repositories still hosted on GitHub alongside.
 
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](LICENSE-docs)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE)
@@ -76,11 +80,11 @@ flowchart TB
 | Use AI coding agents within the rules | [AI-assisted development](policies/ai-assisted-development.md) |
 | Configure how an agent session runs (instructions, autonomy, provenance) | [AI agent operations](standards/ai-agents.md) |
 | Write code in a given language | [Coding standard](standards/coding/README.md) and its language profiles |
-| Know what a repository must contain and how GitHub is configured | [Repository standard](standards/repository.md) |
+| Know what a repository must contain and how Gitea (or GitHub) is configured | [Repository standard](standards/repository.md) |
 | Know which CI checks gate a merge and how pipelines are secured | [CI/CD standard](standards/ci-cd.md) |
 | Know how much to test and how | [Testing standard](standards/testing.md) |
 | Add or update a dependency | [Dependency standard](standards/dependencies.md) |
-| Cut, sign, and verify a release | [Release standard](standards/releases.md) |
+| Cut, sign, and verify a release, or maintain an LTS line | [Release standard](standards/releases.md) |
 | Design a new app | [Reference architectures](architecture/README.md) |
 | See where KofTwentyTwo falls short, and why | [Exception register](exceptions/register.md) |
 | Map the standards to OpenSSF, NIST, SLSA | [Compliance crosswalks](compliance/README.md) |
@@ -170,10 +174,11 @@ instructions in each folder:
 | VS Code | [`configs/vscode/`](configs/vscode/README.md): settings and extensions |
 | Eclipse | [`configs/eclipse/`](configs/eclipse/README.md) |
 | Xcode | [`configs/swift/`](configs/swift/README.md) |
+| Android Studio (Kotlin) | [`configs/kotlin/`](configs/kotlin/README.md) |
 | Any editor | [`configs/editorconfig/`](configs/editorconfig/README.md) |
 
 The same files drive the command-line tools (`dotnet format`, Checkstyle, ESLint, ruff,
-rustfmt, golangci-lint, swift-format, ShellCheck, PSScriptAnalyzer, TFLint), so what the
+rustfmt, golangci-lint, swift-format, ktlint, detekt, ShellCheck, PSScriptAnalyzer, TFLint), so what the
 IDE does on save is what CI checks.
 
 ## Adopt the standards in a repository
@@ -182,7 +187,8 @@ IDE does on save is what CI checks.
 
 1. **Files.** Copy [`templates/repo/`](templates/repo) into the new repository and
    replace every `{{placeholder}}`: README, SECURITY, CONTRIBUTING, CODEOWNERS, pull
-   request and issue templates, `dependabot.yml`. Add `LICENSE` (MIT).
+   request and issue templates, `renovate.json` (Gitea) or `dependabot.yml` (GitHub).
+   Add `LICENSE` (MIT).
 2. **Formatting and lint.** Copy the `.editorconfig` and the configs for your language
    from [`configs/`](configs/README.md). Add the [`.gitattributes`](templates/repo) that
    normalizes line endings to LF.
@@ -194,14 +200,20 @@ IDE does on save is what CI checks.
    pre-commit run --all-files
    ```
 
-4. **Workflows.** Copy the callers from [`templates/workflows/`](templates/workflows)
-   into `.github/workflows/` and pin them to a release of this repository
-   ([below](#use-the-reusable-workflows)). Add your language's build-and-test workflow.
-5. **GitHub settings.** Configure the repository as the
-   [repository standard](standards/repository.md) describes: the `protect-main` and
-   `protect-release-tags` rulesets, squash-only merging, the security features
-   (private vulnerability reporting, secret scanning with push protection, Dependabot,
-   code scanning, immutable releases), and read-only Actions tokens.
+4. **Workflows.** On Gitea, add `.gitea/workflows/build.yaml` calling the shared
+   `pr-gates.yaml`, `security.yaml`, and your language's build workflow from
+   `KofTwentyTwo/ci-workflows` ([below](#use-the-reusable-workflows)). On GitHub, copy
+   the callers from [`templates/workflows/`](templates/workflows) into
+   `.github/workflows/` and pin them to a release of this repository. Add your
+   language's build-and-test commands.
+5. **Forge settings.** Configure the repository as the
+   [repository standard](standards/repository.md) describes. On Gitea: the `main`
+   branch protection rule (no direct or force pushes, signed commits, required status
+   checks, up-to-date branches), `v*` tag protection, squash-only merging, and Renovate.
+   On GitHub: the `protect-main` and `protect-release-tags` rulesets, squash-only
+   merging, the security features (private vulnerability reporting, secret scanning
+   with push protection, Dependabot, code scanning, immutable releases), and read-only
+   Actions tokens.
 6. **Assurance.** Complete `docs/security/assurance.json` and its evidence templates.
    Public Product repositories register their own Best Practices assessment and
    link the actual badge. Identify complex untrusted-input parsers; add their fuzz
@@ -227,8 +239,8 @@ pwsh ./tools/Test-RepoConformance.ps1 -Repository KofTwentyTwo/<repo> -LocalPath
 Then work through the FAILs in this order, one pull request each, so every step is
 small and reviewable:
 
-1. GitHub settings and rulesets (no code change).
-2. Security workflows (`pr-gates`, `security`, `codeql`) and Dependabot.
+1. Forge settings: Gitea branch and tag protection, or GitHub rulesets (no code change).
+2. Security workflows (`pr-gates`, `security`, CodeQL) and Renovate or Dependabot.
 3. Required files (SECURITY, CONTRIBUTING, README sections).
 4. Formatting: apply the language config and let the formatter rewrite the code in a
    single commit (for .NET, `dotnet format` fixes almost everything); renormalize line
@@ -237,8 +249,17 @@ small and reviewable:
 
 ## Use the reusable workflows
 
-The shared workflows live in [`.github/workflows/`](.github/workflows) and are called
-from each repository:
+**Gitea (canonical).** Repositories on git.kof22.com call the shared Gitea Actions
+workflows in [`KofTwentyTwo/ci-workflows`](https://git.kof22.com/KofTwentyTwo/ci-workflows)
+from `.gitea/workflows/`: `pr-gates.yaml` and `security.yaml` for the required gates,
+a language workflow (`maven.yaml`, `gradle.yaml`, `node.yaml`, `windows.yaml`, ...) for
+the build, and the versioned `release-*.yaml` workflows (`release-maven.yaml`,
+`release-qqq-all.yaml`, `release-node.yaml`, `release-dotnet.yaml`,
+`release-mobile.yaml`) on release tags. The [CI/CD standard](standards/ci-cd.md#shared-gitea-workflows)
+lists them, with a caller example and the pinning rules.
+
+**GitHub.** The shared workflows for repositories still on GitHub live in
+[`.github/workflows/`](.github/workflows) and are called from each repository:
 
 | Workflow | Jobs (status checks) | What it gates |
 | --- | --- | --- |
@@ -268,12 +289,20 @@ Then make the job names above required checks in the `protect-main` ruleset.
 ## Check a repository's conformance
 
 [`tools/Test-RepoConformance.ps1`](tools/Test-RepoConformance.ps1) evaluates every
-automatable requirement of the repository and CI/CD standards through the GitHub API
-and a local clone.
+automatable requirement of the repository and CI/CD standards through the forge API
+and a local clone. It reads the forge from the clone's `origin` remote (git.kof22.com is
+Gitea, github.com is GitHub; override with `-Forge`), checks `.gitea/workflows/` and
+`.github/workflows/`, and reports the detected project types (for example Kotlin/Gradle).
+Gitea settings are read with the token in `GITEA_TOKEN`; without one, or offline, those
+rows are UNKNOWN rather than failures.
 
 ```powershell
-# Full check: GitHub settings and rulesets plus the files in a local clone
-pwsh ./tools/Test-RepoConformance.ps1 -Repository KofTwentyTwo/AppKit -LocalPath ../AppKit
+# Full check on Gitea: branch and tag protection, merge settings, plus the local files
+$env:GITEA_TOKEN = '<read-only token>'
+pwsh ./tools/Test-RepoConformance.ps1 -Repository QRun-IO/qqq-android -LocalPath ../qqq-android
+
+# Full check on GitHub: settings and rulesets plus the files in a local clone
+pwsh ./tools/Test-RepoConformance.ps1 -Repository KofTwentyTwo/AppKit -LocalPath ../AppKit -Forge GitHub
 
 # Files only, no GitHub access needed (useful in CI and before the repo exists)
 pwsh ./tools/Test-RepoConformance.ps1 -LocalPath ../AppKit -StaticOnly
@@ -335,7 +364,8 @@ proposals, maintainer setup, publishing, verification, and local reproduction.
 | [`standards/`](standards) | Repository, CI/CD, testing, dependencies, releases, and [`coding/`](standards/coding) with one profile per language |
 | [`architecture/`](architecture) | Reference architectures |
 | [`configs/`](configs) | Files IDEs, formatters, linters, scanners, and hooks import |
-| [`.github/workflows/`](.github/workflows) | Reusable workflows (`pr.yml`, `security.yml`, `codeql.yml`) and this repository's own CI |
+| [`.gitea/workflows/`](.gitea/workflows) | This repository's own CI on Gitea (the canonical forge) |
+| [`.github/workflows/`](.github/workflows) | Reusable GitHub workflows (`pr.yml`, `security.yml`, `codeql.yml`) for repositories still on GitHub, and this repository's GitHub CI |
 | [`templates/`](templates) | Starter repository files, caller workflows, ADR, threat model, release checklist |
 | [`tools/`](tools) | The conformance checker |
 | [`compliance/`](compliance) | Crosswalks to OSPS Baseline, NIST SSDF, SLSA, OpenSSF Scorecard |

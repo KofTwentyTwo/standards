@@ -1,0 +1,119 @@
+# KofTwentyTwo detekt configuration (K22-CODE-KT-03) for detekt 1.23.x.
+#
+# Builds on detekt's default configuration: set `buildUponDefaultConfig = true` in the
+# Gradle plugin (or pass --build-upon-default-config to the CLI), so only the changes
+# from the defaults are listed here. Layout belongs to ktlint (K22-CODE-KT-01); detekt
+# checks correctness, null and coroutine safety, logging, and documentation.
+#
+# Rules marked (type resolution) report only from the type-resolving tasks:
+# `detektMain` / `detektTest` on the JVM, `detekt<Variant>` on Android.
+
+build:
+  maxIssues: 0
+  excludeCorrectable: false
+
+config:
+  validation: true
+  warningsAsErrors: true
+
+# K22-CODE-KT-11: KDoc on every public declaration (K22-CODE-09).
+comments:
+  UndocumentedPublicClass:
+    active: true
+  UndocumentedPublicFunction:
+    active: true
+  UndocumentedPublicProperty:
+    active: true
+
+complexity:
+  LongParameterList:
+    active: true
+    functionThreshold: 7
+    constructorThreshold: 10
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    active: true
+    threshold: 80
+    ignoreAnnotated: ['Composable']
+
+# K22-CODE-KT-06: structured concurrency.
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+  InjectDispatcher:
+    active: true
+  RedundantSuspendModifier:
+    active: true
+  SleepInsteadOfDelay:
+    active: true
+  SuspendFunWithCoroutineScopeReceiver:
+    active: true
+  SuspendFunWithFlowReturnType:
+    active: true
+
+# K22-CODE-20: errors are never swallowed.
+exceptions:
+  NotImplementedDeclaration:
+    active: true
+  ObjectExtendsThrowable:
+    active: true
+  PrintStackTrace:
+    active: true
+  SwallowedException:
+    active: true
+  TooGenericExceptionCaught:
+    active: true
+
+naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated: ['Composable']
+
+# K22-CODE-KT-05: strict null safety.
+potential-bugs:
+  CastToNullableType:
+    active: true
+  DontDowncastCollectionTypes:
+    active: true
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: true
+  MapGetWithNotNullAssertionOperator:
+    active: true
+  NullableToStringCall:
+    active: true
+  UnsafeCallOnNullableType:
+    active: true
+  UnsafeCast:
+    active: true
+
+style:
+  # K22-CODE-KT-10: no console output or stack traces in production code
+  # (type resolution).
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: 'use the project logger, never the console (K22-CODE-KT-10)'
+        value: 'kotlin.io.print'
+      - reason: 'use the project logger, never the console (K22-CODE-KT-10)'
+        value: 'kotlin.io.println'
+      - reason: 'use the project logger, never the console (K22-CODE-KT-10)'
+        value: 'java.io.PrintStream.println'
+      - reason: 'log the exception through the project logger (K22-CODE-KT-10)'
+        value: 'java.lang.Throwable.printStackTrace'
+  # K22-CODE-KT-09: Keystore-backed encryption replaces the deprecated security-crypto.
+  ForbiddenImport:
+    active: true
+    imports:
+      - reason: 'deprecated; encrypt with an Android Keystore AES-GCM key (K22-CODE-KT-09)'
+        value: 'androidx.security.crypto.*'
+  # K22-CODE-08: no line-length limit.
+  MaxLineLength:
+    active: false
+  UnusedPrivateMember:
+    active: true
+    ignoreAnnotated: ['Preview']
+  # K22-CODE-14: no wildcard imports, not even java.util.
+  WildcardImport:
+    active: true
+    excludeImports: []

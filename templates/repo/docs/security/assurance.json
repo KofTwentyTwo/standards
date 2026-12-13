@@ -11,7 +11,7 @@
       "reason": "Replace with actual untrusted-input boundaries, or a reviewed not-applicable rationale.",
       "targets": [],
       "command": "",
-      "workflow": "",
+      "workflow": ".gitea/workflows/build.yaml",
       "evidence": "docs/security/fuzzing.md"
    }
 }

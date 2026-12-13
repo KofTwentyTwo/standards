@@ -15,6 +15,7 @@ with exact import steps for the IDE and the command line.
 | **VS Code** | [`vscode/`](vscode): settings and recommended extensions | The language folder |
 | **Eclipse** | [`eclipse/`](eclipse): formatter profile | [`java/`](java) for Checkstyle |
 | **Xcode** | [`swift/`](swift) | |
+| **Android Studio** | [`kotlin/`](kotlin): `.editorconfig` (ktlint), `detekt.yml` | [`intellij/`](intellij) for the copyright profile |
 | **Any editor** | [`editorconfig/`](editorconfig): one `.editorconfig` for every language | |
 
 ## By language
@@ -23,6 +24,7 @@ with exact import steps for the IDE and the command line.
 | --- | --- | --- | --- |
 | C# / .NET | [`dotnet/`](dotnet) | `.editorconfig` + analyzers + Meziantou, `dotnet format` | [csharp-dotnet.md](../standards/coding/csharp-dotnet.md) |
 | Java | [`java/`](java), [`intellij/`](intellij), [`eclipse/`](eclipse) | IntelliJ scheme, Checkstyle (Maven/Gradle) | [java.md](../standards/coding/java.md) |
+| Kotlin (JVM, Android) | [`kotlin/`](kotlin) | ktlint (`.editorconfig`), detekt, Android Lint, Kover | [kotlin.md](../standards/coding/kotlin.md) |
 | TypeScript / JavaScript | [`typescript/`](typescript) | ESLint flat config with ESLint Stylistic, strict `tsconfig` | [typescript.md](../standards/coding/typescript.md) |
 | Python | [`python/`](python) | ruff (lint + format), pyright | [python.md](../standards/coding/python.md) |
 | Rust | [`rust/`](rust) | rustfmt, clippy, cargo-deny | [rust.md](../standards/coding/rust.md) |
@@ -36,7 +38,7 @@ with exact import steps for the IDE and the command line.
 
 | Folder | What |
 | --- | --- |
-| [`security/`](security) | gitleaks, Trivy, and zizmor configurations, and how to run each locally |
+| [`security/`](security) | gitleaks, Trivy, and zizmor configurations, and how to run each locally (the [portable security gates](../standards/ci-cd.md#portable-security-gates) on Gitea and GitHub) |
 | [`markdown/`](markdown) | markdownlint-cli2 config: all default rules except line length (none, per K22-CODE-08) |
 | [`pre-commit/`](pre-commit) | The pre-commit hook set: hygiene, secrets, Conventional Commit messages, DCO sign-off, workflow linting |
 
