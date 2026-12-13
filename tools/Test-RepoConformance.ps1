@@ -155,7 +155,7 @@ function Get-UsesPinState
 {
     param([string] $Uses)
     $value = $Uses.Trim().Trim('"', "'")
-    if ($value.StartsWith('./')) { return 'LOCAL' }
+    if ($value.StartsWith('./') -or $value -cmatch '^builtin:[a-z0-9-]+$') { return 'LOCAL' }
     if ($value -cmatch $script:SharedGiteaWorkflowPattern)
     {
         $ref = $value.Substring($value.LastIndexOf('@') + 1)
@@ -844,6 +844,8 @@ jobs:
     Assert ((Get-UsesPinState "self:Someone/tool/.gitea/workflows/x.yaml@$sha") -eq 'PINNED') 'gitea pin: other self: repo by sha'
     Assert ((Get-UsesPinState 'actions/checkout@v1.4.2') -eq 'ref is not a full commit SHA') 'gitea pin: third-party tags still rejected'
     Assert ((Get-UsesPinState "https://github.com/actions/checkout@$sha") -eq 'PINNED') 'gitea pin: third-party URL by sha'
+    Assert ((Get-UsesPinState 'builtin:checkout') -eq 'LOCAL') 'gitea pin: builtin action'
+    Assert ((Get-UsesPinState 'builtin:') -notin 'PINNED', 'LOCAL', 'VERSIONED') 'gitea pin: empty builtin rejected'
 
     # ---- Gitea: shared release and gate workflows (K22-CI-30, K22-CI-20..23) ----
     Assert (Test-StandardsReleaseCall "jobs:`n  release:`n    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/release-maven.yaml@$sha # v1.2.0") 'gitea release call: sha'
@@ -1368,7 +1370,7 @@ else
             $state = Get-UsesPinState $u.Uses
             if ($state -notin 'PINNED', 'LOCAL', 'VERSIONED') { "$(Split-Path -Leaf $p):$($u.Line) $($u.Uses) ($state)" }
         }
-        foreach ($m in [regex]::Matches($workflows[$p], '(?m)^\s*(?:image|container):\s*([^\s#]+)'))
+        foreach ($m in [regex]::Matches($workflows[$p], '(?m)^[ \t]*(?:image|container):[ \t]*([^\s#]+)'))
         {
             if ($m.Groups[1].Value -notmatch '@sha256:' -and $m.Groups[1].Value -notmatch '^\$\{\{') { "$(Split-Path -Leaf $p) image $($m.Groups[1].Value) (not pinned by digest)" }
         }
