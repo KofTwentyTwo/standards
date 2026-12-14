@@ -1,8 +1,12 @@
-# Gitea CI for the standards repository. The .github workflows are the reusable
-# GitHub gates this repository publishes; Gitea does not run them.
+# Gitea CI for the standards repository (Gitea on git.kof22.com is the canonical
+# forge). The .github workflows are the reusable GitHub gates this repository
+# publishes for repositories still hosted on GitHub; Gitea does not run them.
 name: build
 on:
   push:
+# Read-only by default (K22-CI-10); the shared jobs need nothing more.
+permissions:
+  contents: read
 jobs:
   docs:
     uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml@v1

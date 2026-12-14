@@ -29,8 +29,8 @@ that this repository defines for all KofTwentyTwo projects.
 ## Supported versions
 
 Only the latest release of this repository is supported. Repositories that call the
-reusable workflows pin them by commit SHA; Dependabot proposes the update when a new
-release is published, including security fixes.
+reusable workflows pin them by commit SHA; Renovate (on Gitea) or Dependabot (on GitHub)
+proposes the update when a new release is published, including security fixes.
 
 | Version | Supported |
 | --- | --- |

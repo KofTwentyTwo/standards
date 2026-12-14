@@ -26,6 +26,7 @@ profile states the deviation as a rule of its own.
 | --- | --- | --- | --- | --- |
 | C# / .NET | [csharp-dotnet.md](csharp-dotnet.md) | `K22-CODE-CS` | Full | `dotnet build` (analyzers + style), `dotnet format` |
 | Java | [java.md](java.md) | `K22-CODE-JV` | Full (the origin) | Checkstyle, IntelliJ scheme |
+| Kotlin (JVM, Android) | [kotlin.md](kotlin.md) | `K22-CODE-KT` | Indent; braces deviate | ktlint, detekt, Android Lint |
 | TypeScript / JavaScript | [typescript.md](typescript.md) | `K22-CODE-TS` | Full | ESLint + `@stylistic`, `tsc` |
 | Python | [python.md](python.md) | `K22-CODE-PY` | Indent only (no braces) | ruff, pyright |
 | Rust | [rust.md](rust.md) | `K22-CODE-RS` | Indent; braces deviate | rustfmt, clippy, cargo-deny |
@@ -62,7 +63,8 @@ Go (tabs) and Terraform/OpenTofu (2 spaces), whose formatters are fixed; YAML (2
 declaration or statement, for types, methods, and blocks (Allman style). Closing braces
 stand alone, and `else`, `catch`, and `finally` start a new line.
 *Verified by:* the language formatter or linter. Deviations are listed per profile:
-Rust, Swift, and Go keep same-line braces because their formatters cannot do otherwise.
+Rust, Swift, Kotlin, and Go keep same-line braces because their formatters (or, for
+Kotlin, the grammar of trailing lambdas) cannot do otherwise.
 
 **K22-CODE-05 (MUST)** There is no space between a control-flow keyword and its
 parenthesis: `if(ready)`, `for(...)`, `while(...)`, `catch(...)`, `switch(...)`.
@@ -179,7 +181,8 @@ traces; log the exception object instead. `warn` and `error` mean an engineer sh
 roughly 95% of actionable problems are `warn` (one record failed), `error` is reserved
 for systemic failure (the database is unreachable).
 *Verified by:* banned-API rules per profile (Checkstyle, ruff `T20`, clippy
-`print_stdout`, ESLint `no-console`, golangci `forbidigo`, SwiftLint custom rule).
+`print_stdout`, ESLint `no-console`, golangci `forbidigo`, SwiftLint custom rule, detekt
+`ForbiddenMethodCall`).
 
 **K22-CODE-20 (MUST)** Errors are never swallowed. An empty `catch` is allowed only when
 the exception is expected and the block says so (a comment, or an exception variable
@@ -201,8 +204,8 @@ external commands are run with argument arrays, never through a shell string.
 Meziantou, Error Prone). *Maps to:* SSDF PW.5.1.
 
 **K22-CODE-23 (MUST)** Nullability and type checking run at their strictest setting
-(C# nullable reference types, TypeScript `strict`, pyright strict, Java NullAway, Swift 6
-language mode).
+(C# nullable reference types, TypeScript `strict`, pyright strict, Java NullAway, Kotlin
+`-Xjsr305=strict` with no `!!`, Swift 6 language mode).
 *Verified by:* the profile's compiler or type-checker configuration.
 
 ## Files and generated code
@@ -230,7 +233,7 @@ for hand-written code.
 **K22-CODE-26 (MUST)** Public API of a published library is documented, and the build
 fails when a public member has no documentation comment.
 *Verified by:* `CS1591` (C#), `missing_docs` (Rust), ruff `D` (Python), SwiftLint
-`missing_docs`, Checkstyle `MissingJavadoc*`.
+`missing_docs`, Checkstyle `MissingJavadoc*`, detekt `UndocumentedPublic*` (Kotlin).
 
 ## SQL
 

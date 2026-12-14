@@ -18,23 +18,42 @@
                   tool not installed); never fails the run but should be resolved
         REVIEW    verified by a person, not by this tool
 
+    The checker is forge-aware. Gitea on git.kof22.com is the canonical forge; GitHub
+    stays supported for repositories still hosted there. The forge comes from -Forge
+    or, by default, from the local clone's `origin` remote (git.kof22.com is Gitea,
+    github.com is GitHub; GitHub when there is no clone to read).
+
     Static checks read a local clone (-LocalPath) or, without one, the repository
-    contents through the GitHub API. Settings checks call the GitHub API through the
-    `gh` CLI with your login; they are read-only. Some settings (rulesets' bypass
-    actors, Actions permissions, secrets) need admin access to the repository; when
-    the token cannot read them the row is UNKNOWN.
+    contents through the forge API. Workflows are read from both `.gitea/workflows/`
+    and `.github/workflows/`. GitHub settings checks call the GitHub API through the
+    `gh` CLI with your login; Gitea settings checks call the Gitea API with the token
+    in the GITEA_TOKEN environment variable. Both are read-only. Without a Gitea token,
+    or when the Gitea API cannot be reached, the Gitea settings rows are UNKNOWN (never
+    a failure, and never a GitHub `gh api` error). Some settings need admin access to
+    the repository; when the token cannot read them the row is UNKNOWN.
+
+    Detected project types (for example Kotlin/Gradle from `*.kt` or
+    `build.gradle.kts`) are printed with the results and included in -Json output.
 
     Exit code: 1 when any MUST requirement fails (EXCEPTED and UNKNOWN do not count),
     otherwise 0.
 
 .PARAMETER Repository
-    owner/name on GitHub. Required unless -StaticOnly is used with -LocalPath.
+    owner/name on the forge (Gitea or GitHub). Required unless -StaticOnly is used
+    with -LocalPath.
 
 .PARAMETER LocalPath
     Path to a local clone. Static checks use it instead of the API.
 
 .PARAMETER StaticOnly
-    Skip every GitHub API call; check only files. Used by CI without admin scope.
+    Skip every forge API call; check only files. Used by CI without admin scope.
+
+.PARAMETER Forge
+    Auto (default), Gitea, or GitHub. Auto reads the local clone's origin remote.
+
+.PARAMETER GiteaUrl
+    Base HTTPS URL of the Gitea forge. Defaults to https://git.kof22.com. The token
+    is read from the GITEA_TOKEN environment variable and is never printed.
 
 .PARAMETER StandardsPath
     Root of the KofTwentyTwo/standards checkout, for the exception register and
@@ -54,12 +73,19 @@
 
 .EXAMPLE
     ./tools/Test-RepoConformance.ps1 -LocalPath . -StaticOnly
+
+.EXAMPLE
+    $env:GITEA_TOKEN = '<read-only token>'
+    ./tools/Test-RepoConformance.ps1 -Repository QRun-IO/qqq-android -LocalPath ../qqq-android -Forge Gitea
 #>
 [CmdletBinding()]
 param(
     [string] $Repository,
     [string] $LocalPath,
     [switch] $StaticOnly,
+    [ValidateSet('Auto', 'Gitea', 'GitHub')]
+    [string] $Forge = 'Auto',
+    [string] $GiteaUrl = 'https://git.kof22.com',
     [string] $StandardsPath = (Split-Path -Parent $PSScriptRoot),
     [switch] $Json,
     [switch] $SelfTest,
@@ -78,6 +104,7 @@ $script:Levels = [ordered]@{
     'K22-REPO-04' = 'MUST';   'K22-REPO-05' = 'MUST';   'K22-REPO-06' = 'MUST'
     'K22-REPO-07' = 'MUST';   'K22-REPO-08' = 'MUST';   'K22-REPO-09' = 'MUST'
     'K22-REPO-10' = 'SHOULD'; 'K22-REPO-11' = 'SHOULD'; 'K22-REPO-12' = 'MUST'
+    'K22-REPO-13' = 'SHOULD'
     'K22-TEST-25' = 'MUST';   'K22-REPO-20' = 'MUST'
     'K22-REPO-21' = 'MUST';   'K22-REPO-22' = 'MUST';   'K22-REPO-30' = 'MUST'
     'K22-REPO-31' = 'MUST';   'K22-REPO-32' = 'SHOULD'; 'K22-REPO-40' = 'MUST'
@@ -116,12 +143,29 @@ function Add-Result
 # Pure helpers (covered by -SelfTest)
 # =================================================================================
 
-# Classifies one `uses:` value. Returns PINNED, LOCAL, or a reason it is not pinned.
+# First-party shared Gitea workflows: KofTwentyTwo/ci-workflows, called through Gitea's
+# `self:` prefix, by its owner/repo path, or by its full git.kof22.com URL.
+$script:SharedGiteaWorkflowPattern = '^(?:self:|https://git\.kof22\.com/)?KofTwentyTwo/ci-workflows/\.gitea/workflows/[A-Za-z0-9_.-]+\.ya?ml@'
+
+# Classifies one `uses:` value. Returns PINNED, LOCAL, VERSIONED, or a reason it is not
+# pinned. VERSIONED is a protected release tag (vN, vN.N, vN.N.N) of the first-party
+# KofTwentyTwo/ci-workflows repository on the canonical Gitea forge (K22-CI-11);
+# every other reference needs a full commit SHA or an image digest.
 function Get-UsesPinState
 {
     param([string] $Uses)
     $value = $Uses.Trim().Trim('"', "'")
-    if ($value.StartsWith('./')) { return 'LOCAL' }
+    if ($value.StartsWith('./') -or $value -cmatch '^builtin:[a-z0-9-]+$') { return 'LOCAL' }
+    if ($value -cmatch $script:SharedGiteaWorkflowPattern)
+    {
+        $ref = $value.Substring($value.LastIndexOf('@') + 1)
+        if ($ref -cmatch '^[0-9a-f]{40}$') { return 'PINNED' }
+        if ($ref -cmatch '^v\d{1,4}(?:\.\d{1,4}){0,2}$') { return 'VERSIONED' }
+        return 'ref is not a full commit SHA or a ci-workflows release tag'
+    }
+    # Gitea resolves `self:owner/repo/...` on its own host; any other repository there
+    # is held to the same full-SHA rule as a third-party action.
+    if ($value.StartsWith('self:')) { $value = $value.Substring(5) }
     if ($value.StartsWith('docker://'))
     {
         if ($value -match '@sha256:[0-9a-f]{64}$') { return 'PINNED' }
@@ -164,14 +208,17 @@ function Get-TopLevelPermissions
     return ''
 }
 
-# Returns `run:` script bodies with their starting line numbers.
+# Returns `run:` script bodies with their starting line numbers. -IncludeCommands also
+# returns `commands:` inputs: the KofTwentyTwo/ci-workflows Gitea workflows run that
+# input as a shell script, so it is executed code like a `run:` body.
 function Get-RunBlocks
 {
-    param([string] $Text)
+    param([string] $Text, [switch] $IncludeCommands)
+    $key = if ($IncludeCommands) { '(?:run|commands)' } else { 'run' }
     $lines = $Text -split "`r?`n"
     for ($i = 0; $i -lt $lines.Count; $i++)
     {
-        if ($lines[$i] -match '^(\s*)(?:-\s+)?run:\s*(.*)$')
+        if ($lines[$i] -match ('^(\s*)(?:-\s+)?' + $key + ':\s*(.*)$'))
         {
             $indent = $Matches[1].Length
             $rest = $Matches[2]
@@ -208,7 +255,7 @@ function Find-TemplateInjection
 {
     param([string] $Text, [switch] $IncludeInputs)
     $patterns = if ($IncludeInputs) { $script:UntrustedExpressions } else { $script:UntrustedExpressions[0..2] }
-    foreach ($block in Get-RunBlocks -Text $Text)
+    foreach ($block in Get-RunBlocks -Text $Text -IncludeCommands)
     {
         foreach ($m in [regex]::Matches($block.Body, '\$\{\{(.*?)\}\}'))
         {
@@ -309,6 +356,9 @@ function Find-Exception
     return $null
 }
 
+# Workflow files on either forge: Gitea Actions (canonical) and GitHub Actions.
+$script:WorkflowPathPattern = '^\.(?:gitea|github)/workflows/[^/]+\.ya?ml$'
+
 <#
 .SYNOPSIS
 Validate declared assurance evidence without executing commands or claiming certification.
@@ -366,9 +416,11 @@ function Get-AssuranceCheck
             $validTargets = $targets.Count -gt 0 -and @($targets | Where-Object {
                   $_ -isnot [string] -or $_ -match '(^[/\\]|^[A-Za-z]:|(^|[/\\])\.\.?([/\\]|$))' -or $Paths -cnotcontains $_
                }).Count -eq 0
-            $validWorkflow = $entry['workflow'] -is [string] -and $entry['workflow'] -cmatch '^\.github/workflows/[^/]+\.ya?ml$' -and $Workflows.ContainsKey($entry['workflow'])
+            $validWorkflow = $entry['workflow'] -is [string] -and $entry['workflow'] -cmatch $script:WorkflowPathPattern -and $Workflows.ContainsKey($entry['workflow'])
             $validCommand = $entry['command'] -is [string] -and -not [string]::IsNullOrWhiteSpace($entry['command']) -and $entry['command'] -notmatch '[\r\n]'
-            $runs = if ($validWorkflow) { @(Get-RunBlocks $Workflows[$entry['workflow']] | ForEach-Object Body) -join "`n" } else { '' }
+            # A Gitea caller passes its commands to a shared ci-workflows job as the
+            # `commands:` input, which that job runs line by line.
+            $runs = if ($validWorkflow) { @(Get-RunBlocks $Workflows[$entry['workflow']] -IncludeCommands | ForEach-Object Body) -join "`n" } else { '' }
             $commandInRun = $validCommand -and $runs -cmatch ('(?m)^\s*' + [regex]::Escape($entry['command'].Trim()) + '(?:\s|$)')
             if ($validTargets -and $validWorkflow -and $commandInRun)
             {
@@ -408,10 +460,228 @@ function Get-MissingLocks
 # True when workflow text calls a KofTwentyTwo/standards reusable release workflow
 # pinned to a full commit SHA (K22-CI-30, K22-CI-11), or calls it by local path inside
 # the standards repository itself.
+# On Gitea the shared release workflows live in KofTwentyTwo/ci-workflows
+# (`release-maven.yaml`, `release-node.yaml`, ...) and are pinned by full commit SHA
+# or an exact release tag vX.Y.Z (a moving major tag such as v1 is not enough for a
+# release build).
 function Test-StandardsReleaseCall
 {
     param([string] $Text)
-    return [bool] ($Text -match '(?m)^\s*(?:-\s+)?uses:\s*["'']?(KofTwentyTwo/standards/\.github/workflows/release-[A-Za-z0-9_.-]+\.ya?ml@[0-9a-f]{40}|\./\.github/workflows/release-[A-Za-z0-9_.-]+\.ya?ml)')
+    if ($Text -cmatch '(?m)^\s*(?:-\s+)?uses:\s*["'']?(KofTwentyTwo/standards/\.github/workflows/release-[A-Za-z0-9_.-]+\.ya?ml@[0-9a-f]{40}|\./\.github/workflows/release-[A-Za-z0-9_.-]+\.ya?ml)') { return $true }
+    return [bool] ($Text -cmatch '(?m)^\s*(?:-\s+)?uses:\s*["'']?(?:self:|https://git\.kof22\.com/)?KofTwentyTwo/ci-workflows/\.gitea/workflows/release-[A-Za-z0-9_.-]+\.ya?ml@(?:[0-9a-f]{40}|v\d{1,4}\.\d{1,4}\.\d{1,4})["'']?(?:\s|$)')
+}
+
+# True when workflow text calls the named shared workflow: KofTwentyTwo/standards on
+# GitHub (by remote reference or, inside the standards repository, by local path) or
+# KofTwentyTwo/ci-workflows on Gitea.
+function Test-SharedWorkflowCall
+{
+    param([string] $Text, [string] $Name)
+    $escaped = [regex]::Escape($Name)
+    return [bool] ($Text -cmatch "(KofTwentyTwo/standards/\.github/workflows/$escaped\.yml@|uses:\s*\./\.github/workflows/$escaped\.yml|(?:self:|https://git\.kof22\.com/)?KofTwentyTwo/ci-workflows/\.gitea/workflows/$escaped\.ya?ml@)")
+}
+
+# Parses a git remote URL. Returns Forge (Gitea, GitHub, or Unknown), Host, and
+# Repository (owner/name), or $null when the URL is not a recognizable remote. Any
+# user-info (a token in an HTTPS URL) is discarded and never returned.
+function Resolve-RemoteRepository
+{
+    param([string] $Url)
+    if ([string]::IsNullOrWhiteSpace($Url)) { return $null }
+    $value = $Url.Trim()
+    $hostName = $null; $path = $null
+    if ($value -match '^(?:https?|ssh|git)://(?:[^@/\s]+@)?(?<host>[A-Za-z0-9.-]+)(?::\d{1,5})?/(?<path>[^\s?#]+?)/?$')
+    {
+        $hostName = $Matches['host']; $path = $Matches['path']
+    }
+    elseif ($value -match '^(?:[A-Za-z0-9._-]+@)?(?<host>[A-Za-z0-9.-]+\.[A-Za-z]{2,}):(?<path>[^\s/][^\s?#]*?)/?$')
+    {
+        $hostName = $Matches['host']; $path = $Matches['path']
+    }
+    else { return $null }
+    $path = $path -replace '\.git$', ''
+    if ($path -notmatch '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$' -or $path -match '(^|/)\.\.?($|/)') { return $null }
+    $hostName = $hostName.ToLowerInvariant()
+    $forgeName = switch -Regex ($hostName)
+    {
+        '^git\.kof22\.com$' { 'Gitea'; break }
+        '^(?:www\.|ssh\.)?github\.com$' { 'GitHub'; break }
+        default { 'Unknown' }
+    }
+    return [pscustomobject]@{ Forge = $forgeName; Host = $hostName; Repository = $path }
+}
+
+# Returns the trigger (event) names of a workflow's top-level `on:` key, in any of its
+# YAML shapes: a scalar, a flow list, a flow mapping, or a block mapping or list.
+function Get-WorkflowTriggers
+{
+    param([string] $Text)
+    $lines = $Text -split "`r?`n"
+    $names = [System.Collections.Generic.List[string]]::new()
+    for ($i = 0; $i -lt $lines.Count; $i++)
+    {
+        if ($lines[$i] -notmatch '^["'']?on["'']?:\s*(.*?)\s*(?:#.*)?$') { continue }
+        $inline = $Matches[1]
+        if ($inline)
+        {
+            # Scalar, [a, b], or { a: {...}, b: [...] }: split on top-level commas only.
+            $inner = $inline
+            if ($inner.Length -ge 2 -and (($inner[0] -eq '[' -and $inner[-1] -eq ']') -or ($inner[0] -eq '{' -and $inner[-1] -eq '}')))
+            {
+                $inner = $inner.Substring(1, $inner.Length - 2)
+            }
+            $parts = [System.Collections.Generic.List[string]]::new()
+            $depth = 0; $current = [System.Text.StringBuilder]::new()
+            foreach ($ch in $inner.ToCharArray())
+            {
+                if ($ch -eq '[' -or $ch -eq '{') { $depth++ }
+                elseif ($ch -eq ']' -or $ch -eq '}') { $depth-- }
+                if ($ch -eq ',' -and $depth -eq 0) { $parts.Add($current.ToString()); $null = $current.Clear(); continue }
+                $null = $current.Append($ch)
+            }
+            $parts.Add($current.ToString())
+            foreach ($part in $parts)
+            {
+                $name = ($part -split ':')[0].Trim().Trim('"', "'")
+                if ($name -match '^[A-Za-z_]+$') { $names.Add($name) }
+            }
+            break
+        }
+        $childIndent = -1
+        for ($j = $i + 1; $j -lt $lines.Count; $j++)
+        {
+            $line = $lines[$j]
+            if ($line.Trim() -eq '' -or $line.TrimStart().StartsWith('#')) { continue }
+            $indent = $line.Length - $line.TrimStart().Length
+            if ($indent -eq 0) { break }
+            if ($childIndent -lt 0) { $childIndent = $indent }
+            if ($indent -ne $childIndent) { continue }
+            if ($line -match '^\s*(?:-\s+)?["'']?([A-Za-z_]+)["'']?\s*(?::|$)') { $names.Add($Matches[1]) }
+        }
+        break
+    }
+    return $names.ToArray()
+}
+
+# Dependency-update tools configured in the repository (K22-DEP-20, K22-REPO-30):
+# Dependabot on GitHub, Renovate on Gitea (and optionally on GitHub).
+$script:RenovateConfigPattern = '^(?:renovate\.json5?|\.renovaterc(?:\.json5?)?|\.(?:gitea|github|gitlab|forgejo)/renovate\.json5?)$'
+function Get-DependencyUpdateTools
+{
+    param([string[]] $Paths)
+    $tools = [System.Collections.Generic.List[string]]::new()
+    if (@($Paths | Where-Object { $_ -cmatch $script:RenovateConfigPattern }).Count -gt 0) { $tools.Add('Renovate') }
+    if (@($Paths | Where-Object { $_ -cmatch '^\.github/dependabot\.ya?ml$' }).Count -gt 0) { $tools.Add('Dependabot') }
+    return $tools.ToArray()
+}
+
+# Project types detected from tracked paths, for the report header and the language
+# profile that applies. Kotlin is recognized from Kotlin sources or the Gradle Kotlin
+# DSL; Gradle and Android from their build files.
+$script:ProjectTypeRules = [ordered]@{
+    '.NET'       = '(^|/)[^/]+\.(slnx?|csproj|fsproj|vbproj)$'
+    'Java'       = '(^|/)[^/]+\.java$|(^|/)pom\.xml$'
+    'Kotlin'     = '(^|/)[^/]+\.kt$|(^|/)(build|settings)\.gradle\.kts$'
+    'Gradle'     = '(^|/)(build|settings)\.gradle(\.kts)?$|(^|/)gradlew$'
+    'Android'    = '(^|/)AndroidManifest\.xml$'
+    'Maven'      = '(^|/)pom\.xml$'
+    'Swift'      = '(^|/)Package\.swift$|(^|/)[^/]+\.swift$|\.xcodeproj/'
+    'TypeScript' = '(^|/)tsconfig[^/]*\.json$|(^|/)[^/]+\.tsx?$'
+    'JavaScript' = '(^|/)package\.json$'
+    'Python'     = '(^|/)pyproject\.toml$|(^|/)[^/]+\.py$'
+    'Rust'       = '(^|/)Cargo\.toml$'
+    'Go'         = '(^|/)go\.mod$'
+    'Terraform'  = '(^|/)[^/]+\.tf$'
+}
+function Get-ProjectTypes
+{
+    param([string[]] $Paths)
+    $sources = @($Paths | Where-Object { $_ -notmatch '(^|/)(samples?|examples?|templates?|configs|tests?/fixtures|node_modules|vendor|build|\.gradle)/' })
+    $found = [System.Collections.Generic.List[string]]::new()
+    foreach ($name in $script:ProjectTypeRules.Keys)
+    {
+        $pattern = $script:ProjectTypeRules[$name]
+        if (@($sources | Where-Object { $_ -match $pattern } | Select-Object -First 1).Count -gt 0) { $found.Add($name) }
+    }
+    return $found.ToArray()
+}
+
+# Gitea branch protection for `main` (K22-REPO-20, K22-CI-01). Takes the parsed
+# repository and branch_protections responses (hashtables) and returns the matching
+# rule, its problems, the failing aspects, and the required status-check contexts.
+function Get-GiteaBranchProtectionFindings
+{
+    param([object] $Repo, [object[]] $Protections, [int] $ExpectedApprovals)
+    $problems = [System.Collections.Generic.List[string]]::new()
+    $aspects = [System.Collections.Generic.List[string]]::new()
+    $defaultBranch = if ($Repo) { [string] $Repo['default_branch'] } else { '' }
+    if ($defaultBranch -cne 'main') { $problems.Add("default branch is '$defaultBranch'") }
+    $rule = $null
+    foreach ($p in @($Protections))
+    {
+        if ($p -isnot [System.Collections.IDictionary]) { continue }
+        $name = if ($p['rule_name']) { [string] $p['rule_name'] } else { [string] $p['branch_name'] }
+        if ($name -ceq 'main') { $rule = $p; break }
+    }
+    if (-not $rule)
+    {
+        $problems.Add('no branch protection rule for main')
+        return [pscustomobject]@{ Rule = $null; Problems = $problems.ToArray(); Aspects = @($problems); Contexts = @() }
+    }
+    if ($rule['enable_push'] -eq $true) { $problems.Add('direct pushes to main are allowed') }
+    if ($rule['enable_force_push'] -eq $true) { $problems.Add('force pushes to main are allowed') }
+    if ($rule['require_signed_commits'] -ne $true) { $problems.Add('signed commits not required') }
+    if ($rule['block_on_outdated_branch'] -ne $true) { $problems.Add('branch need not be up to date before merging') }
+    if ($rule.Contains('block_admin_merge_override') -and $rule['block_admin_merge_override'] -ne $true) { $problems.Add('administrators can merge without meeting the rule') }
+    $contexts = @($rule['status_check_contexts'] | Where-Object { $_ -is [string] -and $_.Trim() })
+    if ($rule['enable_status_check'] -ne $true -or $contexts.Count -eq 0) { $problems.Add('no required status checks') }
+    $approvals = if ($null -ne $rule['required_approvals']) { [int] $rule['required_approvals'] } else { 0 }
+    if ($approvals -ne $ExpectedApprovals) { $problems.Add("approvals = $approvals, expected $ExpectedApprovals") }
+    if ($ExpectedApprovals -ge 1 -and $rule['dismiss_stale_approvals'] -ne $true) { $problems.Add('stale approvals are not dismissed') }
+    if ($ExpectedApprovals -ge 1 -and $rule['block_on_rejected_reviews'] -ne $true) { $problems.Add('rejected reviews do not block merging') }
+    foreach ($problem in $problems)
+    {
+        if ($problem -match '^approvals = ') { $aspects.Add('approval count') } else { $aspects.Add($problem) }
+    }
+    return [pscustomobject]@{ Rule = $rule; Problems = $problems.ToArray(); Aspects = $aspects.ToArray(); Contexts = $contexts }
+}
+
+# Gitea tag protection for release tags (K22-REPO-21): a `v*` pattern that only named
+# maintainers (users or teams) may create.
+function Get-GiteaTagProtectionFindings
+{
+    param([object[]] $TagProtections)
+    $problems = [System.Collections.Generic.List[string]]::new()
+    $match = $null
+    foreach ($t in @($TagProtections))
+    {
+        if ($t -isnot [System.Collections.IDictionary]) { continue }
+        $pattern = [string] $t['name_pattern']
+        if ($pattern -ceq 'v*' -or $pattern -ceq 'v*.*.*' -or $pattern -cmatch '^/\^v') { $match = $t; break }
+    }
+    if (-not $match) { $problems.Add('no tag protection for v* release tags') }
+    else
+    {
+        $allowed = @($match['whitelist_usernames']) + @($match['whitelist_teams']) | Where-Object { $_ -is [string] -and $_.Trim() }
+        if (@($allowed).Count -eq 0) { $problems.Add('no maintainer is allowed to create release tags') }
+    }
+    return $problems.ToArray()
+}
+
+# Gitea merge settings (K22-REPO-22): squash only, branches deleted after merge.
+function Get-GiteaMergeFindings
+{
+    param([object] $Repo)
+    $problems = [System.Collections.Generic.List[string]]::new()
+    if (-not $Repo) { $problems.Add('repository settings unreadable'); return $problems.ToArray() }
+    if ($Repo['allow_squash_merge'] -ne $true) { $problems.Add('squash merge disabled') }
+    if ($Repo['allow_merge_commits'] -eq $true) { $problems.Add('merge commits allowed') }
+    if ($Repo['allow_rebase'] -eq $true) { $problems.Add('rebase merge allowed') }
+    if ($Repo['allow_rebase_explicit'] -eq $true) { $problems.Add('rebase with merge commit allowed') }
+    if ($Repo['allow_fast_forward_only_merge'] -eq $true) { $problems.Add('fast-forward-only merge allowed') }
+    if ($Repo.Contains('default_merge_style') -and $Repo['default_merge_style'] -cne 'squash') { $problems.Add("default merge style is $($Repo['default_merge_style'])") }
+    if ($Repo['default_delete_branch_after_merge'] -ne $true) { $problems.Add('head branches not deleted after merge') }
+    return $problems.ToArray()
 }
 
 # Status contexts the protect-main ruleset must require for a repository with these
@@ -430,9 +700,13 @@ function Get-RequiredContexts
     return , $contexts.ToArray()
 }
 
-$script:BuildManifestPattern = '(^|/)([^/]+\.(slnx?|csproj|fsproj|vbproj)|package\.json|pyproject\.toml|Cargo\.toml|go\.mod|pom\.xml|build\.gradle(\.kts)?|Package\.swift)$'
+$script:BuildManifestPattern = '(^|/)([^/]+\.(slnx?|csproj|fsproj|vbproj)|package\.json|pyproject\.toml|Cargo\.toml|go\.mod|pom\.xml|(build|settings)\.gradle(\.kts)?|Package\.swift)$'
 
 $script:BinaryPattern = '\.(exe|dll|so|dylib|a|lib|pdb|o|obj|class|jar|war|ear|pyc|nupkg|snupkg|msi|msix|appx|appxbundle|zip|7z|rar|tar|gz|tgz|bz2|xz|dmg|pkg|deb|rpm|apk|ipa|wasm)$'
+
+# Build-tool wrapper JARs the Java and Kotlin profiles require to be committed
+# (K22-CODE-KT-07); CI validates their checksums before running them.
+$script:AllowedBinaryPattern = '^(?:(?:[^/]+/)*gradle/wrapper/gradle-wrapper\.jar|(?:[^/]+/)*\.mvn/wrapper/maven-wrapper\.jar)$'
 
 # =================================================================================
 # Self-test
@@ -547,6 +821,152 @@ jobs:
     Assert (-not ('policies/sdlc.md' -match $script:BuildManifestPattern)) 'manifest: docs file'
     Assert ('bin/app.exe' -match $script:BinaryPattern) 'binary: exe'
     Assert (-not ('Assets/app.ico' -match $script:BinaryPattern)) 'binary: icon allowed'
+    Assert ('gradle/wrapper/gradle-wrapper.jar' -cmatch $script:AllowedBinaryPattern) 'binary: gradle wrapper allowed'
+    Assert ('build-logic/gradle/wrapper/gradle-wrapper.jar' -cmatch $script:AllowedBinaryPattern) 'binary: nested gradle wrapper allowed'
+    Assert ('.mvn/wrapper/maven-wrapper.jar' -cmatch $script:AllowedBinaryPattern) 'binary: maven wrapper allowed'
+    Assert (-not ('libs/gradle-wrapper.jar' -cmatch $script:AllowedBinaryPattern)) 'binary: wrapper name elsewhere still flagged'
+    Assert (-not ('gradle/wrapper/evil.jar' -cmatch $script:AllowedBinaryPattern)) 'binary: other jar in wrapper dir flagged'
+
+    # ---- Gitea: shared workflow references (K22-CI-11) ----
+    Assert ((Get-UsesPinState 'self:KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml@v1') -eq 'VERSIONED') 'gitea pin: self: major tag'
+    Assert ((Get-UsesPinState 'self:KofTwentyTwo/ci-workflows/.gitea/workflows/maven.yaml@v1.4.2') -eq 'VERSIONED') 'gitea pin: self: exact tag'
+    Assert ((Get-UsesPinState "self:KofTwentyTwo/ci-workflows/.gitea/workflows/security.yaml@$sha") -eq 'PINNED') 'gitea pin: self: sha'
+    Assert ((Get-UsesPinState "KofTwentyTwo/ci-workflows/.gitea/workflows/security.yaml@$sha") -eq 'PINNED') 'gitea pin: owner path sha'
+    Assert ((Get-UsesPinState 'https://git.kof22.com/KofTwentyTwo/ci-workflows/.gitea/workflows/node.yaml@v1') -eq 'VERSIONED') 'gitea pin: full URL tag'
+    Assert ((Get-UsesPinState '"self:KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml@v1"') -eq 'VERSIONED') 'gitea pin: quoted'
+    Assert ((Get-UsesPinState 'self:KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml@main') -notin 'PINNED', 'VERSIONED') 'gitea pin: branch ref rejected'
+    Assert ((Get-UsesPinState 'self:KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml@v1-rc') -notin 'PINNED', 'VERSIONED') 'gitea pin: tag look-alike rejected'
+    Assert ((Get-UsesPinState 'self:KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml') -notin 'PINNED', 'VERSIONED') 'gitea pin: no ref rejected'
+    Assert ((Get-UsesPinState 'self:Someone/ci-workflows/.gitea/workflows/lint.yaml@v1') -notin 'PINNED', 'VERSIONED') 'gitea pin: other owner needs a sha'
+    Assert ((Get-UsesPinState 'self:KofTwentyTwo/ci-workflows-fork/.gitea/workflows/lint.yaml@v1') -notin 'PINNED', 'VERSIONED') 'gitea pin: look-alike repository needs a sha'
+    Assert ((Get-UsesPinState 'self:koftwentytwo/ci-workflows/.gitea/workflows/lint.yaml@v1') -notin 'PINNED', 'VERSIONED') 'gitea pin: case variant is not first-party'
+    Assert ((Get-UsesPinState 'https://evil.example/KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml@v1') -notin 'PINNED', 'VERSIONED') 'gitea pin: other host needs a sha'
+    Assert ((Get-UsesPinState "self:Someone/tool/.gitea/workflows/x.yaml@$sha") -eq 'PINNED') 'gitea pin: other self: repo by sha'
+    Assert ((Get-UsesPinState 'actions/checkout@v1.4.2') -eq 'ref is not a full commit SHA') 'gitea pin: third-party tags still rejected'
+    Assert ((Get-UsesPinState "https://github.com/actions/checkout@$sha") -eq 'PINNED') 'gitea pin: third-party URL by sha'
+    Assert ((Get-UsesPinState 'builtin:checkout') -eq 'LOCAL') 'gitea pin: builtin action'
+    Assert ((Get-UsesPinState 'builtin:') -notin 'PINNED', 'LOCAL', 'VERSIONED') 'gitea pin: empty builtin rejected'
+
+    # ---- Gitea: shared release and gate workflows (K22-CI-30, K22-CI-20..23) ----
+    Assert (Test-StandardsReleaseCall "jobs:`n  release:`n    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/release-maven.yaml@$sha # v1.2.0") 'gitea release call: sha'
+    Assert (Test-StandardsReleaseCall "    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/release-qqq-all.yaml@v1.2.0") 'gitea release call: exact tag'
+    Assert (Test-StandardsReleaseCall "    uses: KofTwentyTwo/ci-workflows/.gitea/workflows/release-mobile.yaml@v2.0.1") 'gitea release call: no self prefix'
+    Assert (-not (Test-StandardsReleaseCall "    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/release-node.yaml@v1")) 'gitea release call: moving major tag rejected'
+    Assert (-not (Test-StandardsReleaseCall "    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/release-node.yaml@main")) 'gitea release call: branch rejected'
+    Assert (-not (Test-StandardsReleaseCall "    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/maven.yaml@$sha")) 'gitea release call: build workflow is not a release workflow'
+    Assert (-not (Test-StandardsReleaseCall "    uses: self:Someone/ci-workflows/.gitea/workflows/release-maven.yaml@$sha")) 'gitea release call: other owner'
+    Assert (-not (Test-StandardsReleaseCall "    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/release-dotnet.yaml@v1.2.0-evil")) 'gitea release call: tag suffix rejected'
+    Assert (Test-SharedWorkflowCall "    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/security.yaml@v1" 'security') 'shared call: gitea security'
+    Assert (Test-SharedWorkflowCall "    uses: KofTwentyTwo/standards/.github/workflows/security.yml@$sha" 'security') 'shared call: github security'
+    Assert (Test-SharedWorkflowCall "    uses: ./.github/workflows/security.yml" 'security') 'shared call: local security'
+    Assert (Test-SharedWorkflowCall "    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/pr-gates.yaml@v1" 'pr-gates') 'shared call: gitea pr-gates'
+    Assert (-not (Test-SharedWorkflowCall "    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/security-lite.yaml@v1" 'security')) 'shared call: look-alike name'
+    Assert (-not (Test-SharedWorkflowCall "    uses: self:Someone/ci-workflows/.gitea/workflows/security.yaml@v1" 'security')) 'shared call: other owner'
+
+    # ---- Gitea: commands inputs are executed scripts (K22-CI-12, K22-TEST-25) ----
+    $giteaCaller = "name: build`non:`n  push:`njobs:`n  build:`n    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/windows.yaml@v1`n    with:`n      commands: |`n        pwsh -File ./tools/fuzz.ps1 -Iterations 10`n        echo `${{ github.head_ref }}"
+    $giteaInjection = @(Find-TemplateInjection $giteaCaller)
+    Assert ($giteaInjection.Count -eq 1 -and $giteaInjection[0].Expression -eq 'github.head_ref') 'gitea injection: commands input scanned'
+    Assert (@(Find-TemplateInjection ($giteaCaller.Replace('github.head_ref', 'github.sha'))).Count -eq 0) 'gitea injection: trusted expression in commands'
+    Assert (@(Get-RunBlocks $giteaCaller).Count -eq 0) 'run blocks: commands excluded by default'
+    Assert (@(Get-RunBlocks $giteaCaller -IncludeCommands).Count -eq 1) 'run blocks: commands included on request'
+    $giteaAssurance = $assurance.Replace('.github/workflows/ci.yml', '.gitea/workflows/build.yaml').Replace('./tools/fuzz.ps1', 'pwsh -File ./tools/fuzz.ps1')
+    $giteaWorkflows = @{ '.gitea/workflows/build.yaml' = $giteaCaller }
+    Assert (@(Get-AssuranceCheck $giteaAssurance $assurancePaths $giteaWorkflows $assuranceReadme | Where-Object Status -ne 'REVIEW').Count -eq 0) 'assurance: gitea workflow commands input accepted'
+    $giteaCommented = @{ '.gitea/workflows/build.yaml' = $giteaCaller.Replace('        pwsh -File', '        # pwsh -File') }
+    Assert (@(Get-AssuranceCheck $giteaAssurance $assurancePaths $giteaCommented $assuranceReadme | Where-Object { $_.Id -eq 'K22-TEST-25' -and $_.Status -eq 'FAIL' }).Count -eq 1) 'assurance: commented gitea command fails'
+    Assert (@(Get-AssuranceCheck ($giteaAssurance.Replace('.gitea/workflows/build.yaml', '.forgejo/workflows/build.yaml')) $assurancePaths $giteaWorkflows $assuranceReadme | Where-Object { $_.Id -eq 'K22-TEST-25' -and $_.Status -eq 'FAIL' }).Count -eq 1) 'assurance: unknown workflow directory fails'
+    Assert ('.gitea/workflows/build.yaml' -cmatch $script:WorkflowPathPattern) 'workflow path: gitea'
+    Assert ('.github/workflows/ci.yml' -cmatch $script:WorkflowPathPattern) 'workflow path: github'
+    Assert (-not ('.gitea/workflows/sub/x.yaml' -cmatch $script:WorkflowPathPattern)) 'workflow path: nested ignored'
+
+    # ---- Remotes and forge detection (K22-REPO-13) ----
+    $remotes = @{
+        'ssh://git@git.kof22.com:22/KofTwentyTwo/standards.git'       = 'Gitea|KofTwentyTwo/standards'
+        'git@git.kof22.com:QRun-IO/qqq-android.git'                   = 'Gitea|QRun-IO/qqq-android'
+        'https://git.kof22.com/QRun-IO/qqq-ios'                       = 'Gitea|QRun-IO/qqq-ios'
+        'https://user:secret@git.kof22.com/QRun-IO/qqq-ios.git'       = 'Gitea|QRun-IO/qqq-ios'
+        'https://github.com/KofTwentyTwo/AppKit.git'                  = 'GitHub|KofTwentyTwo/AppKit'
+        'git@github.com:KofTwentyTwo/AppKit.git'                      = 'GitHub|KofTwentyTwo/AppKit'
+        'ssh://git@ssh.github.com:443/KofTwentyTwo/standards.git'     = 'GitHub|KofTwentyTwo/standards'
+        'https://gitlab.example.com/group/project.git'                = 'Unknown|group/project'
+    }
+    foreach ($url in $remotes.Keys)
+    {
+        $parsed = Resolve-RemoteRepository $url
+        Assert ($null -ne $parsed -and "$($parsed.Forge)|$($parsed.Repository)" -eq $remotes[$url]) "remote: $($remotes[$url])"
+    }
+    Assert (-not ((Resolve-RemoteRepository 'https://user:secret@git.kof22.com/QRun-IO/qqq-ios.git' | Out-String) -match 'secret')) 'remote: credentials never returned'
+    foreach ($bad in '', 'C:/Git/repo', '../repo', 'https://git.kof22.com/only-owner', 'https://git.kof22.com/a/b/c', 'https://git.kof22.com/../x', 'file:///tmp/a/b')
+    {
+        Assert ($null -eq (Resolve-RemoteRepository $bad)) "remote: rejects '$bad'"
+    }
+
+    # ---- Workflow triggers (K22-CI-17 on Gitea runners) ----
+    Assert (((Get-WorkflowTriggers "name: x`non:`n  push:`n    branches: [main]`n  schedule:`n    - cron: '0 4 * * 1'`njobs: {}") -join ',') -eq 'push,schedule') 'triggers: block mapping'
+    Assert (((Get-WorkflowTriggers "on: [push, pull_request]`njobs: {}") -join ',') -eq 'push,pull_request') 'triggers: flow list'
+    Assert (((Get-WorkflowTriggers "on: push`njobs: {}") -join ',') -eq 'push') 'triggers: scalar'
+    Assert (((Get-WorkflowTriggers "on: { push: { branches: [main, dev] }, pull_request_target: {} }") -join ',') -eq 'push,pull_request_target') 'triggers: nested flow mapping'
+    Assert (((Get-WorkflowTriggers "`"on`":`n  - push`n  - workflow_dispatch`njobs: {}") -join ',') -eq 'push,workflow_dispatch') 'triggers: quoted key, block list'
+    Assert (@(Get-WorkflowTriggers "name: x`njobs:`n  on:`n    push:").Count -eq 0) 'triggers: nested on key ignored'
+
+    # ---- Renovate alongside Dependabot (K22-REPO-30, K22-DEP-20) ----
+    Assert ((Get-DependencyUpdateTools @('renovate.json', 'README.md')) -contains 'Renovate') 'updates: renovate.json'
+    Assert ((Get-DependencyUpdateTools @('.gitea/renovate.json')) -contains 'Renovate') 'updates: .gitea/renovate.json'
+    Assert ((Get-DependencyUpdateTools @('.renovaterc.json5')) -contains 'Renovate') 'updates: .renovaterc.json5'
+    Assert ((Get-DependencyUpdateTools @('.github/dependabot.yml')) -contains 'Dependabot') 'updates: dependabot'
+    Assert (@(Get-DependencyUpdateTools @('docs/renovate.json', 'templates/repo/dependabot.yml')).Count -eq 0) 'updates: nested copies ignored'
+    Assert (@(Get-DependencyUpdateTools @('renovate.json', '.github/dependabot.yaml')).Count -eq 2) 'updates: both'
+
+    # ---- Project types: Kotlin/Gradle/Android ----
+    $android = @('settings.gradle.kts', 'build.gradle.kts', 'app/build.gradle.kts', 'app/src/main/AndroidManifest.xml', 'app/src/main/kotlin/io/qrun/App.kt', 'gradle/libs.versions.toml', 'gradlew', 'gradle.lockfile')
+    $types = Get-ProjectTypes $android
+    Assert ($types -contains 'Kotlin' -and $types -contains 'Gradle' -and $types -contains 'Android') "types: android kotlin ($($types -join ','))"
+    Assert (-not ($types -contains 'Java')) 'types: kotlin is not java'
+    Assert ((Get-ProjectTypes @('build.gradle.kts')) -contains 'Kotlin') 'types: gradle kotlin dsl alone is kotlin'
+    Assert ((Get-ProjectTypes @('src/Main.kt')) -contains 'Kotlin') 'types: kt source'
+    Assert (-not ((Get-ProjectTypes @('samples/demo/Main.kt', 'README.md')) -contains 'Kotlin')) 'types: samples ignored'
+    Assert ((Get-ProjectTypes @('pom.xml', 'src/main/java/A.java')) -contains 'Java') 'types: java'
+    Assert (@(Get-ProjectTypes @('README.md', 'policies/sdlc.md')).Count -eq 0) 'types: docs only'
+    Assert (-not ((Get-ProjectTypes @('configs/java/gradle-checkstyle.gradle.kts', 'configs/typescript/tsconfig.json')) -contains 'Kotlin')) 'types: shared config snippets ignored'
+    Assert (-not ((Get-ProjectTypes @('scripts/release.main.kts')) -contains 'Kotlin')) 'types: a lone Kotlin script is not a Kotlin project'
+    Assert ('settings.gradle.kts' -match $script:BuildManifestPattern) 'manifest: settings.gradle.kts'
+    Assert ('app/build.gradle.kts' -match $script:BuildManifestPattern) 'manifest: module build.gradle.kts'
+    Assert (@(Get-MissingLocks @('build.gradle.kts', 'app/build.gradle.kts')) -contains 'Gradle') 'locks: gradle missing'
+    Assert (@(Get-MissingLocks $android).Count -eq 0) 'locks: gradle.lockfile ok'
+    Assert (@(Get-MissingLocks @('build.gradle.kts', 'settings-gradle.lockfile')).Count -eq 0) 'locks: settings lockfile ok'
+
+    # ---- Gitea settings findings (K22-REPO-20, K22-REPO-21, K22-REPO-22, K22-CI-01) ----
+    $giteaRepo = @{ default_branch = 'main'; allow_squash_merge = $true; allow_merge_commits = $false; allow_rebase = $false; allow_rebase_explicit = $false; allow_fast_forward_only_merge = $false; default_merge_style = 'squash'; default_delete_branch_after_merge = $true }
+    $goodRule = @{ rule_name = 'main'; enable_push = $false; enable_force_push = $false; require_signed_commits = $true; block_on_outdated_branch = $true; enable_status_check = $true; status_check_contexts = @('build / security*', 'build / pr-gates*'); required_approvals = 0; dismiss_stale_approvals = $true; block_on_rejected_reviews = $true; block_admin_merge_override = $true }
+    $good = Get-GiteaBranchProtectionFindings $giteaRepo @($goodRule) 0
+    Assert ($good.Problems.Count -eq 0 -and $good.Contexts.Count -eq 2) "gitea protection: complete ($($good.Problems -join '; '))"
+    $legacy = $goodRule.Clone(); $legacy.Remove('rule_name'); $legacy['branch_name'] = 'main'; $legacy.Remove('block_admin_merge_override'); $legacy.Remove('enable_force_push')
+    Assert ((Get-GiteaBranchProtectionFindings $giteaRepo @($legacy) 0).Problems.Count -eq 0) 'gitea protection: older server fields'
+    Assert ((Get-GiteaBranchProtectionFindings $giteaRepo @() 0).Problems -contains 'no branch protection rule for main') 'gitea protection: missing'
+    Assert ((Get-GiteaBranchProtectionFindings $giteaRepo @(@{ rule_name = 'main*' }) 0).Problems -contains 'no branch protection rule for main') 'gitea protection: glob is not the main rule'
+    $pushRule = $goodRule.Clone(); $pushRule['enable_push'] = $true; $pushRule['require_signed_commits'] = $false
+    $push = Get-GiteaBranchProtectionFindings $giteaRepo @($pushRule) 0
+    Assert ($push.Problems -contains 'direct pushes to main are allowed' -and $push.Problems -contains 'signed commits not required') 'gitea protection: pushes and signatures'
+    $approval = Get-GiteaBranchProtectionFindings $giteaRepo @($goodRule) 1
+    Assert ($approval.Aspects -contains 'approval count' -and $approval.Aspects.Count -eq 1) 'gitea protection: approval count is its own aspect'
+    $noChecks = $goodRule.Clone(); $noChecks['enable_status_check'] = $false
+    Assert ((Get-GiteaBranchProtectionFindings $giteaRepo @($noChecks) 0).Problems -contains 'no required status checks') 'gitea protection: status checks required'
+    $emptyChecks = $goodRule.Clone(); $emptyChecks['status_check_contexts'] = @('  ')
+    Assert ((Get-GiteaBranchProtectionFindings $giteaRepo @($emptyChecks) 0).Problems -contains 'no required status checks') 'gitea protection: blank contexts are not checks'
+    $adminOverride = $goodRule.Clone(); $adminOverride['block_admin_merge_override'] = $false
+    Assert ((Get-GiteaBranchProtectionFindings $giteaRepo @($adminOverride) 0).Problems -contains 'administrators can merge without meeting the rule') 'gitea protection: admin override'
+    $master = $giteaRepo.Clone(); $master['default_branch'] = 'master'
+    Assert ((Get-GiteaBranchProtectionFindings $master @($goodRule) 0).Problems -contains "default branch is 'master'") 'gitea protection: default branch'
+    Assert (@(Get-GiteaTagProtectionFindings @(@{ name_pattern = 'v*'; whitelist_usernames = @('maintainer'); whitelist_teams = @() })).Count -eq 0) 'gitea tags: protected'
+    Assert ((Get-GiteaTagProtectionFindings @()) -contains 'no tag protection for v* release tags') 'gitea tags: missing'
+    Assert ((Get-GiteaTagProtectionFindings @(@{ name_pattern = 'release-*'; whitelist_usernames = @('m') })) -contains 'no tag protection for v* release tags') 'gitea tags: other pattern'
+    Assert ((Get-GiteaTagProtectionFindings @(@{ name_pattern = 'v*'; whitelist_usernames = $null; whitelist_teams = $null })) -contains 'no maintainer is allowed to create release tags') 'gitea tags: empty allow-list'
+    Assert (@(Get-GiteaMergeFindings $giteaRepo).Count -eq 0) 'gitea merge: squash only'
+    $mergeRepo = $giteaRepo.Clone(); $mergeRepo['allow_merge_commits'] = $true; $mergeRepo['default_delete_branch_after_merge'] = $false
+    $mergeProblems = Get-GiteaMergeFindings $mergeRepo
+    Assert ($mergeProblems -contains 'merge commits allowed' -and $mergeProblems -contains 'head branches not deleted after merge') 'gitea merge: problems'
+    Assert ((Get-GiteaMergeFindings $null) -contains 'repository settings unreadable') 'gitea merge: unreadable'
 
     if ($failures.Count -gt 0)
     {
@@ -586,6 +1006,80 @@ function Invoke-GhApi
     return @{ Ok = $false; Status = $status; Data = $text }
 }
 
+# ---------------------------------------------------------------------------------
+# Forge: Gitea (git.kof22.com, canonical) or GitHub
+# ---------------------------------------------------------------------------------
+$script:Origin = $null
+if ($LocalPath)
+{
+    $originUrl = & git -C $LocalPath remote get-url origin 2>$null
+    if ($LASTEXITCODE -eq 0 -and $originUrl) { $script:Origin = Resolve-RemoteRepository ([string] $originUrl) }
+}
+$script:Forge = switch ($Forge)
+{
+    'Gitea' { 'Gitea' }
+    'GitHub' { 'GitHub' }
+    default { if ($script:Origin -and $script:Origin.Forge -eq 'Gitea') { 'Gitea' } else { 'GitHub' } }
+}
+if ($script:Forge -eq 'Gitea' -and $GiteaUrl -notmatch '^https://[A-Za-z0-9.-]+(?::\d{1,5})?/?$')
+{
+    throw '-GiteaUrl must be an https:// base URL (the token is never sent over plain HTTP).'
+}
+$script:GiteaApiBase = $GiteaUrl.TrimEnd('/') + '/api/v1'
+
+function Invoke-GiteaApi
+{
+    # Returns @{ Ok; Status; Data }. Never throws for HTTP or network errors, and never
+    # includes the token in its output.
+    param([string] $Path, [switch] $Raw, [switch] $Paginate)
+    $headers = @{ Accept = 'application/json' }
+    if ($env:GITEA_TOKEN) { $headers['Authorization'] = "token $($env:GITEA_TOKEN)" }
+    $items = [System.Collections.Generic.List[object]]::new()
+    for ($page = 1; $page -le 20; $page++)
+    {
+        $uri = "$script:GiteaApiBase/$Path"
+        if ($Paginate) { $uri += $(if ($uri.Contains('?')) { '&' } else { '?' }) + "limit=50&page=$page" }
+        try
+        {
+            $response = Invoke-WebRequest -Uri $uri -Headers $headers -Method Get -TimeoutSec 20 -SkipHttpErrorCheck -MaximumRedirection 0 -ErrorAction Stop
+        }
+        catch
+        {
+            return @{ Ok = $false; Status = 0; Data = 'Gitea API unreachable' }
+        }
+        $status = [int] $response.StatusCode
+        if ($status -lt 200 -or $status -ge 300) { return @{ Ok = $false; Status = $status; Data = $null } }
+        $content = if ($response.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($response.Content) } else { [string] $response.Content }
+        if ($Raw) { return @{ Ok = $true; Status = $status; Data = $content } }
+        $data = if ($content.Trim()) { try { ConvertFrom-Json -InputObject $content -AsHashtable -Depth 50 } catch { $null } } else { $null }
+        if (-not $Paginate) { return @{ Ok = $true; Status = $status; Data = $data } }
+        $batch = @($data | Where-Object { $null -ne $_ })
+        foreach ($item in $batch) { $items.Add($item) }
+        if ($batch.Count -lt 50) { break }
+    }
+    return @{ Ok = $true; Status = 200; Data = $items.ToArray() }
+}
+
+# Gitea settings checks need a token and a reachable API; otherwise they are skipped
+# with a clear UNKNOWN instead of failing.
+$script:GiteaState = 'NotUsed'
+$script:GiteaSkipReason = ''
+if ($script:Forge -eq 'Gitea' -and -not $StaticOnly)
+{
+    $probe = Invoke-GiteaApi 'version'
+    if (-not $probe.Ok)
+    {
+        $script:GiteaState = 'Unreachable'
+        $script:GiteaSkipReason = "Gitea API at $GiteaUrl unreachable$(if ($probe.Status) { " (HTTP $($probe.Status))" }); Gitea settings checks skipped"
+    }
+    elseif (-not $env:GITEA_TOKEN)
+    {
+        $script:GiteaState = 'NoToken'
+        $script:GiteaSkipReason = 'GITEA_TOKEN not set; Gitea settings checks skipped (needs a read-only token with repository admin visibility)'
+    }
+    else { $script:GiteaState = 'Ok' }
+}
+
 $script:Paths = @()
 $script:LocalRoot = $null
 if ($LocalPath)
@@ -610,6 +1104,22 @@ if ($LocalPath)
     }
     finally { Pop-Location }
 }
+elseif ($script:Forge -eq 'Gitea')
+{
+    if ($script:GiteaState -eq 'Unreachable') { throw "Cannot list $Repository contents: $($script:GiteaSkipReason). Pass -LocalPath to check a local clone." }
+    $giteaRepoInfo = Invoke-GiteaApi "repos/$Repository"
+    if (-not $giteaRepoInfo.Ok) { throw "Cannot read $Repository on Gitea (HTTP $($giteaRepoInfo.Status)). Pass -LocalPath or set GITEA_TOKEN." }
+    $script:GiteaRef = [string] $giteaRepoInfo.Data['default_branch']
+    $collected = [System.Collections.Generic.List[string]]::new()
+    for ($page = 1; $page -le 50; $page++)
+    {
+        $tree = Invoke-GiteaApi "repos/$Repository/git/trees/$([uri]::EscapeDataString($script:GiteaRef))?recursive=true&per_page=1000&page=$page"
+        if (-not $tree.Ok) { throw "Cannot list $Repository contents on Gitea (HTTP $($tree.Status))." }
+        foreach ($entry in @($tree.Data['tree'])) { if ($entry -and $entry['type'] -eq 'blob') { $collected.Add([string] $entry['path']) } }
+        if ($tree.Data['truncated'] -ne $true) { break }
+    }
+    $script:Paths = $collected.ToArray()
+}
 else
 {
     $tree = Invoke-GhApi "repos/$Repository/git/trees/HEAD?recursive=1"
@@ -624,6 +1134,13 @@ function Get-FileText
     {
         $full = Join-Path $script:LocalRoot $Path
         if (Test-Path -LiteralPath $full -PathType Leaf) { return Get-Content -LiteralPath $full -Raw }
+        return $null
+    }
+    if ($script:Forge -eq 'Gitea')
+    {
+        $segments = ($Path -split '/' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+        $raw = Invoke-GiteaApi "repos/$Repository/raw/$segments`?ref=$([uri]::EscapeDataString($script:GiteaRef))" -Raw
+        if ($raw.Ok) { return $raw.Data }
         return $null
     }
     $r = & gh api -H 'Accept: application/vnd.github.raw' "repos/$Repository/contents/$Path" 2>$null
@@ -645,11 +1162,12 @@ function Find-FirstPath
 $repoName = if ($Repository) { $Repository } else { Split-Path -Leaf $script:LocalRoot }
 if (-not $Repository)
 {
-    # Local static checks can identify exact exception scope without contacting
-    # GitHub. A clone with no canonical GitHub origin keeps its directory name.
-    $origin = & git -C $script:LocalRoot remote get-url origin 2>$null
-    if ($LASTEXITCODE -eq 0 -and $origin -match '^(?:https://github\.com/|git@github\.com:|ssh://git@(?:github\.com(?::22)?|ssh\.github\.com:443)/)([^/]+/[^/]+?)(?:\.git)?$') { $repoName = $Matches[1] }
+    # Local static checks can identify exact exception scope without contacting the
+    # forge. A clone whose origin is not on Gitea (git.kof22.com) or GitHub keeps its
+    # directory name.
+    if ($script:Origin -and $script:Origin.Forge -in 'Gitea', 'GitHub') { $repoName = $script:Origin.Repository }
 }
+$script:ProjectTypes = @(Get-ProjectTypes $script:Paths)
 
 # =================================================================================
 # Static checks: required files (K22-REPO-01 .. 11)
@@ -706,7 +1224,13 @@ if ($script:LocalRoot -and (Get-Command gitleaks -ErrorAction SilentlyContinue))
     }
 }
 else { $secretDetails += 'gitleaks not run (no local clone or not installed)' }
-if (-not $StaticOnly)
+if (-not $StaticOnly -and $script:Forge -eq 'Gitea')
+{
+    # Gitea has no secret-scanning alerts; the CI gitleaks gate (K22-CI-20) and the
+    # local scan above are the evidence.
+    $secretDetails += 'Gitea has no secret-scanning alerts API (gitleaks in CI is authoritative)'
+}
+elseif (-not $StaticOnly)
 {
     $alerts = Invoke-GhApi "repos/$Repository/secret-scanning/alerts?state=open&per_page=100"
     if ($alerts.Ok)
@@ -719,7 +1243,7 @@ if (-not $StaticOnly)
 }
 Add-Result 'K22-REPO-04' $secretStatus ($secretDetails -join '; ')
 
-$binaries = @($script:Paths | Where-Object { $_ -match $script:BinaryPattern })
+$binaries = @($script:Paths | Where-Object { $_ -match $script:BinaryPattern -and $_ -cnotmatch $script:AllowedBinaryPattern })
 if ($binaries) { Add-Result 'K22-REPO-05' 'FAIL' ("$($binaries.Count) generated/binary file(s): " + (($binaries | Select-Object -First 5) -join ', ')) }
 else { Add-Result 'K22-REPO-05' 'PASS' 'no generated executables or archives tracked' }
 
@@ -748,7 +1272,7 @@ else
     if ($missing) { Add-Result 'K22-REPO-07' 'FAIL' ("$contributingPath lacks: " + ($missing -join ', ')) } else { Add-Result 'K22-REPO-07' 'PASS' $contributingPath }
 }
 
-$codeownersPath = Find-FirstPath @('CODEOWNERS', '.github/CODEOWNERS', 'docs/CODEOWNERS')
+$codeownersPath = Find-FirstPath @('CODEOWNERS', '.gitea/CODEOWNERS', '.github/CODEOWNERS', 'docs/CODEOWNERS')
 if (-not $codeownersPath) { Add-Result 'K22-REPO-08' 'FAIL' 'no CODEOWNERS' }
 elseif ((Get-FileText $codeownersPath) -match '(?m)^\*\s+@') { Add-Result 'K22-REPO-08' 'PASS' "$codeownersPath has a default owner" }
 else { Add-Result 'K22-REPO-08' 'FAIL' "$codeownersPath has no '* @owner' rule" }
@@ -759,21 +1283,45 @@ if (-not $anyManifest) { Add-Result 'K22-REPO-09' 'N/A' 'no package manifests fo
 elseif ($missingLocks) { Add-Result 'K22-REPO-09' 'FAIL' ('manifest without lock file: ' + ($missingLocks -join ', ')) }
 else { Add-Result 'K22-REPO-09' 'PASS' 'every manifest has a lock file' }
 
+$owner = ($Repository -split '/')[0]
 if ($StaticOnly) { Add-Result 'K22-REPO-10' 'UNKNOWN' 'needs the API (static mode)' }
+elseif ($script:Forge -eq 'Gitea')
+{
+    if ($script:GiteaState -ne 'Ok') { Add-Result 'K22-REPO-10' 'UNKNOWN' $script:GiteaSkipReason }
+    else
+    {
+        # Gitea shows an organization's `.profile` repository; `.github` is accepted too.
+        $shared = @('.profile', '.github') | Where-Object { (Invoke-GiteaApi "repos/$owner/$_").Ok } | Select-Object -First 1
+        if ($shared) { Add-Result 'K22-REPO-10' 'PASS' "account-wide $owner/$shared repository exists on Gitea" }
+        else { Add-Result 'K22-REPO-10' 'FAIL' "no $owner/.profile (or .github) repository on Gitea for shared community files" }
+    }
+}
 else
 {
-    $dotGithub = Invoke-GhApi "repos/$(($Repository -split '/')[0])/.github"
+    $dotGithub = Invoke-GhApi "repos/$owner/.github"
     if ($dotGithub.Ok) { Add-Result 'K22-REPO-10' 'PASS' 'account-wide .github repository exists' }
-    else { Add-Result 'K22-REPO-10' 'FAIL' "no $(($Repository -split '/')[0])/.github repository for shared community files" }
+    else { Add-Result 'K22-REPO-10' 'FAIL' "no $owner/.github repository for shared community files" }
 }
 
+# OpenSSF Scorecard supports GitHub (and GitLab) only, so a repository hosted only on
+# Gitea has no Scorecard to show.
+$hasGitHubWorkflows = @($script:Paths | Where-Object { $_ -cmatch '^\.github/workflows/[^/]+\.ya?ml$' }).Count -gt 0
 if ($readmePath -and (Get-FileText $readmePath) -match '(?i)scorecard') { Add-Result 'K22-REPO-11' 'PASS' 'README shows the Scorecard badge' }
+elseif ($script:Forge -eq 'Gitea' -and -not $hasGitHubWorkflows) { Add-Result 'K22-REPO-11' 'N/A' 'Gitea-hosted: OpenSSF Scorecard does not support Gitea' }
 else { Add-Result 'K22-REPO-11' 'FAIL' 'README has no OpenSSF Scorecard badge' }
+
+# K22-REPO-13: origin points at the repository's canonical forge.
+if (-not $script:LocalRoot) { Add-Result 'K22-REPO-13' 'N/A' 'no local clone to read remotes from' }
+elseif (-not $script:Origin) { Add-Result 'K22-REPO-13' 'FAIL' 'no recognizable origin remote' }
+elseif ($script:Origin.Forge -eq 'Gitea') { Add-Result 'K22-REPO-13' 'PASS' "origin is the canonical Gitea forge ($($script:Origin.Host)/$($script:Origin.Repository))" }
+elseif ($script:Origin.Forge -eq 'GitHub') { Add-Result 'K22-REPO-13' 'PASS' "origin is GitHub ($($script:Origin.Repository)); allowed while the repository is hosted there" }
+else { Add-Result 'K22-REPO-13' 'FAIL' "origin is on $($script:Origin.Host), which is neither git.kof22.com nor github.com" }
 
 # =================================================================================
 # Static checks: workflows (K22-CI-*)
 # =================================================================================
-$workflowPaths = @($script:Paths | Where-Object { $_ -match '^\.github/workflows/[^/]+\.ya?ml$' })
+$workflowPaths = @($script:Paths | Where-Object { $_ -cmatch $script:WorkflowPathPattern })
+$giteaWorkflowPaths = @($workflowPaths | Where-Object { $_.StartsWith('.gitea/') })
 $workflows = @{}
 foreach ($p in $workflowPaths) { $workflows[$p] = Get-FileText $p }
 $allWorkflowText = ($workflows.Values -join "`n")
@@ -789,17 +1337,17 @@ foreach ($check in Get-AssuranceCheck (Get-FileText 'docs/security/assurance.jso
 
 function Test-Calls
 {
-    # True when any workflow calls the named standards reusable workflow (by remote
-    # reference or, inside the standards repository, by local path).
+    # True when any workflow calls the named shared workflow: KofTwentyTwo/standards on
+    # GitHub or KofTwentyTwo/ci-workflows on Gitea.
     param([string] $Name)
-    return $allWorkflowText -match "(KofTwentyTwo/standards/\.github/workflows/$Name\.yml@|uses:\s*\./\.github/workflows/$Name\.yml)"
+    return Test-SharedWorkflowCall $allWorkflowText $Name
 }
 
 if ($workflowPaths.Count -eq 0)
 {
     foreach ($id in 'K22-CI-01', 'K22-CI-10', 'K22-CI-11', 'K22-CI-12', 'K22-CI-13', 'K22-CI-14', 'K22-CI-15', 'K22-CI-18', 'K22-CI-20', 'K22-CI-21', 'K22-CI-22', 'K22-CI-23', 'K22-CI-24')
     {
-        Add-Result $id 'FAIL' 'no GitHub Actions workflows'
+        Add-Result $id 'FAIL' 'no Gitea Actions (.gitea/workflows) or GitHub Actions (.github/workflows) workflows'
     }
 }
 else
@@ -820,15 +1368,15 @@ else
         foreach ($u in Get-WorkflowUses $workflows[$p])
         {
             $state = Get-UsesPinState $u.Uses
-            if ($state -notin 'PINNED', 'LOCAL') { "$(Split-Path -Leaf $p):$($u.Line) $($u.Uses) ($state)" }
+            if ($state -notin 'PINNED', 'LOCAL', 'VERSIONED') { "$(Split-Path -Leaf $p):$($u.Line) $($u.Uses) ($state)" }
         }
-        foreach ($m in [regex]::Matches($workflows[$p], '(?m)^\s*(?:image|container):\s*([^\s#]+)'))
+        foreach ($m in [regex]::Matches($workflows[$p], '(?m)^[ \t]*(?:image|container):[ \t]*([^\s#]+)'))
         {
             if ($m.Groups[1].Value -notmatch '@sha256:' -and $m.Groups[1].Value -notmatch '^\$\{\{') { "$(Split-Path -Leaf $p) image $($m.Groups[1].Value) (not pinned by digest)" }
         }
     }
     if ($unpinned) { Add-Result 'K22-CI-11' 'FAIL' ("$(@($unpinned).Count) unpinned: " + ((@($unpinned) | Select-Object -First 5) -join '; ')) }
-    else { Add-Result 'K22-CI-11' 'PASS' 'every action pinned to a commit SHA, every image to a digest' }
+    else { Add-Result 'K22-CI-11' 'PASS' 'every action pinned to a commit SHA (or a KofTwentyTwo/ci-workflows release tag), every image to a digest' }
 
     # K22-CI-12: untrusted input interpolated into run:.
     $injections = foreach ($p in $workflowPaths)
@@ -855,8 +1403,9 @@ else
     elseif ($cached) { Add-Result 'K22-CI-15' 'FAIL' ('release workflow restores a cache: ' + ($cached -join ', ')) }
     else { Add-Result 'K22-CI-15' 'PASS' 'release workflows use no caches' }
 
-    # K22-CI-17 (static half): self-hosted labels.
-    $selfHosted = @($workflowPaths | Where-Object { $workflows[$_] -match '(?m)runs-on:.*self-hosted' })
+    # K22-CI-17 (static half): self-hosted labels in GitHub workflows. Gitea runners are
+    # self-hosted by design; their workflows are checked for untrusted triggers below.
+    $selfHosted = @($workflowPaths | Where-Object { $_.StartsWith('.github/') -and $workflows[$_] -match '(?m)runs-on:.*self-hosted' })
 
     # K22-CI-18: timeouts on jobs that run steps.
     $jobsWithoutTimeout = foreach ($p in $workflowPaths)
@@ -870,29 +1419,34 @@ else
     else { Add-Result 'K22-CI-18' 'PASS' 'every job has a timeout' }
 
     # K22-CI-20..24: the scanners are wired in.
+    $securityHint = if ($script:Forge -eq 'Gitea') { 'KofTwentyTwo/ci-workflows security.yaml' } else { 'KofTwentyTwo/standards security.yml' }
     $usesSecurity = Test-Calls 'security'
     if ($usesSecurity -or $allWorkflowText -match 'gitleaks') { Add-Result 'K22-CI-20' 'PASS' $(if ($usesSecurity) { 'security.yml (secrets job)' } else { 'gitleaks step' }) }
-    else { Add-Result 'K22-CI-20' 'FAIL' 'no gitleaks scan in CI (call KofTwentyTwo/standards security.yml)' }
+    else { Add-Result 'K22-CI-20' 'FAIL' "no gitleaks scan in CI (call $securityHint)" }
 
     # SCA = Trivy for CVEs plus OSV-Scanner for malicious (MAL-) packages.
     $scaWired = $usesSecurity -or ($allWorkflowText -match 'trivy' -and $allWorkflowText -match 'osv-scanner')
-    $scheduled = @($workflowPaths | Where-Object { $workflows[$_] -match '(?m)^\s*schedule:' -and ($workflows[$_] -match 'security\.yml|trivy') })
+    $scheduled = @($workflowPaths | Where-Object { $workflows[$_] -match '(?m)^\s*schedule:' -and ($workflows[$_] -match 'security\.ya?ml|trivy') })
     if ($scaWired -and $scheduled) { Add-Result 'K22-CI-21' 'PASS' 'SCA (CVEs and malicious packages) runs on changes and on a schedule' }
     elseif ($scaWired) { Add-Result 'K22-CI-21' 'FAIL' 'SCA is wired in but has no weekly schedule' }
-    elseif ($allWorkflowText -match 'trivy') { Add-Result 'K22-CI-21' 'FAIL' 'Trivy runs but nothing checks for malicious packages (OSV-Scanner); call KofTwentyTwo/standards security.yml' }
-    else { Add-Result 'K22-CI-21' 'FAIL' 'no SCA in CI (call KofTwentyTwo/standards security.yml)' }
+    elseif ($allWorkflowText -match 'trivy') { Add-Result 'K22-CI-21' 'FAIL' "Trivy runs but nothing checks for malicious packages (OSV-Scanner); call $securityHint" }
+    else { Add-Result 'K22-CI-21' 'FAIL' "no SCA in CI (call $securityHint)" }
 
-    if ((Test-Calls 'codeql') -or ($allWorkflowText -match 'github/codeql-action/analyze@' -and $allWorkflowText -match 'security-extended'))
+    # CodeQL runs as the GitHub action, or as the CodeQL CLI in a Gitea job.
+    $codeqlRuns = $allWorkflowText -match 'github/codeql-action/analyze@|codeql\s+database\s+analyze'
+    if ((Test-Calls 'codeql') -or ($codeqlRuns -and $allWorkflowText -match 'security-extended'))
     {
         Add-Result 'K22-CI-22' 'PASS' 'CodeQL security-extended'
     }
-    elseif ($allWorkflowText -match 'github/codeql-action/analyze@') { Add-Result 'K22-CI-22' 'FAIL' 'CodeQL runs without the security-extended suite or a severity gate' }
+    elseif ($codeqlRuns) { Add-Result 'K22-CI-22' 'FAIL' 'CodeQL runs without the security-extended suite or a severity gate' }
+    elseif ($script:Forge -eq 'Gitea') { Add-Result 'K22-CI-22' 'FAIL' 'no CodeQL analysis (on Gitea run the CodeQL CLI with security-extended in CI, or record an exception)' }
     else { Add-Result 'K22-CI-22' 'FAIL' 'no CodeQL workflow' }
 
     if ($usesSecurity -or ($allWorkflowText -match 'zizmor' -and $allWorkflowText -match 'actionlint')) { Add-Result 'K22-CI-23' 'PASS' 'zizmor and actionlint run in CI' }
     else { Add-Result 'K22-CI-23' 'FAIL' 'workflows are not linted by zizmor and actionlint in CI' }
 
     if ($allWorkflowText -match 'ossf/scorecard-action@') { Add-Result 'K22-CI-24' 'PASS' 'Scorecard workflow present' }
+    elseif ($script:Forge -eq 'Gitea' -and -not $hasGitHubWorkflows) { Add-Result 'K22-CI-24' 'N/A' 'Gitea-hosted: OpenSSF Scorecard does not support Gitea' }
     else { Add-Result 'K22-CI-24' 'FAIL' 'no OpenSSF Scorecard workflow' }
 
     # K22-CI-30: release only through the standards' reusable release workflow.
@@ -900,8 +1454,8 @@ else
     else
     {
         $direct = @($releaseFlows | Where-Object { -not (Test-StandardsReleaseCall $workflows[$_]) })
-        if ($direct.Count -eq 0) { Add-Result 'K22-CI-30' 'PASS' 'releases through a SHA-pinned KofTwentyTwo/standards release-*.yml reusable workflow' }
-        else { Add-Result 'K22-CI-30' 'FAIL' ('tag workflow does not call a SHA-pinned KofTwentyTwo/standards release-*.yml (no SLSA Build L3): ' + ($direct -join ', ')) }
+        if ($direct.Count -eq 0) { Add-Result 'K22-CI-30' 'PASS' 'releases through a pinned shared release workflow (KofTwentyTwo/ci-workflows release-*.yaml or KofTwentyTwo/standards release-*.yml)' }
+        else { Add-Result 'K22-CI-30' 'FAIL' ('tag workflow does not call a pinned shared release workflow (KofTwentyTwo/ci-workflows release-*.yaml@<sha|vX.Y.Z> or KofTwentyTwo/standards release-*.yml@<sha>): ' + ($direct -join ', ')) }
     }
 }
 
@@ -909,17 +1463,130 @@ Add-Result 'K22-CI-02' 'REVIEW' 'tests run on every PR and push: confirm in the 
 Add-Result 'K22-CI-03' 'REVIEW' 'CI commands match CONTRIBUTING.md'
 Add-Result 'K22-CI-31' 'REVIEW' 'the release workflow re-runs every main gate'
 
+# K22-CI-17 on Gitea: the forge's runners are self-hosted, so the workflows that use
+# them must trigger only on trusted events (pushes by people with write access,
+# schedules, manual dispatch), never on fork-controlled pull request events.
+$giteaRunnerStatus = $null; $giteaRunnerDetail = ''
+if ($giteaWorkflowPaths.Count -gt 0)
+{
+    $prTarget = @($giteaWorkflowPaths | Where-Object { (Get-WorkflowTriggers $workflows[$_]) -contains 'pull_request_target' })
+    $prEvents = @($giteaWorkflowPaths | Where-Object { (Get-WorkflowTriggers $workflows[$_]) -contains 'pull_request' })
+    if ($prTarget.Count -gt 0) { $giteaRunnerStatus = 'FAIL'; $giteaRunnerDetail = 'pull_request_target on self-hosted Gitea runners: ' + ($prTarget -join ', ') }
+    elseif ($prEvents.Count -gt 0) { $giteaRunnerStatus = 'WARN'; $giteaRunnerDetail = 'pull_request on self-hosted Gitea runners; confirm fork pull requests need approval and run on ephemeral, secretless runners: ' + ($prEvents -join ', ') }
+    else { $giteaRunnerStatus = 'REVIEW'; $giteaRunnerDetail = "$($giteaWorkflowPaths.Count) Gitea workflow(s) trigger only on trusted events; verify runner isolation (ephemeral job containers, no host mounts, org-scoped runners)" }
+}
+
 # =================================================================================
-# GitHub settings (API)
+# Forge settings (API): GitHub or Gitea
 # =================================================================================
+$settingsIds = 'K22-REPO-20', 'K22-REPO-21', 'K22-REPO-22', 'K22-REPO-30', 'K22-REPO-31', 'K22-REPO-32', 'K22-REPO-40', 'K22-REPO-41', 'K22-CI-01', 'K22-CI-16'
+$updateTools = @(Get-DependencyUpdateTools $script:Paths)
+$updateDetail = if ($updateTools.Count -gt 0) { 'dependency updates: ' + ($updateTools -join ' and ') } else { 'no Renovate or Dependabot configuration' }
 if ($StaticOnly)
 {
-    foreach ($id in 'K22-REPO-20', 'K22-REPO-21', 'K22-REPO-22', 'K22-REPO-30', 'K22-REPO-31', 'K22-REPO-32', 'K22-REPO-40', 'K22-REPO-41', 'K22-CI-01', 'K22-CI-16')
+    foreach ($id in $settingsIds)
     {
-        Add-Result $id 'UNKNOWN' 'needs the API (static mode)'
+        $detail = 'needs the API (static mode)'
+        if ($id -eq 'K22-REPO-30') { $detail += "; $updateDetail" }
+        Add-Result $id 'UNKNOWN' $detail
     }
     if ($workflowPaths.Count -gt 0 -and $selfHosted) { Add-Result 'K22-CI-17' 'FAIL' ('self-hosted runner label in ' + ($selfHosted -join ', ')) }
+    elseif ($giteaRunnerStatus) { Add-Result 'K22-CI-17' $giteaRunnerStatus $giteaRunnerDetail }
     else { Add-Result 'K22-CI-17' 'UNKNOWN' 'no self-hosted labels in workflows; runner registrations need the API' }
+}
+elseif ($script:Forge -eq 'Gitea')
+{
+    # K22-CI-17 needs no API on Gitea: the triggers above are the static evidence.
+    if ($workflowPaths.Count -gt 0 -and $selfHosted) { Add-Result 'K22-CI-17' 'FAIL' ('self-hosted runner label in ' + ($selfHosted -join ', ')) }
+    elseif ($giteaRunnerStatus) { Add-Result 'K22-CI-17' $giteaRunnerStatus $giteaRunnerDetail }
+    else { Add-Result 'K22-CI-17' 'N/A' 'no Gitea workflows run on the forge runners' }
+
+    if ($script:GiteaState -ne 'Ok')
+    {
+        foreach ($id in $settingsIds) { Add-Result $id 'UNKNOWN' $script:GiteaSkipReason }
+    }
+    else
+    {
+        $repoResponse = Invoke-GiteaApi "repos/$Repository"
+        if (-not $repoResponse.Ok) { throw "Cannot read $Repository on Gitea (HTTP $($repoResponse.Status))." }
+        $gr = $repoResponse.Data
+        if ($gr -isnot [System.Collections.IDictionary]) { throw "Unexpected Gitea response for $Repository." }
+
+        # Maintainers (admin collaborators) decide the approval count (K22-REPO-20).
+        $maintainerCount = 1
+        $collaborators = Invoke-GiteaApi "repos/$Repository/collaborators" -Paginate
+        if ($collaborators.Ok)
+        {
+            $admins = @($collaborators.Data | Where-Object {
+                    $login = [string] $_['login']
+                    $permission = if ($login) { Invoke-GiteaApi "repos/$Repository/collaborators/$([uri]::EscapeDataString($login))/permission" } else { $null }
+                    $permission -and $permission.Ok -and $permission.Data -is [System.Collections.IDictionary] -and $permission.Data['permission'] -eq 'admin'
+                })
+            if ($admins.Count -ge 1) { $maintainerCount = $admins.Count }
+        }
+        $expectedApprovals = if ($maintainerCount -ge 2) { 1 } else { 0 }
+
+        $protections = Invoke-GiteaApi "repos/$Repository/branch_protections"
+        if (-not $protections.Ok)
+        {
+            Add-Result 'K22-REPO-20' 'UNKNOWN' "branch protections unreadable (HTTP $($protections.Status))"
+            Add-Result 'K22-CI-01' 'UNKNOWN' 'branch protections unreadable'
+        }
+        else
+        {
+            $branch = Get-GiteaBranchProtectionFindings $gr @($protections.Data) $expectedApprovals
+            if ($branch.Problems.Count -gt 0) { Add-Result 'K22-REPO-20' 'FAIL' ('main protection: ' + ($branch.Problems -join '; ')) -Aspects $branch.Aspects }
+            else { Add-Result 'K22-REPO-20' 'PASS' "main protected ($expectedApprovals approval(s) for $maintainerCount maintainer(s)), signed commits, no direct or force pushes" }
+            # Gitea contexts are named by the caller's workflow and jobs, so a person
+            # confirms they are the K22-CI-01 gates.
+            if (-not $branch.Rule -or $branch.Contexts.Count -eq 0 -or $branch.Rule['enable_status_check'] -ne $true) { Add-Result 'K22-CI-01' 'FAIL' 'main protection requires no status checks' }
+            else { Add-Result 'K22-CI-01' 'REVIEW' ("requires $($branch.Contexts.Count) status check pattern(s): " + ($branch.Contexts -join ', ') + '; confirm they cover the pr-gates and security jobs') }
+        }
+
+        $tagProtections = Invoke-GiteaApi "repos/$Repository/tag_protections"
+        if (-not $tagProtections.Ok) { Add-Result 'K22-REPO-21' 'UNKNOWN' "tag protections unreadable (HTTP $($tagProtections.Status))" }
+        else
+        {
+            $tagProblems = @(Get-GiteaTagProtectionFindings @($tagProtections.Data))
+            if ($tagProblems.Count -gt 0) { Add-Result 'K22-REPO-21' 'FAIL' ($tagProblems -join '; ') }
+            else { Add-Result 'K22-REPO-21' 'PASS' 'v* release tags protected; only allow-listed maintainers create them' }
+        }
+
+        $mergeProblems = @(Get-GiteaMergeFindings $gr)
+        if ($mergeProblems.Count -gt 0) { Add-Result 'K22-REPO-22' 'FAIL' ($mergeProblems -join '; ') } else { Add-Result 'K22-REPO-22' 'PASS' 'squash only, branches deleted after merge' }
+
+        # K22-REPO-30: Gitea has no native PVR, secret scanning, Dependabot or immutable
+        # releases; Renovate plus the CI gates are the equivalents.
+        if ($updateTools -notcontains 'Renovate') { Add-Result 'K22-REPO-30' 'FAIL' "no Renovate configuration (Dependabot does not run on Gitea); $updateDetail" -Aspects @('renovate') }
+        else { Add-Result 'K22-REPO-30' 'REVIEW' "$updateDetail; verify the SECURITY.md private channel, CI gitleaks/Trivy/OSV-Scanner gates and draft-first releases (Gitea has no native equivalents)" }
+
+        Add-Result 'K22-REPO-31' 'REVIEW' 'Gitea exposes no Actions token or fork-approval settings through the API; verify the repository Actions settings and K22-CI-17 triggers'
+        Add-Result 'K22-REPO-32' 'N/A' 'Gitea has no allowed-actions setting; K22-CI-11 pinning and KofTwentyTwo/ci-workflows are the control'
+
+        $hyg = @()
+        if ($gr['has_issues'] -ne $true) { $hyg += 'issues disabled' }
+        if ($gr['has_wiki'] -eq $true) { $hyg += 'wiki enabled' }
+        if ($hyg) { Add-Result 'K22-REPO-40' 'FAIL' ($hyg -join '; ') } else { Add-Result 'K22-REPO-40' 'PASS' 'issues on, wiki off' }
+
+        $topics = Invoke-GiteaApi "repos/$Repository/topics"
+        $topicNames = if ($topics.Ok -and $topics.Data) { @($topics.Data['topics']) | Where-Object { $_ } } else { @() }
+        $meta = @()
+        if (-not $gr['description']) { $meta += 'no description' }
+        if (@($topicNames).Count -eq 0) { $meta += 'no topics' }
+        if (-not $gr['website']) { $meta += 'no website' }
+        if ($meta) { Add-Result 'K22-REPO-41' 'FAIL' ($meta -join '; ') } else { Add-Result 'K22-REPO-41' 'PASS' 'description, topics, website' }
+
+        # K22-CI-16: Gitea has no deployment environments; list repository secrets for
+        # a person to confirm only release jobs on protected tags use them.
+        $giteaSecrets = Invoke-GiteaApi "repos/$Repository/actions/secrets" -Paginate
+        if (-not $giteaSecrets.Ok) { Add-Result 'K22-CI-16' 'UNKNOWN' "repository secrets unreadable (HTTP $($giteaSecrets.Status))" }
+        else
+        {
+            $secretNames = @($giteaSecrets.Data | ForEach-Object { $_['name'] } | Where-Object { $_ })
+            if ($secretNames.Count -eq 0) { Add-Result 'K22-CI-16' 'PASS' 'no repository-level secrets (organization secrets reach only shared release jobs)' }
+            else { Add-Result 'K22-CI-16' 'REVIEW' ("repository secret(s) $($secretNames -join ', '); verify only release jobs on protected tags use them, or move them to OIDC") }
+        }
+    }
 }
 else
 {
@@ -1127,9 +1794,11 @@ $mustFailures = @($ordered | Where-Object { $_.Status -eq 'FAIL' -and $_.Level -
 if ($Json)
 {
     [pscustomobject]@{
-        repository = $repoName
-        checkedAt  = (Get-Date).ToUniversalTime().ToString('o')
-        mode       = $(if ($StaticOnly) { 'static' } else { 'full' })
+        repository   = $repoName
+        forge        = $script:Forge
+        projectTypes = @($script:ProjectTypes)
+        checkedAt    = (Get-Date).ToUniversalTime().ToString('o')
+        mode         = $(if ($StaticOnly) { 'static' } else { 'full' })
         summary    = ($ordered | Group-Object Status | ForEach-Object { @{ $_.Name = $_.Count } })
         results    = $ordered
     } | ConvertTo-Json -Depth 5
@@ -1137,7 +1806,8 @@ if ($Json)
 else
 {
     $colors = @{ PASS = 'Green'; FAIL = 'Red'; WARN = 'Yellow'; EXCEPTED = 'Cyan'; UNKNOWN = 'Magenta'; 'N/A' = 'DarkGray'; REVIEW = 'DarkGray' }
-    Write-Host "KofTwentyTwo conformance: $repoName ($(if ($StaticOnly) { 'static' } else { 'full' }))"
+    Write-Host "KofTwentyTwo conformance: $repoName ($(if ($StaticOnly) { 'static' } else { 'full' }), forge: $script:Forge)"
+    Write-Host "Project types: $(if ($script:ProjectTypes.Count -gt 0) { $script:ProjectTypes -join ', ' } else { 'documentation only' })"
     Write-Host ''
     foreach ($row in $ordered)
     {

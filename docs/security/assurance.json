@@ -10,8 +10,8 @@
       "applicability": "required",
       "reason": "The conformance checker parses contributor-controlled workflows and exception records; unsafe acceptance can hide failed requirements.",
       "targets": ["tools/Test-RepoConformance.ps1"],
-      "command": "./tools/Test-RepoConformance.Fuzz.ps1",
-      "workflow": ".github/workflows/ci.yml",
+      "command": "pwsh -NoProfile -File ./tools/Test-RepoConformance.Fuzz.ps1",
+      "workflow": ".gitea/workflows/build.yaml",
       "evidence": "docs/security/fuzzing.md"
    }
 }

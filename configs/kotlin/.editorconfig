@@ -1,0 +1,39 @@
+# KofTwentyTwo .editorconfig for a Kotlin repository (K22-CODE-07, K22-CODE-KT-01).
+# Copy to the repository root of a Kotlin or Android repository. ktlint, IntelliJ IDEA,
+# and Android Studio read it. The [*.{kt,kts}] section is repeated in
+# configs/editorconfig/.editorconfig and must stay identical to it.
+#
+# Kingsrook layout: 3-space indentation, never tabs; braces stay on the same line in
+# Kotlin (K22-CODE-KT-02).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 3
+tab_width = 3
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[*.{cmd,bat}]
+end_of_line = crlf
+
+# Kotlin: ktlint_official layout at 3 spaces, no line limit (K22-CODE-08), no wildcard
+# imports (K22-CODE-14), trailing commas.
+[*.{kt,kts}]
+indent_size = 3
+max_line_length = off
+ktlint_code_style = ktlint_official
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+ij_kotlin_name_count_to_use_star_import = 2147483647
+ij_kotlin_name_count_to_use_star_import_for_members = 2147483647
+ij_kotlin_packages_to_use_import_on_demand = unset
+ktlint_function_naming_ignore_when_annotated_with = Composable

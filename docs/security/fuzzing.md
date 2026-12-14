@@ -7,9 +7,15 @@ K22-TEST-25 applies to shipped tooling even though most repository content is pr
 for the pure helpers in `tools/Test-RepoConformance.ps1`. It varies quotes, indentation,
 comments, LF/CRLF, scalar indicators, action references and attacker expressions.
 Independent construction supplies the expected security decision: only full SHA
-pins pass; credential persistence and untrusted expressions are detected; expressions
-in environment fields remain outside script bodies; exceptions match their exact
-scope and must be open and unexpired. Bounded malformed ASCII inputs also exercise
+pins pass, except protected release tags of the first-party `KofTwentyTwo/ci-workflows`
+on Gitea (never a look-alike owner, repository, host, or tag, and never a moving major
+tag for a release workflow); credential persistence and untrusted expressions are
+detected, including in Gitea `commands:` inputs; expressions in environment fields
+remain outside script bodies; workflow triggers are parsed exactly in every YAML shape;
+remote URLs yield the right forge and repository and never their credentials; a
+misconfigured Gitea branch protection never passes; Renovate files and Kotlin/Gradle
+projects are recognized only where they are configuration and source; exceptions match
+their exact scope and must be open and unexpired. Bounded malformed ASCII inputs also exercise
 parser robustness. These properties test unsafe acceptance, not only crashes.
 
 This is native generated-input fuzzing, not coverage-guided instrumentation or a
@@ -37,7 +43,9 @@ and rerun both seeds. Report suspected vulnerabilities through [SECURITY.md](../
 Inputs are bounded to small workflow fragments and fewer than 128 random ASCII
 characters; iterations are limited to 100000. Generated scripts are never executed.
 The harness does not write files, launch tools, or request repository credentials.
-The required `ci / conformance` job runs both seeds on PRs and `main`, and 10000
+On Gitea (the canonical forge, recorded in `docs/security/assurance.json`) the
+`conformance` job of `.gitea/workflows/build.yaml` runs both seeds on every push. On
+the GitHub mirror the required `ci / conformance` job runs both seeds on PRs and `main`, and 10000
 iterations per seed on weekly schedules and release-tag validation, within its
 10-minute timeout. Future failing seeds must be retained alongside regression cases.
 
