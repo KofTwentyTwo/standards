@@ -27,6 +27,12 @@ conformance version in its README once it passes the conformance checker.
 | [MarkdownViewr.Windows](https://github.com/KofTwentyTwo/MarkdownViewr.Windows) | Windows Markdown reader based on Darin Kelkhoff's macOS markdownViewr and AppKit | Product | Adoption in progress: release acceptance, signing and maintainer review pending |
 | [windows-app-template](https://github.com/KofTwentyTwo/windows-app-template) | Reusable AppKit Windows app starter with optional CLI and stable/dev release workflows | Product | Adoption in progress: shared defaults and release controls in review |
 | [gclo](https://github.com/KofTwentyTwo/gclo) | Clone and update every repository of a GitHub organization (Windows app and CLI) | Product | Adoption in progress: standards gates, governance files, and the Kingsrook layout are in review (gclo #62); settings and exceptions pending |
+| [qbit-assistant](https://git.kof22.com/QRun-IO/qbit-assistant) | In-app Assistant, tool execution and approvals | Product | Adoption in progress. Forge settings and release evidence pending. |
+| [qbit-quick-search](https://git.kof22.com/QRun-IO/qbit-quick-search) | Permission-aware discovery and record search | Product | Adoption in progress. Forge settings and release evidence pending. |
+| [qbit-scripting-extension](https://git.kof22.com/QRun-IO/qbit-scripting-extension) | Adapter for isolated Scripting contexts, pending upstream integration | Product | Adoption in progress. Forge settings and release evidence pending. |
+| [qbit-studio](https://git.kof22.com/QRun-IO/qbit-studio) | Instance-local PostgreSQL apps, processes and reviewed publication | Product | Adoption in progress. Forge settings and release evidence pending. |
+| [qqq](https://git.kof22.com/QRun-IO/qqq) | Metadata, actions, backends and UI API for QQQ applications | Product | Adoption in progress. Forge settings and release evidence pending. |
+| [qqq-frontend-next](https://git.kof22.com/QRun-IO/qqq-frontend-next) | Next web client for the QQQ UI API | Product | Adoption in progress. Forge settings and release evidence pending. |
 | [qqq-ios](https://git.kof22.com/QRun-IO/qqq-ios) | Universal native iOS and iPadOS client for the QQQ Semantic UI API v1 | Product | Adoption in progress: daily-driver convergence, security/governance baseline, and Gitea/tooling exceptions EX-0016 and EX-0017 |
 
 ### Awaiting classification
