@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   docs:
-    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml@v1
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml@6d0b70f5102647adc6d12045aab49001985e37f4
     with:
       markdownlint: '**/*.md'
       yamllint: |
@@ -26,7 +26,7 @@ jobs:
         (cd /tmp/lychee && echo "$LYCHEE_SHA256  $archive" | sha256sum --check --strict && tar -xzf "$archive")
         /tmp/lychee/lychee-x86_64-unknown-linux-musl/lychee --offline --include-fragments --no-progress './**/*.md'
   conformance:
-    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/windows.yaml@v1
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/windows.yaml@6d0b70f5102647adc6d12045aab49001985e37f4
     with:
       commands: |
         pwsh -NoProfile -File ./tools/Test-RepoConformance.ps1 -SelfTest
