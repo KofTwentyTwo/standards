@@ -107,7 +107,7 @@ jobs:
             fi
             message=$(printf '%s' "$message_b64" | base64 --decode)
             wanted=$(printf '%s' "$email" | tr '[:upper:]' '[:lower:]')
-            if printf '%s\n' "$message" | grep -i '^Signed-off-by: ' | grep -o '<[^>]*>' | tr -d '<>' | tr '[:upper:]' '[:lower:]' | grep -qxF "$wanted"; then
+            if printf '%s\n' "$message" | grep -i '^Signed-off-by: ' | grep -o '<[^>]*>' | tr -d '<>' | tr '[:upper:]' '[:lower:]' | grep -xF -- "$wanted" >/dev/null; then
               echo "ok   ${sha:0:9} signed off by $email"
             else
               echo "::error title=Missing DCO sign-off::Commit ${sha:0:9} has no 'Signed-off-by:' line for its author <$email>. Amend with 'git commit --amend -s' or rebase with 'git rebase --signoff'."

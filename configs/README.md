@@ -11,7 +11,7 @@ with exact import steps for the IDE and the command line.
 | --- | --- | --- |
 | **IntelliJ IDEA** and other JetBrains IDEs (WebStorm, PyCharm, GoLand, DataGrip) | [`intellij/`](intellij): Kingsrook code-style scheme, copyright profile, live templates, CheckStyle-IDEA settings | The language folder for your project |
 | **Rider** | [`dotnet/`](dotnet) (`.editorconfig` drives Rider's formatter and inspections) | [`intellij/`](intellij) for non-C# files |
-| **Visual Studio** | [`dotnet/`](dotnet) | |
+| **Visual Studio** | [`dotnet/`](dotnet) or [`cpp/`](cpp) | [`editorconfig/`](editorconfig) for mixed-language projects |
 | **VS Code** | [`vscode/`](vscode): settings and recommended extensions | The language folder |
 | **Eclipse** | [`eclipse/`](eclipse): formatter profile | [`java/`](java) for Checkstyle |
 | **Xcode** | [`swift/`](swift) | |
@@ -23,6 +23,7 @@ with exact import steps for the IDE and the command line.
 | Language | Folder | Formatter / linters | Profile |
 | --- | --- | --- | --- |
 | C# / .NET | [`dotnet/`](dotnet) | `.editorconfig` + analyzers + Meziantou, `dotnet format` | [csharp-dotnet.md](../standards/coding/csharp-dotnet.md) |
+| C / C++ | [`cpp/`](cpp) | clang-format, clang-tidy | [cpp.md](../standards/coding/cpp.md) |
 | Java | [`java/`](java), [`intellij/`](intellij), [`eclipse/`](eclipse) | IntelliJ scheme, Checkstyle (Maven/Gradle) | [java.md](../standards/coding/java.md) |
 | Kotlin (JVM, Android) | [`kotlin/`](kotlin) | ktlint (`.editorconfig`), detekt, Android Lint, Kover | [kotlin.md](../standards/coding/kotlin.md) |
 | TypeScript / JavaScript | [`typescript/`](typescript) | ESLint flat config with ESLint Stylistic, strict `tsconfig` | [typescript.md](../standards/coding/typescript.md) |

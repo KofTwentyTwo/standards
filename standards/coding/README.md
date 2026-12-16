@@ -25,6 +25,7 @@ profile states the deviation as a rule of its own.
 | Language | Profile | ID prefix | Kingsrook layout | Enforced by |
 | --- | --- | --- | --- | --- |
 | C# / .NET | [csharp-dotnet.md](csharp-dotnet.md) | `K22-CODE-CS` | Full | `dotnet build` (analyzers + style), `dotnet format` |
+| C / C++ | [cpp.md](cpp.md) | `K22-CODE-CPP` | Full | clang-format, clang-tidy, compiler warnings as errors, CTest |
 | Java | [java.md](java.md) | `K22-CODE-JV` | Full (the origin) | Checkstyle, IntelliJ scheme |
 | Kotlin (JVM, Android) | [kotlin.md](kotlin.md) | `K22-CODE-KT` | Indent; braces deviate | ktlint, detekt, Android Lint |
 | TypeScript / JavaScript | [typescript.md](typescript.md) | `K22-CODE-TS` | Full | ESLint + `@stylistic`, `tsc` |
