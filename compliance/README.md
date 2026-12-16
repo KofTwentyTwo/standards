@@ -35,10 +35,10 @@ this crosswalk is updated when it becomes final.
 | **PW.1** Design software to meet security requirements and mitigate risks | K22-SDLC-03 (threat model), reference architectures |
 | **PW.2** Review the design | K22-SEC-30, K22-REL-12 |
 | **PW.4** Reuse existing, well-secured software | K22-DEP-01, K22-DEP-02, AppKit |
-| **PW.5** Create source code by adhering to secure coding practices | [Coding standards](../standards/coding/README.md), K22-AI-30 |
+| **PW.5** Create source code by adhering to secure coding practices | [Coding standards](../standards/coding/README.md), [native ownership and buffer contracts](../standards/coding/cpp.md#native-library-boundaries), K22-AI-30 |
 | **PW.6** Configure build processes to improve executable security | Language profiles (warnings as errors, analyzers, deterministic builds), K22-CI-30 |
-| **PW.7** Review and/or analyze human-readable code | K22-SDLC-12, K22-CI-22 |
-| **PW.8** Test executable code | [Testing standard](../standards/testing.md), including K22-TEST-25 parser fuzzing where applicable |
+| **PW.7** Review and/or analyze human-readable code | K22-SDLC-12, K22-CI-22, [C and C++ analysis](../standards/coding/cpp.md#build-and-analysis) |
+| **PW.8** Test executable code | [Testing standard](../standards/testing.md), including K22-TEST-25 parser fuzzing where applicable, [native integration tests](../standards/coding/cpp.md#test-evidence) |
 | **PW.9** Configure software to have secure settings by default | K22-SEC-70, K22-SEC-71 |
 | **RV.1** Identify and confirm vulnerabilities on an ongoing basis | K22-CI-21, K22-CI-22 (weekly scans), K22-DEP-40, K22-SEC-40 |
 | **RV.2** Assess, prioritize, and remediate vulnerabilities | K22-SEC-41, K22-SEC-42 |
