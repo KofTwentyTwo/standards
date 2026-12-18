@@ -192,9 +192,9 @@ Gitea runners are self-hosted by design. A runner that executes Product CI:
 
 1. is registered to the organization (`KofTwentyTwo`, `QRun-IO`), never globally, and
    runs no other workload;
-2. runs every job in a fresh container (or a fresh VM for macOS and Windows) that is
-   destroyed when the job ends; nothing from one job survives into the next, apart from
-   dependency caches that release jobs never restore ([`K22-CI-15`](#workflow-security));
+2. runs container jobs in separate containers. A dedicated Windows or macOS runner can
+   serve multiple jobs with clean workspaces. Release jobs never restore dependency caches
+   ([`K22-CI-15`](#workflow-security)).
 3. never mounts the host Docker socket or host paths into a job; Testcontainers and
    image builds use a per-job rootless or sidecar Docker daemon;
 4. runs only workflows triggered by trusted events ([`K22-CI-13`](#workflow-security)), so
@@ -202,9 +202,9 @@ Gitea runners are self-hosted by design. A runner that executes Product CI:
 5. holds no credentials on the host; job secrets come from the forge for that job only;
 6. reaches only the network it needs (forge, package registries, the services under
    test), and its host is patched on the same schedule as other servers;
-7. that keeps state between jobs (Apple Silicon macOS hosts for Xcode and Simulator
-   work) runs only the repositories it is labelled for, cleans simulator and keychain
-   state after every job, and is recorded in an exception until it meets rule 2.
+7. removes job files, temporary credentials and signing material after each job,
+   including on failure or cancellation. Transfer only the required artifacts
+   between release jobs and verify their digests before use.
 
 ## Security scanning
 
