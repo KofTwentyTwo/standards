@@ -24,6 +24,7 @@ Open and closed exceptions to the KofTwentyTwo standards. The process is in
 | [EX-0019](#ex-0019) | Open | K22-CI-17 (runner registration) | QRun-IO/qbit-dashboards, QRun-IO/qqq-cli, QRun-IO/qqq-frontend-next | 2027-01-16; review 2026-12-31 |
 | [EX-0017](#ex-0017) | Open | K22-CODE-SH-03, K22-CODE-TS-01 (dev-harness shell script length and build-tool `.mjs` 2-space layout) | QRun-IO/qqq-ios | 2027-06-12; review 2027-03-12 |
 | [EX-0018](#ex-0018) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq-cli, QRun-IO/qqq-frontend-next | 2027-01-16; review 2026-12-31 |
+| [EX-0020](#ex-0020) | Open | K22-REL-04, K22-REL-06 (release attestations only) | QRun-IO/qbit-dashboards 1.0.0 on Gitea | 2027-01-16 UTC or earlier as specified below |
 
 ## EX-0001
 
@@ -515,3 +516,36 @@ Evidence: failed `pr / dependency-review` runs on [qqq-print-protocol#16](https:
 - **Expires** 2027-01-16 UTC at the latest, 30 days after the proposal. Before expiry, verify each project URL against its repository, update `docs/security/assurance.json` and the README, rerun conformance, and close the applicable scope. An unenrolled project blocks release at expiry.
 - **Owner** James Maes, project maintainer.
 - **Review date** 2026-12-31.
+
+## EX-0020
+
+**User Dashboards 1.0.0 on the QRun-IO Maven registry**
+
+- **Requirements** Only the Gitea build provenance attestation in K22-REL-04
+  (OSPS-BR-06.01, SLSA Build L2) and the SBOM attestation in K22-REL-06
+  (OSPS-QA-02.02) in the [release standard](../standards/releases.md#integrity-and-provenance).
+- **Scope** One publication of `com.kingsrook.qbits:qbit-dashboards:1.0.0` from
+  the protected `v1.0.0` tag of `QRun-IO/qbit-dashboards` to the QRun-IO Gitea
+  Maven registry and its matching Gitea release. No clients, other versions,
+  public registries or other QBits are covered.
+- **Reason** The shared Maven workflow can deploy to Gitea. The protected
+  attestation service is unavailable for this repository. Under the
+  [exception rules](../policies/exceptions.md#rules), the maintainer must
+  confirm this remains true before tagging. Availability ends this exception.
+- **Risk** A consumer cannot independently authenticate the build origin or
+  the binding between the inventory and the binary. An attacker with write
+  access could substitute both a file and its checksum.
+- **Compensating controls** Require protected main, reviewed changes, a
+  maintainer-approved signed tag, passing tests, extended fuzzing, dependency
+  checks and CodeQL. Pin the shared Maven workflow by full commit. Require a
+  reproducible JAR, validated CycloneDX 1.6 inventory and SHA256SUMS. Record
+  the source and workflow commits, run URL, inventory and file hashes in
+  the release checklist. Compare the registry JAR with the release JAR and
+  an independent rebuild, verify the POM coordinates and install from an
+  empty application cache. Disclose the missing attestations and stop
+  distribution on any mismatch. Never overwrite a published version.
+- **Expires** On first publication, availability of the protected service or
+  2027-01-16 at 00:00 UTC, whichever comes first. Record the outcome in this
+  register and close the exception. There is no automatic renewal.
+- **Owner** James Maes, project maintainer.
+- **Review date** 2026-12-31 or before tagging, whichever comes first.
