@@ -66,7 +66,7 @@ Status, in order of strength:
 | OSPS-QA-03.01 | Status checks pass (or are bypassed visibly) before merge | K22-REPO-20, K22-CI-01 | Defined |
 | OSPS-QA-06.01 | CI runs an automated test suite before acceptance | K22-CI-02, K22-TEST-01 | Defined |
 | OSPS-SA-01.01 | Design documentation of actions and actors | K22-SDLC-03 (threat model sections 2–3), reference architectures | Defined |
-| OSPS-SA-02.01 | External software interfaces described | K22-SDLC-03 (threat model section 4) | Defined |
+| OSPS-SA-02.01 | External software interfaces described | K22-SDLC-03 (threat model section 4), [K22-EE-06](../standards/hardware/electrical.md#prototype) as supporting evidence for firmware interfaces | Defined |
 | OSPS-SA-03.01 | Security assessment performed | K22-SEC-30, K22-REL-12 | Defined |
 | OSPS-VM-01.01 | Coordinated vulnerability disclosure policy with timeframes | K22-SEC-40, K22-REPO-06 | Defined |
 | OSPS-VM-03.01 | Private vulnerability reporting to security contacts | K22-SEC-40, K22-REPO-30 | Defined |

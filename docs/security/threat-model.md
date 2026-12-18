@@ -1,7 +1,7 @@
 # Threat model: standards distribution
 
 - **Version reviewed:** v1.0.0 standards baseline
-- **Last updated:** 2026-10-10
+- **Last updated:** 2026-12-17
 - **Status:** Implementation reviewed; provisioning is verified in the release checklist.
 
 ## Product and actors
@@ -45,6 +45,7 @@ Publishing checks GitHub's immutability setting before creating the draft.
 | GitHub REST API | App installation token or job-scoped `GITHUB_TOKEN` over HTTPS | Release PR, maintainer-approved preflight checklist, immutability setting |
 | Actions secrets | App private key in named environments | Deployment policy, reviewed job definitions, no repository secret |
 | OIDC attestations | GitHub-signed build provenance | Consumer `gh attestation verify` |
+| Local hardware review | Caller-selected manifest and review files, no credentials | Trusted template, fixed row keys, bounded review size and manifest digest |
 | Release downloads | Versioned archives, manifest, notes, checksums | HTTPS, checksum and provenance verification |
 
 Assets are the App credential, integrity of standards and executable tooling,
@@ -70,6 +71,15 @@ PR and each MINOR/MAJOR checklist; update it when credentials, channels, or work
 trust boundaries change.
 
 ## Review log
+
+- **2026-12-17, proposed hardware profiles.** The offline checker reads local
+  files supplied by the operator. Use a trusted standards checkout and local
+  regular files. No evidence reference is executed or fetched. CI exercises
+  synthetic records without credentials. A stale or reordered row can hide a
+  failed check, so tests mutate each index entry. An editor can still supply
+  false evidence or a matching pair of stale files. The reviewer checks the
+  manifest against the actual build and inspects records before authorizing work.
+  There is no connection to production equipment or release credentials.
 
 - **Prepared AppKit signing extension, 2026-10-10:** Explicit owned-file selection
   excludes third-party binaries from re-signing, retains their hashes and requires

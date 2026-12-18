@@ -43,11 +43,16 @@ Documentation and package checks:
 npx markdownlint-cli2 "**/*.md"
 lychee --offline --include-fragments --no-progress './**/*.md'
 pwsh tools/Test-RepoConformance.ps1 -SelfTest
+pwsh tools/Test-HardwareReview.ps1 -SelfTest
 pwsh tools/Test-RepoConformance.Fuzz.ps1 -Seed 22023 -Iterations 1000
 pwsh tools/Test-StandardsPackage.ps1
 pwsh tools/Test-RepoConformance.ps1 -LocalPath . -StaticOnly
 ```
 
+The [hardware review](standards/hardware/README.md) self-test checks every
+profile ID against the starter record and exercises holds and stage boundaries.
+It uses temporary PowerShell line breakpoints to gate the checker at 80% of
+statement lines and the review decision function at 100%.
 Package tests use an isolated temporary Git fixture; they do not commit changes in
 this repository. For version proposals and release bundles, see
 [bundle releases](docs/releases.md).

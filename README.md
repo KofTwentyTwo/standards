@@ -1,6 +1,6 @@
 # KofTwentyTwo Standards
 
-**How KofTwentyTwo builds, secures, and ships software.** One public, versioned
+**How KofTwentyTwo builds, secures, and ships software and hardware.** One public, versioned
 repository holds the policies, the coding standard, the reference architectures, and
 everything that enforces them: IDE and linter configs, security scanner configs,
 reusable GitHub Actions workflows, repository templates, and a conformance checker.
@@ -65,7 +65,7 @@ automation that enforces them:
 ```mermaid
 flowchart TB
     P["<b>Policies</b> · what must be true and why<br/>SDLC · security program · AI-assisted development · exceptions"]
-    S["<b>Standards</b> · how, concretely<br/>repository · CI/CD · testing · dependencies · releases · coding (Kingsrook style)"]
+    S["<b>Standards</b> · how, concretely<br/>repository · CI/CD · testing · dependencies · releases · hardware · coding (Kingsrook style)"]
     A["<b>Reference architectures</b> · designs that already comply<br/>Windows desktop application"]
     E["<b>Enforcement</b><br/>configs/ · reusable workflows · templates/ · conformance checker"]
     P --> S --> A
@@ -79,6 +79,7 @@ flowchart TB
 | Know the security program (access, secrets, vulnerabilities, incidents) | [Security program](policies/security-program.md) |
 | Use AI coding agents within the rules | [AI-assisted development](policies/ai-assisted-development.md) |
 | Configure how an agent session runs (instructions, autonomy, provenance) | [AI agent operations](standards/ai-agents.md) |
+| Review a board, circuit or enclosure before fabrication, power or production | [Hardware design reviews](standards/hardware/README.md) and [review record](templates/hardware/review.md) |
 | Write code in a given language | [Coding standard](standards/coding/README.md) and its language profiles |
 | Know what a repository must contain and how Gitea (or GitHub) is configured | [Repository standard](standards/repository.md) |
 | Know which CI checks gate a merge and how pipelines are secured | [CI/CD standard](standards/ci-cd.md) |
@@ -361,7 +362,7 @@ proposals, maintainer setup, publishing, verification, and local reproduction.
 | Path | Contents |
 | --- | --- |
 | [`policies/`](policies) | SDLC, security program, AI-assisted development, exceptions process, and how requirements work |
-| [`standards/`](standards) | Repository, CI/CD, testing, dependencies, releases, and [`coding/`](standards/coding) with one profile per language |
+| [`standards/`](standards) | Repository, CI/CD, testing, dependencies, releases, [hardware](standards/hardware/README.md), and [`coding/`](standards/coding) with one profile per language |
 | [`architecture/`](architecture) | Reference architectures |
 | [`configs/`](configs) | Files IDEs, formatters, linters, scanners, and hooks import |
 | [`.gitea/workflows/`](.gitea/workflows) | This repository's own CI on Gitea (the canonical forge) |

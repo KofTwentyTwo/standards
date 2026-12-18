@@ -1,9 +1,10 @@
 # CI for the standards repository itself: it runs the same reusable gates it
 # publishes (called by local path, so a change is tested before it is released),
 # plus documentation linting and a static self-conformance check.
+---
 name: ci
 
-on:
+"on":
   workflow_call:
   pull_request:
   push:
@@ -24,19 +25,19 @@ jobs:
     uses: ./.github/workflows/pr.yml
     permissions:
       contents: read
-      pull-requests: read # list the pull request commits for the DCO check
+      pull-requests: read  # list the pull request commits for the DCO check
 
   security:
     uses: ./.github/workflows/security.yml
     permissions:
       contents: read
-      security-events: write # upload SARIF results to code scanning
+      security-events: write  # upload SARIF results to code scanning
 
   codeql:
     uses: ./.github/workflows/codeql.yml
     permissions:
       contents: read
-      security-events: write # upload SARIF results to code scanning
+      security-events: write  # upload SARIF results to code scanning
     with:
       languages: '["actions", "javascript-typescript"]'
 
@@ -48,7 +49,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
@@ -85,7 +86,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
@@ -102,6 +103,10 @@ jobs:
           $iterations = if ($env:CI_EVENT_NAME -eq 'schedule' -or $env:CI_REF_TYPE -eq 'tag') { 10000 } else { 1000 }
           ./tools/Test-RepoConformance.Fuzz.ps1 -Seed 22023 -Iterations $iterations
           ./tools/Test-RepoConformance.Fuzz.ps1 -Seed 99173 -Iterations $iterations
+
+      - name: Hardware review self-test
+        shell: pwsh
+        run: ./tools/Test-HardwareReview.ps1 -SelfTest
 
       - name: Standards package tests
         shell: pwsh
@@ -120,7 +125,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
       - name: Lint and test Windows signing gates
@@ -179,7 +184,7 @@ jobs:
       # An App token lets the generated PR trigger CI; GITHUB_TOKEN does not.
       - name: Release PR token
         id: app
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3.2.0
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -204,7 +209,7 @@ jobs:
 
       - name: Propose a semantic release
         if: steps.pending.outputs.can-propose == 'true'
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7  # v5.0.0
         with:
           token: ${{ steps.app.outputs.token }}
           target-branch: main

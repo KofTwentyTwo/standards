@@ -32,7 +32,7 @@ this crosswalk is updated when it becomes final.
 | **PS.1** Protect all forms of code from unauthorized access and tampering | K22-REPO-20, K22-REPO-21, K22-SDLC-14, K22-SEC-01–04 |
 | **PS.2** Provide a mechanism for verifying release integrity | K22-REL-04, K22-REL-05, K22-REL-21 |
 | **PS.3** Archive and protect each release | K22-REL-07 (immutable releases), K22-SEC-60 (backups), K22-REL-06 (SBOM) |
-| **PW.1** Design software to meet security requirements and mitigate risks | K22-SDLC-03 (threat model), reference architectures |
+| **PW.1** Design software to meet security requirements and mitigate risks | K22-SDLC-03 (threat model), reference architectures, [K22-EE-06](../standards/hardware/electrical.md#prototype) for firmware trust boundaries |
 | **PW.2** Review the design | K22-SEC-30, K22-REL-12 |
 | **PW.4** Reuse existing, well-secured software | K22-DEP-01, K22-DEP-02, AppKit |
 | **PW.5** Create source code by adhering to secure coding practices | [Coding standards](../standards/coding/README.md), [native ownership and buffer contracts](../standards/coding/cpp.md#native-library-boundaries), K22-AI-30 |

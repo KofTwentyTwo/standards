@@ -9,7 +9,7 @@
 > commitments with adoption of the stable `v1.0.0` baseline.
 
 This repository is the single source of truth for how KofTwentyTwo builds, secures,
-and ships software. It has three layers, each more specific than the last:
+and ships software and hardware. It has three layers, each more specific than the last:
 
 | Layer | Folder | Answers | Changes |
 | --- | --- | --- | --- |
@@ -55,6 +55,10 @@ K22-<AREA>-<NN>
 | `TEST` | [standards/testing.md](../standards/testing.md) | Test levels, coverage, test hygiene |
 | `DEP` | [standards/dependencies.md](../standards/dependencies.md) | Selecting, pinning, and updating dependencies |
 | `REL` | [standards/releases.md](../standards/releases.md) | Versioning, signing, provenance, SBOM, support |
+| `HW` | [standards/hardware/](../standards/hardware/README.md) | Hardware review stages, build identity, evidence and change control |
+| `PCB` | [standards/hardware/pcb.md](../standards/hardware/pcb.md) | Printed circuit boards, fabrication, inspection and assembly |
+| `EE` | [standards/hardware/electrical.md](../standards/hardware/electrical.md) | Electrical engineering, power, signals, faults and qualification |
+| `ID` | [standards/hardware/industrial-design.md](../standards/hardware/industrial-design.md) | Enclosures, physical controls, fit, finish and service |
 | `WS` | [standards/workstation.md](../standards/workstation.md) | Developer machine setup, 1Password keys, machine baseline |
 | `CODE` | [standards/coding/](../standards/coding/README.md) | Cross-language coding rules |
 | `CODE-<LANG>` | `standards/coding/<language>.md` | One profile per language, e.g. `K22-CODE-CS-03` |

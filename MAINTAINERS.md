@@ -2,7 +2,7 @@
 
 Who has access to KofTwentyTwo's sensitive resources (repository administration,
 release publishing, package namespaces, signing identities), and which repositories
-make up KofTwentyTwo software. Changes to this file go through a pull request
+make up KofTwentyTwo software and hardware. Changes to this file go through a pull request
 ([GOVERNANCE.md](GOVERNANCE.md)).
 
 ## People
@@ -16,7 +16,7 @@ Security reports go through each repository's private vulnerability reporting
 
 ## Repositories
 
-These public and private Product repositories follow the applicable standards
+The inventory tracks adoption of the applicable standards by repository and tier
 ([`K22-REPO-42`](standards/repository.md#repository-hygiene)). Each will state its
 conformance version in its README once it passes the conformance checker.
 
@@ -25,6 +25,7 @@ conformance version in its README once it passes the conformance checker.
 | [standards](https://github.com/KofTwentyTwo/standards) | These policies, standards, configs, and reusable workflows | Product | Not yet: rulesets and CI being added |
 | [AppKit](https://github.com/KofTwentyTwo/AppKit) | Shared foundation packages for Windows desktop apps | Product | Adoption in progress |
 | [Unda22](https://git.kof22.com/KofTwentyTwo/Unda22) | Windows player that generates continuous music and audio-reactive visuals locally | Product | Signed previews available. [Release review](https://git.kof22.com/KofTwentyTwo/Unda22/issues/31) in progress. |
+| [Unda22-Hardware](https://git.kof22.com/KofTwentyTwo/Unda22-Hardware) | Open hardware, firmware and software for a modular hi-fi system | Internal | Public engineering preview. Adoption in progress. [Design review](https://git.kof22.com/KofTwentyTwo/Unda22-Hardware/pulls/1) open. No hardware release. |
 | [MarkdownViewr.Windows](https://github.com/KofTwentyTwo/MarkdownViewr.Windows) | Windows Markdown reader based on Darin Kelkhoff's macOS markdownViewr and AppKit | Product | Adoption in progress: release acceptance, signing and maintainer review pending |
 | [windows-app-template](https://github.com/KofTwentyTwo/windows-app-template) | Reusable AppKit Windows app starter with optional CLI and stable/dev release workflows | Product | Adoption in progress: shared defaults and release controls in review |
 | [gclo](https://github.com/KofTwentyTwo/gclo) | Clone and update every repository of a GitHub organization (Windows app and CLI) | Product | Adoption in progress: standards gates, governance files, and the Kingsrook layout are in review (gclo #62); settings and exceptions pending |
@@ -45,5 +46,5 @@ brought into conformance) or moved to Internal in a later pull request:
 CommandTabFree, intellij-commentator-plugin, Jarvis, license-tool, limen,
 Lukes-Rocket-Launcher, Munitor, notion-sql, obsidian-penny.
 
-Every other repository is Internal tier until it is listed above
+Unlisted repositories default to the Internal tier
 ([scope](policies/README.md#scope)).

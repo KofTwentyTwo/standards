@@ -37,5 +37,6 @@ jobs:
         pwsh -NoProfile -File ./tools/Test-RepoConformance.ps1 -SelfTest
         pwsh -NoProfile -File ./tools/Test-RepoConformance.Fuzz.ps1 -Seed 22023 -Iterations 1000
         pwsh -NoProfile -File ./tools/Test-RepoConformance.Fuzz.ps1 -Seed 99173 -Iterations 1000
+        pwsh -NoProfile -File ./tools/Test-HardwareReview.ps1 -SelfTest
         pwsh -NoProfile -File ./tools/Test-StandardsPackage.ps1
         pwsh -NoProfile -File ./tools/Test-RepoConformance.ps1 -Repository KofTwentyTwo/standards -LocalPath . -StaticOnly
