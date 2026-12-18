@@ -188,7 +188,8 @@ IDE does on save is what CI checks.
 1. **Files.** Copy [`templates/repo/`](templates/repo) into the new repository and
    replace every `{{placeholder}}`: README, SECURITY, CONTRIBUTING, CODEOWNERS, pull
    request and issue templates, `renovate.json` (Gitea) or `dependabot.yml` (GitHub).
-   Add `LICENSE` (MIT).
+   Keep the owner file in the directory for each active forge. A root owner file
+   would take precedence over the Gitea rule. Add `LICENSE` (MIT).
 2. **Formatting and lint.** Copy the `.editorconfig` and the configs for your language
    from [`configs/`](configs/README.md). Add the [`.gitattributes`](templates/repo) that
    normalizes line endings to LF.

@@ -72,9 +72,20 @@ warnings). A repository that does not accept contributions says so instead.
 conformance checker (file present). *Maps to:* OSPS-GV-03.01, OSPS-GV-03.02,
 OSPS-QA-06.02.
 
-**K22-REPO-08 (MUST)** `CODEOWNERS` (at the root, in `docs/`, `.gitea/`, or `.github/`)
-assigns an owner to every path (`* @KofTwentyTwo` at minimum). Gitea reads the same
-file and requests review from the owners.
+**K22-REPO-08 (MUST)** Assign an owner to every path on the forge that handles
+reviews. Use the first applicable file in that forge's search order.
+
+- [Gitea](https://docs.gitea.com/usage/repository/code-owners) reads `CODEOWNERS`,
+  `docs/CODEOWNERS`, then `.gitea/CODEOWNERS`. Use the Go regular expression
+  `.* @KofTwentyTwo` for the default rule.
+- [GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+  reads `.github/CODEOWNERS`, `CODEOWNERS`, then `docs/CODEOWNERS`.
+  Use `* @KofTwentyTwo` for the default rule.
+
+For dual hosting, use separate forge directories. Confirm that the named reviewers
+have repository access and receive review requests. The checker verifies the default
+rule and file location only.
+
 *Why:* review routing and an explicit statement of accountability. *Verified by:*
 conformance checker.
 
