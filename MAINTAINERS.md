@@ -16,7 +16,7 @@ Security reports go through each repository's private vulnerability reporting
 
 ## Repositories
 
-The Product-tier repositories: public, publishing releases, and held to every standard
+These public and private Product repositories follow the applicable standards
 ([`K22-REPO-42`](standards/repository.md#repository-hygiene)). Each will state its
 conformance version in its README once it passes the conformance checker.
 
@@ -34,6 +34,8 @@ conformance version in its README once it passes the conformance checker.
 | [qqq](https://git.kof22.com/QRun-IO/qqq) | Metadata, actions, backends and UI API for QQQ applications | Product | Adoption in progress. Forge settings and release evidence pending. |
 | [qqq-frontend-next](https://git.kof22.com/QRun-IO/qqq-frontend-next) | Next UI web client for the QQQ Semantic UI API v1 | Product | Main and version tags protected. OpenSSF enrollment and runner registration tracked under EX-0018 and EX-0019. Release verification pending. |
 | [qqq-ios](https://git.kof22.com/QRun-IO/qqq-ios) | Universal native iOS and iPadOS client for the QQQ Semantic UI API v1 | Product | Adoption in progress: daily-driver convergence, security/governance baseline, and Gitea/tooling exceptions EX-0016 and EX-0017 |
+| [qbit-dashboards](https://git.kof22.com/QRun-IO/qbit-dashboards) | Reusable My Dashboards library for QQQ applications | Product | Private repository. Release verification in progress. |
+| [qqq-cli](https://git.kof22.com/QRun-IO/qqq-cli) | QQQ command-line client, terminal UI and TypeScript libraries | Product | Adoption in progress with OpenSSF enrollment and hosted checks pending |
 
 ### Awaiting classification
 

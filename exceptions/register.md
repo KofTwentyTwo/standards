@@ -21,7 +21,9 @@ Open and closed exceptions to the KofTwentyTwo standards. The process is in
 | [EX-0014](#ex-0014) | Open | K22-DEP-02 (Microsoft SDK terms and classification) | QRun-IO/qqq-print-agent, exact 15-package Windows SDK inventory below | 2027-04-30 or any reviewed version/license/scope change, whichever occurs first |
 | [EX-0015](#ex-0015) | Open | K22-DEP-02 (build-tool license classification) | QRun-IO/qqq-print-protocol and QRun-IO/qqq-print-agent, development-only `uri-js` 4.4.1 only | 2027-04-30 or any `uri-js` version/license/scope change, whichever occurs first |
 | [EX-0016](#ex-0016) | Open | K22-REPO-11, K22-REPO-20, K22-REPO-21, K22-REPO-22, K22-REPO-30, K22-REPO-31, K22-REPO-32, K22-REPO-40, K22-REPO-41, K22-CI-01, K22-CI-10, K22-CI-11, K22-CI-12, K22-CI-13, K22-CI-14, K22-CI-15, K22-CI-16, K22-CI-17, K22-CI-18, K22-CI-20, K22-CI-21, K22-CI-22, K22-CI-23, K22-CI-24, K22-CI-30 (GitHub forge controls, Scorecard badge, GitHub Actions reusable workflows, and GitHub-hosted runners) | QRun-IO/qqq-ios | 2027-06-12; review 2027-03-12 |
+| [EX-0019](#ex-0019) | Open | K22-CI-17 (runner registration) | QRun-IO/qbit-dashboards, QRun-IO/qqq-cli, QRun-IO/qqq-frontend-next | 2027-01-16; review 2026-12-31 |
 | [EX-0017](#ex-0017) | Open | K22-CODE-SH-03, K22-CODE-TS-01 (dev-harness shell script length and build-tool `.mjs` 2-space layout) | QRun-IO/qqq-ios | 2027-06-12; review 2027-03-12 |
+| [EX-0018](#ex-0018) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq-cli, QRun-IO/qqq-frontend-next | 2027-01-16; review 2026-12-31 |
 
 ## EX-0001
 
@@ -450,6 +452,39 @@ Evidence: failed `pr / dependency-review` runs on [qqq-print-protocol#16](https:
 - **Review date:** 2027-03-12.
 - **Status note (2026-12-13):** Gitea (`git.kof22.com`) is now the canonical forge, and this exception's compensating controls are the blueprint for the [portable security gates](../standards/ci-cd.md#portable-security-gates) in `KofTwentyTwo/ci-workflows` (`security.yaml`, `pr-gates.yaml`). Most waived requirements now have Gitea equivalents that the conformance checker evaluates: branch and tag protection and squash-only merging (`K22-REPO-20` to `K22-REPO-22`), Renovate and the CI gates (`K22-REPO-30`), and the workflow rules for `.gitea/workflows/` (`K22-CI-10` to `K22-CI-23`); `K22-REPO-11` and `K22-CI-24` are not applicable to a Gitea-only repository. What still needs this exception is the persistent Apple Silicon macOS runner ([runner isolation](../standards/ci-cd.md#self-hosted-runner-isolation) rule 7 under `K22-CI-17`), CodeQL (`K22-CI-22`) until the CodeQL CLI runs in CI, and SLSA Build L3 provenance (`K22-CI-30`; Gitea releases claim L2). The register row and scope are unchanged; narrowing them is the maintainer's decision at the next review.
 
+## EX-0019
+
+**Temporary Gitea runner registration for the dashboard library and clients**
+
+- **Requirements** Only the organization registration clause of
+  [K22-CI-17, runner isolation rule 1](../standards/ci-cd.md#self-hosted-runner-isolation).
+  All other isolation requirements, including dedicated CI use, still apply.
+- **Scope** Only Gitea jobs on the shared Kubernetes pool for
+  `QRun-IO/qbit-dashboards`, `QRun-IO/qqq-cli` and `QRun-IO/qqq-frontend-next`.
+  This entry takes effect only after the standards pull request merges.
+- **Reason** On 2026-12-17 the [library](https://git.kof22.com/QRun-IO/qbit-dashboards/actions/runs/9554/jobs/123449),
+  [terminal](https://git.kof22.com/QRun-IO/qqq-cli/actions/runs/9548/jobs/123387) and
+  [web](https://git.kof22.com/QRun-IO/qqq-frontend-next/actions/runs/9552/jobs/123418)
+  checks ran on an instance-registered pool serving multiple organizations.
+  Moving these jobs requires a coordinated runner migration outside the three repositories.
+- **Risk** A job submitted by another organization could affect a release through
+  shared runner infrastructure, persistent state or excessive network access.
+- **Compensating controls** Before relying on this entry, record the following evidence
+  in each release checklist and hold the release if any check fails or is unverifiable.
+  - Identify the candidate commit, job and runner pool. Confirm trusted triggers,
+    approval before running fork changes, read-only default tokens and no release
+    credentials in pull request jobs.
+  - Verify fresh, disposable job pods, no host mounts or host Docker socket, restricted
+    network access, job-scoped credentials and no restored dependency caches for releases.
+  - Require protected refs, reviewed source, pinned workflows and passing security checks.
+    Independently verify release artifacts against the reviewed source, including
+    checksums, signatures and provenance, before distribution.
+- **Expires** 2027-01-16 UTC at the latest, 30 days from proposal. Coverage ends sooner
+  for each repository when its jobs move to organization-registered runners. At review,
+  verify registration against the forge, record a migration plan and close migrated scopes.
+- **Owner** James Maes, project maintainer.
+- **Review date** 2026-12-31.
+
 ## EX-0017
 
 **Dev-harness shell script length and build-tool `.mjs` 2-space layout in QQQ iOS**
@@ -466,3 +501,17 @@ Evidence: failed `pr / dependency-review` runs on [qqq-print-protocol#16](https:
 - **Expires:** 2027-06-12, or when the shell harnesses are refactored and `Tools/**/*.mjs` adopts `configs/typescript/eslint.config.mjs`, whichever occurs first.
 - **Owner:** James Maes, maintainer of `QRun-IO/qqq-ios`.
 - **Review date:** 2027-03-12.
+
+## EX-0018
+
+**OpenSSF Best Practices enrollment for the QQQ terminal and web clients**
+
+- **Status** Open only upon merge through the protected standards review process.
+- **Requirements** `K22-REPO-12` enrollment only (CII-Best-Practices). Scope records, evidence, periodic review, security checks, approvals and signed releases remain required.
+- **Scope** `QRun-IO/qqq-cli` and `QRun-IO/qqq-frontend-next` only. Coverage ends separately for each project as soon as it enrolls.
+- **Reason** On 2026-12-17 the provider listed no enrollment for either the canonical or mirror URL of either client. A signed-in project maintainer must register the repositories and validate the public answers.
+- **Risk** Users lack a public assessment and may miss gaps in the projects' release or security practices.
+- **Compensating controls** Keep the assessment in each repository's `docs/security/best-practices.md`. Recheck the evidence before each release, including CI results for secrets, dependencies, CodeQL and parser fuzzing, and record open findings in the release checklist. Publish no badge or passing claim until the provider assigns it. Preserve all protected review and signing requirements.
+- **Expires** 2027-01-16 UTC at the latest, 30 days after the proposal. Before expiry, verify each project URL against its repository, update `docs/security/assurance.json` and the README, rerun conformance, and close the applicable scope. An unenrolled project blocks release at expiry.
+- **Owner** James Maes, project maintainer.
+- **Review date** 2026-12-31.
