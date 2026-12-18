@@ -27,8 +27,8 @@ conformance version in its README once it passes the conformance checker.
 | [MarkdownViewr.Windows](https://github.com/KofTwentyTwo/MarkdownViewr.Windows) | Windows Markdown reader based on Darin Kelkhoff's macOS markdownViewr and AppKit | Product | Adoption in progress: release acceptance, signing and maintainer review pending |
 | [windows-app-template](https://github.com/KofTwentyTwo/windows-app-template) | Reusable AppKit Windows app starter with optional CLI and stable/dev release workflows | Product | Adoption in progress: shared defaults and release controls in review |
 | [gclo](https://github.com/KofTwentyTwo/gclo) | Clone and update every repository of a GitHub organization (Windows app and CLI) | Product | Adoption in progress: standards gates, governance files, and the Kingsrook layout are in review (gclo #62); settings and exceptions pending |
-| [qbit-dashboards](https://git.kof22.com/QRun-IO/qbit-dashboards) | Reusable My Dashboards library for QQQ applications | Product | Private repository. Release verification in progress. |
 | [qqq-ios](https://git.kof22.com/QRun-IO/qqq-ios) | Universal native iOS and iPadOS client for the QQQ Semantic UI API v1 | Product | Adoption in progress: daily-driver convergence, security/governance baseline, and Gitea/tooling exceptions EX-0016 and EX-0017 |
+| [qbit-dashboards](https://git.kof22.com/QRun-IO/qbit-dashboards) | Reusable My Dashboards library for QQQ applications | Product | Private repository. Release verification in progress. |
 | [qqq-cli](https://git.kof22.com/QRun-IO/qqq-cli) | QQQ command-line client, terminal UI and TypeScript libraries | Product | Adoption in progress with OpenSSF enrollment and hosted checks pending |
 
 ### Awaiting classification
