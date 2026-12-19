@@ -24,7 +24,7 @@ Open and closed exceptions to the KofTwentyTwo standards. The process is in
 | [EX-0019](#ex-0019) | Closed | K22-CI-17 (runner registration) | QRun-IO/qbit-dashboards, QRun-IO/qqq-cli, QRun-IO/qqq-frontend-next | Closed 2026-12-19 |
 | [EX-0017](#ex-0017) | Open | K22-CODE-SH-03, K22-CODE-TS-01 (dev-harness shell script length and build-tool `.mjs` 2-space layout) | QRun-IO/qqq-ios | 2027-06-12; review 2027-03-12 |
 | [EX-0018](#ex-0018) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq-cli, QRun-IO/qqq-frontend-next | 2027-01-16; review 2026-12-31 |
-| [EX-0020](#ex-0020) | Open | K22-REL-04, K22-REL-06 (release attestations only) | QRun-IO/qbit-dashboards 1.0.1 on Gitea | 2027-01-16 UTC or earlier as specified below |
+| [EX-0020](#ex-0020) | Closed | K22-REL-04, K22-REL-06 (release attestations only) | QRun-IO/qbit-dashboards 1.0.1 on Gitea | Closed 2026-12-19 |
 | [EX-0021](#ex-0021) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq, QRun-IO/qbit-assistant, QRun-IO/qbit-scripting, QRun-IO/qbit-quick-search, QRun-IO/qbit-studio | 2027-01-18 UTC or earlier per repository |
 
 ## EX-0001
@@ -502,6 +502,13 @@ and expiry.
 ## EX-0020
 
 **User Dashboards 1.0.1 on the QRun-IO Maven registry**
+
+Closed 2026-12-19 on the first [Gitea publication](https://git.kof22.com/QRun-IO/qbit-dashboards/releases/tag/v1.0.1).
+[Run 10257](https://git.kof22.com/QRun-IO/qbit-dashboards/actions/runs/10257) published
+1.0.1 without provenance or SBOM attestations. The [release checklist](https://git.kof22.com/QRun-IO/qbit-dashboards/issues/2#issuecomment-20025)
+records the matching registry, release and independent Linux build hashes,
+the validated inventory and the PostgreSQL consumer test. The exception
+cannot be reused.
 
 - **Requirements** Only the Gitea build provenance attestation in K22-REL-04
   (OSPS-BR-06.01, SLSA Build L2) and the SBOM attestation in K22-REL-06
