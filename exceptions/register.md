@@ -26,6 +26,7 @@ Open and closed exceptions to the KofTwentyTwo standards. The process is in
 | [EX-0018](#ex-0018) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq-cli, QRun-IO/qqq-frontend-next | 2027-01-16; review 2026-12-31 |
 | [EX-0020](#ex-0020) | Open | K22-REL-04, K22-REL-06 (release attestations only) | QRun-IO/qbit-dashboards 1.0.1 on Gitea | 2027-01-16 UTC or earlier as specified below |
 | [EX-0021](#ex-0021) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq, QRun-IO/qbit-assistant, QRun-IO/qbit-scripting, QRun-IO/qbit-quick-search, QRun-IO/qbit-studio | 2027-01-18 UTC or earlier per repository |
+| [EX-0022](#ex-0022) | Open | K22-REL-01, K22-REL-04, K22-REL-06 | QRun-IO/qqq 4.3.0, QRun-IO/qbit-assistant 0.4.0, QRun-IO/qbit-quick-search 1.2.0, QRun-IO/qbit-scripting 1.2.0 and QRun-IO/qbit-studio 1.0.0 on Gitea | 2027-01-18 UTC or earlier per repository |
 
 ## EX-0001
 
@@ -562,3 +563,45 @@ and expiry.
   badge on enrollment and remove the repository from the open scope.
 - **Owner** James Maes, project maintainer.
 - **Review date** January 4, 2027 or before release, whichever comes first.
+
+## EX-0022
+
+**One Gitea Maven publication per version for Studio and its dependencies**
+
+- **Requirements** K22-REL-04 and K22-REL-06 for the separate provenance and
+  inventory attestations and the use of one validated aggregate CycloneDX 1.6
+  inventory per reactor. K22-REL-01 for the source branch of the four
+  dependencies only, under the [develop review rules](../standards/repository.md#existing-qrun-maven-repositories-on-develop).
+- **Scope** Only the following protected tags and matching QRun-IO Maven
+  packages and Gitea releases. Studio uses protected main. No other
+  version, registry, client or repository is covered.
+  - [QQQ 4.3.0](https://git.kof22.com/QRun-IO/qqq/issues/1414)
+  - [Assistant 0.4.0](https://git.kof22.com/QRun-IO/qbit-assistant/issues/130)
+  - [Quick Search 1.2.0](https://git.kof22.com/QRun-IO/qbit-quick-search/issues/98)
+  - [Scripting 1.2.0](https://git.kof22.com/QRun-IO/qbit-scripting/issues/9)
+  - [Studio 1.0.0](https://git.kof22.com/QRun-IO/qbit-studio/issues/2)
+- **Reason** The shared direct Maven release workflow publishes these package
+  layouts. The protected publisher cannot process the full dependency graph,
+  including inherited Maven coordinates, parent and bill-of-materials POMs
+  and test JARs. The maintainer must confirm that protected attestation is
+  unavailable to each affected repository before using this exception.
+- **Risk** Checksums alone cannot authenticate a build or bind its inventory
+  to individual binaries. An attacker able to replace both can evade that
+  check. An aggregate inventory also includes components used only by other
+  modules.
+- **Compensating controls** Match each signed commit to the reviewed PR tree
+  and verify the protected, maintainer-approved signed tag. Require passing
+  CI, extended fuzzing, security scans and CodeQL. Pin the shared Maven
+  release workflow to a full commit. Keep reproducibility, snapshot rejection,
+  dependency inventory validation and SHA256SUMS enabled. Compare every
+  released JAR with its registry download and independent Linux rebuild.
+  Check the required POMs and classifiers, then install the packages into
+  a clean consumer application. Record source and workflow commits, run,
+  checksums, inventory and verification in each linked checklist. Disclose
+  the missing attestations in the release notes. Stop distribution on
+  mismatch. Never replace a published version or move a tag.
+- **Expires** Separately on publication of each version, availability of
+  protected attestation for that repository, or January 18, 2027 at
+  00:00 UTC, whichever comes first.
+- **Owner** James Maes, project maintainer.
+- **Review date** Before tagging and by January 4, 2027.
