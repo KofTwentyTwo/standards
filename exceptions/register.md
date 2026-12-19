@@ -463,10 +463,20 @@ Evidence: failed `pr / dependency-review` runs on [qqq-print-protocol#16](https:
 - **Scope** Only Gitea jobs on the shared Kubernetes pool for
   `QRun-IO/qbit-dashboards`, `QRun-IO/qqq-cli` and `QRun-IO/qqq-frontend-next`.
   This entry takes effect only after the standards pull request merges.
+  - For `QRun-IO/qbit-dashboards` only, this also covers the instance-registered
+    Docker pool for `container-build` jobs verifying and publishing the single
+    Gitea Maven release `com.kingsrook.qbits:qbit-dashboards:1.0.0` under [EX-0020](#ex-0020).
+    This includes the reviewed pull request, its main build and the protected
+    `v1.0.0` tag. Docker coverage starts when this amendment merges and ends at
+    first publication or the earlier expiry of either exception. It does not
+    extend to clients, other versions or other runner labels.
 - **Reason** On 2026-12-17 the [library](https://git.kof22.com/QRun-IO/qbit-dashboards/actions/runs/9554/jobs/123449),
   [terminal](https://git.kof22.com/QRun-IO/qqq-cli/actions/runs/9548/jobs/123387) and
   [web](https://git.kof22.com/QRun-IO/qqq-frontend-next/actions/runs/9552/jobs/123418)
   checks ran on an instance-registered pool serving multiple organizations.
+  The [Dashboard release preflight](https://git.kof22.com/QRun-IO/qbit-dashboards/issues/2#issuecomment-19626)
+  identified 13 instance Docker runners with the required label. The Kubernetes
+  runners lack that label. A shared Docker host can retain state across jobs.
   Moving these jobs requires a coordinated runner migration outside the three repositories.
 - **Risk** A job submitted by another organization could affect a release through
   shared runner infrastructure, persistent state or excessive network access.
@@ -475,7 +485,13 @@ Evidence: failed `pr / dependency-review` runs on [qqq-print-protocol#16](https:
   - Identify the candidate commit, job and runner pool. Confirm trusted triggers,
     approval before running fork changes, read-only default tokens and no release
     credentials in pull request jobs.
-  - Verify fresh, disposable job pods, no host mounts or host Docker socket, restricted
+  - Verify fresh, disposable job pods on Kubernetes or a fresh, disposable container
+    per Docker job. For Docker, record runner IDs and configuration evidence in the
+    [release checklist](https://git.kof22.com/QRun-IO/qbit-dashboards/issues/2)
+    for every eligible host before tagging. Verify dedicated CI use, patching,
+    per-job rootless or sidecar daemons when needed and cleanup even on failure
+    or cancellation. Recheck the actual runner for each release job.
+  - Verify no host mounts or host Docker socket, restricted
     network access, job-scoped credentials and no restored dependency caches for releases.
   - Require protected refs, reviewed source, pinned workflows and passing security checks.
     Independently verify release artifacts against the reviewed source, including
