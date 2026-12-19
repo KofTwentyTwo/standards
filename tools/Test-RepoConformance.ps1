@@ -563,6 +563,25 @@ function Get-WorkflowTriggers
     return $names.ToArray()
 }
 
+# Check workflow events independently of Gitea runner registration and host topology.
+function Get-GiteaTriggerCheck
+{
+    param([string[]] $Events)
+    if ($Events -contains 'pull_request_target')
+    {
+        return @{ Status = 'FAIL'; Detail = 'pull_request_target in Gitea workflows' }
+    }
+    if ($Events -contains 'pull_request')
+    {
+        return @{ Status = 'WARN'; Detail = 'confirm fork approval and no secrets or write tokens in pull request jobs' }
+    }
+    if (-not $Events -or @($Events | Where-Object { $_ -notin 'push', 'schedule', 'workflow_dispatch', 'workflow_call' }).Count -gt 0)
+    {
+        return @{ Status = 'REVIEW'; Detail = 'verify unrecognized or missing Gitea triggers and job permissions' }
+    }
+    return @{ Status = 'PASS'; Detail = 'Gitea workflows use trusted triggers or reusable workflow calls' }
+}
+
 # Dependency-update tools configured in the repository (K22-DEP-20, K22-REPO-30):
 # Dependabot on GitHub, Renovate on Gitea (and optionally on GitHub).
 $script:RenovateConfigPattern = '^(?:renovate\.json5?|\.renovaterc(?:\.json5?)?|\.(?:gitea|github|gitlab|forgejo)/renovate\.json5?)$'
@@ -903,6 +922,11 @@ jobs:
     }
 
     # ---- Workflow triggers (K22-CI-17 on Gitea runners) ----
+    Assert ((Get-GiteaTriggerCheck @('push', 'workflow_dispatch', 'schedule', 'workflow_call')).Status -eq 'PASS') 'shared runners accept trusted triggers'
+    Assert ((Get-GiteaTriggerCheck @('pull_request', 'push')).Status -eq 'WARN') 'fork approval still requires review'
+    Assert ((Get-GiteaTriggerCheck @('pull_request', 'pull_request_target')).Status -eq 'FAIL') 'unsafe trigger takes priority'
+    Assert ((Get-GiteaTriggerCheck @('unknown')).Status -eq 'REVIEW') 'unknown trigger needs review'
+    Assert ((Get-GiteaTriggerCheck @()).Status -eq 'REVIEW') 'empty workflow needs review'
     Assert (((Get-WorkflowTriggers "name: x`non:`n  push:`n    branches: [main]`n  schedule:`n    - cron: '0 4 * * 1'`njobs: {}") -join ',') -eq 'push,schedule') 'triggers: block mapping'
     Assert (((Get-WorkflowTriggers "on: [push, pull_request]`njobs: {}") -join ',') -eq 'push,pull_request') 'triggers: flow list'
     Assert (((Get-WorkflowTriggers "on: push`njobs: {}") -join ',') -eq 'push') 'triggers: scalar'
@@ -1463,17 +1487,15 @@ Add-Result 'K22-CI-02' 'REVIEW' 'tests run on every PR and push: confirm in the 
 Add-Result 'K22-CI-03' 'REVIEW' 'CI commands match CONTRIBUTING.md'
 Add-Result 'K22-CI-31' 'REVIEW' 'the release workflow re-runs every main gate'
 
-# K22-CI-17 on Gitea: the forge's runners are self-hosted, so the workflows that use
-# them must trigger only on trusted events (pushes by people with write access,
-# schedules, manual dispatch), never on fork-controlled pull request events.
-$giteaRunnerStatus = $null; $giteaRunnerDetail = ''
+$giteaCheck = $null
 if ($giteaWorkflowPaths.Count -gt 0)
 {
-    $prTarget = @($giteaWorkflowPaths | Where-Object { (Get-WorkflowTriggers $workflows[$_]) -contains 'pull_request_target' })
-    $prEvents = @($giteaWorkflowPaths | Where-Object { (Get-WorkflowTriggers $workflows[$_]) -contains 'pull_request' })
-    if ($prTarget.Count -gt 0) { $giteaRunnerStatus = 'FAIL'; $giteaRunnerDetail = 'pull_request_target on self-hosted Gitea runners: ' + ($prTarget -join ', ') }
-    elseif ($prEvents.Count -gt 0) { $giteaRunnerStatus = 'WARN'; $giteaRunnerDetail = 'pull_request on self-hosted Gitea runners; confirm fork pull requests need approval and run on ephemeral, secretless runners: ' + ($prEvents -join ', ') }
-    else { $giteaRunnerStatus = 'REVIEW'; $giteaRunnerDetail = "$($giteaWorkflowPaths.Count) Gitea workflow(s) trigger only on trusted events; verify runner isolation (ephemeral job containers, no host mounts, org-scoped runners)" }
+    $events = foreach ($path in $giteaWorkflowPaths)
+    {
+        $triggers = @(Get-WorkflowTriggers $workflows[$path])
+        if ($triggers.Count -eq 0) { 'unrecognized' } else { $triggers }
+    }
+    $giteaCheck = Get-GiteaTriggerCheck $events
 }
 
 # =================================================================================
@@ -1491,14 +1513,14 @@ if ($StaticOnly)
         Add-Result $id 'UNKNOWN' $detail
     }
     if ($workflowPaths.Count -gt 0 -and $selfHosted) { Add-Result 'K22-CI-17' 'FAIL' ('self-hosted runner label in ' + ($selfHosted -join ', ')) }
-    elseif ($giteaRunnerStatus) { Add-Result 'K22-CI-17' $giteaRunnerStatus $giteaRunnerDetail }
+    elseif ($giteaCheck) { Add-Result 'K22-CI-17' $giteaCheck.Status $giteaCheck.Detail }
     else { Add-Result 'K22-CI-17' 'UNKNOWN' 'no self-hosted labels in workflows; runner registrations need the API' }
 }
 elseif ($script:Forge -eq 'Gitea')
 {
     # K22-CI-17 needs no API on Gitea: the triggers above are the static evidence.
     if ($workflowPaths.Count -gt 0 -and $selfHosted) { Add-Result 'K22-CI-17' 'FAIL' ('self-hosted runner label in ' + ($selfHosted -join ', ')) }
-    elseif ($giteaRunnerStatus) { Add-Result 'K22-CI-17' $giteaRunnerStatus $giteaRunnerDetail }
+    elseif ($giteaCheck) { Add-Result 'K22-CI-17' $giteaCheck.Status $giteaCheck.Detail }
     else { Add-Result 'K22-CI-17' 'N/A' 'no Gitea workflows run on the forge runners' }
 
     if ($script:GiteaState -ne 'Ok')

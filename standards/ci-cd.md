@@ -19,7 +19,7 @@ expected way to comply on either forge.
 | Workflow files | `.gitea/workflows/*.yaml` | `.github/workflows/*.yml` |
 | Shared workflows | `KofTwentyTwo/ci-workflows/.gitea/workflows/` | `KofTwentyTwo/standards/.github/workflows/` |
 | Call syntax | `uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/<name>.yaml@<ref>` | `uses: KofTwentyTwo/standards/.github/workflows/<name>.yml@<sha>` |
-| Runners | Organization-owned self-hosted runners that meet [runner isolation](#self-hosted-runner-isolation) | GitHub-hosted runners only |
+| Runners | Shared or dedicated Gitea runners | GitHub-hosted runners only |
 | Dependency updates | Renovate ([`K22-DEP-20`](dependencies.md#updating)) | Dependabot (or Renovate) |
 | Security results | SARIF and JSON reports kept as workflow artifacts; the job fails on findings | Uploaded to GitHub code scanning; the job fails on findings |
 
@@ -174,37 +174,19 @@ nuget.org trusted publishing, PyPI and npm trusted publishing). Any remaining se
 repository secrets listed for review); review. *Maps to:* OSPS-BR-07.02.
 
 **K22-CI-17 (MUST)** Product repositories on GitHub run only on GitHub-hosted runners;
-self-hosted runners are never attached to a public GitHub repository. Gitea
-repositories run only on the organization's runners, and those runners meet the
-[runner isolation](#self-hosted-runner-isolation) rules.
-*Why:* untrusted code on a persistent host can steal secrets and poison later builds.
-*Verified by:* conformance checker (GitHub runners API and `runs-on` labels; Gitea
-workflow triggers); review of runner configuration.
+self-hosted runners are never attached to a public GitHub repository. Gitea repositories may
+use shared instance, organization or repository runners for CI and releases.
+K22 does not require runner isolation or a per-host audit. Workflows must still
+protect credentials and restrict untrusted events under K22-CI-13 and K22-REPO-31.
+*Why:* a shared host can retain state across builds. Keep release credentials
+out of untrusted workflows and verify published artifacts.
+*Verified by:* conformance checker (GitHub runners API and `runs-on` labels,
+Gitea workflow triggers) and review of fork permissions.
 
 **K22-CI-18 (SHOULD)** Every job sets `timeout-minutes`, and workflows set
 `concurrency` so superseded runs are cancelled.
 *Why:* hung jobs waste minutes and delay feedback. *Verified by:* actionlint (where
 supported); review.
-
-### Self-hosted runner isolation
-
-Gitea runners are self-hosted by design. A runner that executes Product CI:
-
-1. is registered to the organization (`KofTwentyTwo`, `QRun-IO`), never globally, and
-   runs no other workload;
-2. runs container jobs in separate containers. A dedicated Windows or macOS runner can
-   serve multiple jobs with clean workspaces. Release jobs never restore dependency caches
-   ([`K22-CI-15`](#workflow-security)).
-3. never mounts the host Docker socket or host paths into a job; Testcontainers and
-   image builds use a per-job rootless or sidecar Docker daemon;
-4. runs only workflows triggered by trusted events ([`K22-CI-13`](#workflow-security)), so
-   fork code never reaches it before review;
-5. holds no credentials on the host; job secrets come from the forge for that job only;
-6. reaches only the network it needs (forge, package registries, the services under
-   test), and its host is patched on the same schedule as other servers;
-7. removes job files, temporary credentials and signing material after each job,
-   including on failure or cancellation. Transfer only the required artifacts
-   between release jobs and verify their digests before use.
 
 ## Security scanning
 
@@ -271,8 +253,7 @@ definition are isolated from the calling repository:
 - on Gitea, a `release-*.yaml` workflow from `KofTwentyTwo/ci-workflows`
   (`release-maven.yaml`, `release-qqq-all.yaml`, `release-node.yaml`,
   `release-dotnet.yaml`, `release-mobile.yaml`), pinned by full commit SHA or an exact
-  release tag `vX.Y.Z` (never a moving major tag), running on organization runners
-  that meet [runner isolation](#self-hosted-runner-isolation);
+  release tag `vX.Y.Z` (never a moving major tag), on shared or dedicated runners;
 - on GitHub, a reusable workflow from `KofTwentyTwo/standards` (`release-nuget.yml` for
   NuGet packages, `release-velopack.yml` for Windows desktop applications), pinned by
   full SHA, running on a GitHub-hosted runner. Publishing to a registry whose trusted

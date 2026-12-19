@@ -114,8 +114,9 @@ Every one of them follows the same draft-first sequence:
 7. **Publish** to the package registry, then publish the draft. A failure at any step
    leaves the draft unpublished; it is deleted and the fix ships as a new version.
 
-Gitea releases claim **SLSA Build L2**: the provenance is generated and signed by the
-shared workflow on an isolated organization runner, not by the calling repository.
+Claim **SLSA Build L2** for a Gitea release only when the shared workflow generates
+and signs the provenance and the build meets the applicable SLSA requirements.
+Runner registration alone does not establish a build level.
 Build L3 additionally needs the signing key to be unreachable from any build step the
 caller controls; it is claimed only once signing runs in a separate job that executes no
 caller-supplied commands, and the release checklist records which level a release met.
