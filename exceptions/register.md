@@ -24,7 +24,7 @@ Open and closed exceptions to the KofTwentyTwo standards. The process is in
 | [EX-0019](#ex-0019) | Closed | K22-CI-17 (runner registration) | QRun-IO/qbit-dashboards, QRun-IO/qqq-cli, QRun-IO/qqq-frontend-next | Closed 2026-12-19 |
 | [EX-0017](#ex-0017) | Open | K22-CODE-SH-03, K22-CODE-TS-01 (dev-harness shell script length and build-tool `.mjs` 2-space layout) | QRun-IO/qqq-ios | 2027-06-12; review 2027-03-12 |
 | [EX-0018](#ex-0018) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq-cli, QRun-IO/qqq-frontend-next | 2027-01-16; review 2026-12-31 |
-| [EX-0020](#ex-0020) | Open | K22-REL-04, K22-REL-06 (release attestations only) | QRun-IO/qbit-dashboards 1.0.0 on Gitea | 2027-01-16 UTC or earlier as specified below |
+| [EX-0020](#ex-0020) | Open | K22-REL-04, K22-REL-06 (release attestations only) | QRun-IO/qbit-dashboards 1.0.1 on Gitea | 2027-01-16 UTC or earlier as specified below |
 | [EX-0021](#ex-0021) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq, QRun-IO/qbit-assistant, QRun-IO/qbit-scripting, QRun-IO/qbit-quick-search, QRun-IO/qbit-studio | 2027-01-18 UTC or earlier per repository |
 
 ## EX-0001
@@ -501,15 +501,21 @@ and expiry.
 
 ## EX-0020
 
-**User Dashboards 1.0.0 on the QRun-IO Maven registry**
+**User Dashboards 1.0.1 on the QRun-IO Maven registry**
 
 - **Requirements** Only the Gitea build provenance attestation in K22-REL-04
   (OSPS-BR-06.01, SLSA Build L2) and the SBOM attestation in K22-REL-06
   (OSPS-QA-02.02) in the [release standard](../standards/releases.md#integrity-and-provenance).
-- **Scope** One publication of `com.kingsrook.qbits:qbit-dashboards:1.0.0` from
-  the protected `v1.0.0` tag of `QRun-IO/qbit-dashboards` to the QRun-IO Gitea
+- **Scope** One publication of `com.kingsrook.qbits:qbit-dashboards:1.0.1` from
+  the protected `v1.0.1` tag of `QRun-IO/qbit-dashboards` to the QRun-IO Gitea
   Maven registry and its matching Gitea release. No clients, other versions,
   public registries or other QBits are covered.
+- **Replacement** The [1.0.0 deployment](https://git.kof22.com/QRun-IO/qbit-dashboards/actions/runs/10188/jobs/128384)
+  failed with HTTP 401 before any package or release was published.
+  [Verification](https://git.kof22.com/QRun-IO/qbit-dashboards/issues/2#issuecomment-19944)
+  found no JAR, POM or release. The signed 1.0.0 tag stays unchanged.
+  On approval, 1.0.1 replaces 1.0.0 as the sole eligible version. If either
+  version has already been published, this exception cannot be used again.
 - **Reason** The shared Maven workflow can deploy to Gitea. The protected
   attestation service is unavailable for this repository. Under the
   [exception rules](../policies/exceptions.md#rules), the maintainer must
