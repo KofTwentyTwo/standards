@@ -19,6 +19,12 @@ Status, in order of strength:
 - **Excepted**: not met, with a recorded reason and compensating controls in the
   [exception register](../exceptions/register.md).
 
+The [QRun develop workflow](../standards/repository.md#existing-qrun-maven-repositories-on-develop)
+requires evidence of reviewed changes and release integrity. Manual review cannot
+establish technical prevention of direct commits or branch deletion. Assess
+OSPS-AC-03.01 and OSPS-AC-03.02 separately for those repositories and record any
+gaps. A configuration review alone does not establish conformance.
+
 ## Level 1
 
 | Control | Summary | Met by | Status |

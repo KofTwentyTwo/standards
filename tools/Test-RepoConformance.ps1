@@ -396,7 +396,9 @@ function Get-AssuranceCheck
          }
          elseif ($kind -eq 'badge')
          {
-            $aspect = 'enrollment'
+            # An enrollment exception cannot cover a malformed project URL or
+            # a missing badge once the project has a URL.
+            $aspect = if ($null -eq $entry['projectUrl']) { 'enrollment' } else { 'badge' }
             $detail = 'badge enrollment missing; register this repository or obtain a dated enrollment exception'
             if ($entry['projectUrl'] -is [string] -and $entry['projectUrl'] -cmatch '^https://www\.bestpractices\.dev/(?:en/)?projects/([1-9][0-9]*)/?$')
             {
@@ -625,6 +627,39 @@ function Get-ProjectTypes
     return $found.ToArray()
 }
 
+# Only the existing QRun Maven repositories on the canonical forge use the
+# develop release review. Switching to main restores the normal checks.
+function Test-QRunDevelopRepository
+{
+    param([string] $Site, [System.Collections.IDictionary] $Repo)
+    return $Repo -and $Site.TrimEnd('/') -eq 'https://git.kof22.com' -and
+        $Repo['default_branch'] -ceq 'develop' -and
+        $Repo['full_name'] -in @('QRun-IO/qqq', 'QRun-IO/qbit-assistant', 'QRun-IO/qbit-quick-search', 'QRun-IO/qbit-scripting')
+}
+
+# Individual stable version rules still require a match to the proposed tag
+# and a maintainer identity check before release. Never call that a PASS.
+function Test-IndividualReleaseTags
+{
+    param([object[]] $Rules)
+    if (-not $Rules) { return $false }
+    foreach ($rule in $Rules)
+    {
+        if ($rule -isnot [System.Collections.IDictionary] -or
+            $rule['name_pattern'] -cnotmatch '\Av(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}\z') { return $false }
+        $users = @($rule['whitelist_usernames'] | Where-Object { $_ -is [string] -and $_.Trim() })
+        if ($users.Count -ne 1 -or $rule['whitelist_teams']) { return $false }
+    }
+    return $true
+}
+
+function Get-GiteaSettingStatus
+{
+    param([bool] $DevelopReview, [bool] $Eligible)
+    if ($DevelopReview -and $Eligible) { return 'REVIEW' }
+    return 'FAIL'
+}
+
 # Gitea branch protection for `main` (K22-REPO-20, K22-CI-01). Takes the parsed
 # repository and branch_protections responses (hashtables) and returns the matching
 # rule, its problems, the failing aspects, and the required status-check contexts.
@@ -811,6 +846,18 @@ jobs:
     $assurancePaths = @('tools/parser.ps1', 'docs/security/best-practices.md', 'docs/security/fuzzing.md')
     $assuranceWorkflow = @{ '.github/workflows/ci.yml' = "jobs:`n  tests:`n    steps:`n      - run: ./tools/fuzz.ps1 -Iterations 10" }
     $assuranceReadme = '[![Best Practices](https://www.bestpractices.dev/projects/123/badge)](https://www.bestpractices.dev/projects/123)'
+    $badgeOnly = @(Read-ExceptionRegister '| [EX-0099](#ex-0099) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq, QRun-IO/qbit-studio | 2027-01-18 UTC |')
+    $pending = $assurance.Replace('"https://www.bestpractices.dev/projects/123"', 'null')
+    $missing = Get-AssuranceCheck $pending $assurancePaths $assuranceWorkflow '' | Where-Object Id -eq 'K22-REPO-12'
+    $beforeExpiry = [datetime] '2027-01-17'
+    Assert ((Find-Exception $badgeOnly $missing.Id 'QRun-IO/qbit-studio' $missing.Aspects $beforeExpiry).Id -eq 'EX-0099') 'pending enrollment is scoped'
+    Assert ($null -eq (Find-Exception $badgeOnly $missing.Id 'QRun-IO/qqq' $missing.Aspects ([datetime] '2027-01-18'))) 'expiry day is excluded'
+    Assert ($null -eq (Find-Exception $badgeOnly $missing.Id 'Other/qqq' $missing.Aspects $beforeExpiry)) 'enrollment: exact owner'
+    foreach ($bad in $assurance, $assurance.Replace('/123', '/invalid'), '{}')
+    {
+        $finding = Get-AssuranceCheck $bad $assurancePaths $assuranceWorkflow '' | Where-Object Id -eq 'K22-REPO-12'
+        Assert ($null -eq (Find-Exception $badgeOnly $finding.Id 'QRun-IO/qqq' $finding.Aspects $beforeExpiry)) 'declared or invalid badge and missing records cannot claim pending enrollment'
+    }
     $assuranceRows = @(Get-AssuranceCheck $assurance $assurancePaths $assuranceWorkflow $assuranceReadme)
     Assert (@($assuranceRows | Where-Object Status -ne 'REVIEW').Count -eq 0) 'assurance: evidence needs human verification, never fabricated certification'
     Assert (@(Get-AssuranceCheck $assurance $assurancePaths $assuranceWorkflow '' | Where-Object { $_.Id -eq 'K22-REPO-12' -and $_.Status -eq 'FAIL' }).Count -eq 1) 'assurance: missing badge fails'
@@ -963,6 +1010,43 @@ jobs:
     # ---- Gitea settings findings (K22-REPO-20, K22-REPO-21, K22-REPO-22, K22-CI-01) ----
     $giteaRepo = @{ default_branch = 'main'; allow_squash_merge = $true; allow_merge_commits = $false; allow_rebase = $false; allow_rebase_explicit = $false; allow_fast_forward_only_merge = $false; default_merge_style = 'squash'; default_delete_branch_after_merge = $true }
     $goodRule = @{ rule_name = 'main'; enable_push = $false; enable_force_push = $false; require_signed_commits = $true; block_on_outdated_branch = $true; enable_status_check = $true; status_check_contexts = @('build / security*', 'build / pr-gates*'); required_approvals = 0; dismiss_stale_approvals = $true; block_on_rejected_reviews = $true; block_admin_merge_override = $true }
+    $exact = @{ name_pattern = 'v4.3.0'; whitelist_usernames = @('maintainer'); whitelist_teams = @() }
+    Assert (Test-IndividualReleaseTags @($exact)) 'QRun: exact stable tag for one account'
+    Assert (-not (Test-IndividualReleaseTags @())) 'QRun: no protection'
+    foreach ($pattern in 'v4.3.*', 'v1.2.3-rc', 'v01.0.0', 'v1x0x0', 'V1.0.0', 'v1.0.0/other')
+    {
+        $badTag = $exact.Clone()
+        $badTag.name_pattern = $pattern
+        Assert (-not (Test-IndividualReleaseTags @($exact, $badTag))) "QRun: malformed or mixed tags $pattern"
+    }
+    $badTag = $exact.Clone()
+    $badTag.whitelist_usernames = @('first', 'second')
+    Assert (-not (Test-IndividualReleaseTags @($badTag))) 'QRun: multiple users'
+    $badTag.whitelist_usernames = @()
+    Assert (-not (Test-IndividualReleaseTags @($badTag))) 'QRun: no users'
+    $badTag = $exact.Clone()
+    $badTag.whitelist_teams = @('additional')
+    Assert (-not (Test-IndividualReleaseTags @($badTag))) 'QRun: additional team'
+    $profileRepo = @{ full_name = 'QRun-IO/qqq'; default_branch = 'develop'; allow_squash_merge = $true; has_issues = $true }
+    $site = 'https://git.kof22.com'
+    foreach ($name in 'qqq', 'qbit-assistant', 'qbit-scripting', 'qbit-quick-search')
+    {
+        $profileRepo.full_name = "QRun-IO/$name"
+        Assert (Test-QRunDevelopRepository $site $profileRepo) "QRun: $name uses release evidence"
+    }
+    foreach ($other in 'Other/qqq', 'QRun-IO/qqq-cli', 'QRun-IO/qbit-studio', 'QRun-IO/qbit-scripting-dev')
+    {
+        $profileRepo.full_name = $other
+        Assert (-not (Test-QRunDevelopRepository $site $profileRepo)) "QRun: exclude $other"
+    }
+    $profileRepo.full_name = 'QRun-IO/qqq'
+    Assert (-not (Test-QRunDevelopRepository 'https://elsewhere.example' $profileRepo)) 'QRun: exclude another forge'
+    $profileRepo.default_branch = 'main'
+    Assert (-not (Test-QRunDevelopRepository $site $profileRepo)) 'QRun: main keeps every protection'
+    Assert (-not (Test-QRunDevelopRepository $site @{})) 'QRun: missing metadata'
+    Assert ((Get-GiteaSettingStatus $true $true) -eq 'REVIEW') 'QRun: configuration differences require review'
+    Assert ((Get-GiteaSettingStatus $true $false) -eq 'FAIL') 'QRun: no alternative for broken controls'
+    Assert ((Get-GiteaSettingStatus $false $true) -eq 'FAIL') 'QRun: no alternative outside scope'
     $good = Get-GiteaBranchProtectionFindings $giteaRepo @($goodRule) 0
     Assert ($good.Problems.Count -eq 0 -and $good.Contexts.Count -eq 2) "gitea protection: complete ($($good.Problems -join '; '))"
     $legacy = $goodRule.Clone(); $legacy.Remove('rule_name'); $legacy['branch_name'] = 'main'; $legacy.Remove('block_admin_merge_override'); $legacy.Remove('enable_force_push')
@@ -1548,6 +1632,7 @@ elseif ($script:Forge -eq 'Gitea')
         }
         $expectedApprovals = if ($maintainerCount -ge 2) { 1 } else { 0 }
 
+        $developReview = Test-QRunDevelopRepository $GiteaUrl $gr
         $protections = Invoke-GiteaApi "repos/$Repository/branch_protections"
         if (-not $protections.Ok)
         {
@@ -1556,12 +1641,13 @@ elseif ($script:Forge -eq 'Gitea')
         }
         else
         {
+            $branchStatus = Get-GiteaSettingStatus $developReview (@($protections.Data).Count -eq 0)
             $branch = Get-GiteaBranchProtectionFindings $gr @($protections.Data) $expectedApprovals
-            if ($branch.Problems.Count -gt 0) { Add-Result 'K22-REPO-20' 'FAIL' ('main protection: ' + ($branch.Problems -join '; ')) -Aspects $branch.Aspects }
+            if ($branch.Problems.Count -gt 0) { Add-Result 'K22-REPO-20' $branchStatus ('main protection: ' + ($branch.Problems -join '; ')) -Aspects $branch.Aspects }
             else { Add-Result 'K22-REPO-20' 'PASS' "main protected ($expectedApprovals approval(s) for $maintainerCount maintainer(s)), signed commits, no direct or force pushes" }
             # Gitea contexts are named by the caller's workflow and jobs, so a person
             # confirms they are the K22-CI-01 gates.
-            if (-not $branch.Rule -or $branch.Contexts.Count -eq 0 -or $branch.Rule['enable_status_check'] -ne $true) { Add-Result 'K22-CI-01' 'FAIL' 'main protection requires no status checks' }
+            if (-not $branch.Rule -or $branch.Contexts.Count -eq 0 -or $branch.Rule['enable_status_check'] -ne $true) { Add-Result 'K22-CI-01' $branchStatus 'main protection requires no status checks' }
             else { Add-Result 'K22-CI-01' 'REVIEW' ("requires $($branch.Contexts.Count) status check pattern(s): " + ($branch.Contexts -join ', ') + '; confirm they cover the pr-gates and security jobs') }
         }
 
@@ -1570,12 +1656,17 @@ elseif ($script:Forge -eq 'Gitea')
         else
         {
             $tagProblems = @(Get-GiteaTagProtectionFindings @($tagProtections.Data))
-            if ($tagProblems.Count -gt 0) { Add-Result 'K22-REPO-21' 'FAIL' ($tagProblems -join '; ') }
+            if ($developReview -and (Test-IndividualReleaseTags @($tagProtections.Data)))
+            {
+                $names = @($tagProtections.Data | ForEach-Object { $_['name_pattern'] })
+                Add-Result 'K22-REPO-21' 'REVIEW' ("protected versions: " + ($names -join ', ') + '; verify the target tag and sole maintainer before release')
+            }
+            elseif ($tagProblems.Count -gt 0) { Add-Result 'K22-REPO-21' 'FAIL' ($tagProblems -join '; ') }
             else { Add-Result 'K22-REPO-21' 'PASS' 'v* release tags protected; only allow-listed maintainers create them' }
         }
 
         $mergeProblems = @(Get-GiteaMergeFindings $gr)
-        if ($mergeProblems.Count -gt 0) { Add-Result 'K22-REPO-22' 'FAIL' ($mergeProblems -join '; ') } else { Add-Result 'K22-REPO-22' 'PASS' 'squash only, branches deleted after merge' }
+        if ($mergeProblems.Count -gt 0) { Add-Result 'K22-REPO-22' (Get-GiteaSettingStatus $developReview ($gr['allow_squash_merge'] -eq $true)) ($mergeProblems -join '; ') } else { Add-Result 'K22-REPO-22' 'PASS' 'squash only, branches deleted after merge' }
 
         # K22-REPO-30: Gitea has no native PVR, secret scanning, Dependabot or immutable
         # releases; Renovate plus the CI gates are the equivalents.
@@ -1588,7 +1679,7 @@ elseif ($script:Forge -eq 'Gitea')
         $hyg = @()
         if ($gr['has_issues'] -ne $true) { $hyg += 'issues disabled' }
         if ($gr['has_wiki'] -eq $true) { $hyg += 'wiki enabled' }
-        if ($hyg) { Add-Result 'K22-REPO-40' 'FAIL' ($hyg -join '; ') } else { Add-Result 'K22-REPO-40' 'PASS' 'issues on, wiki off' }
+        if ($hyg) { Add-Result 'K22-REPO-40' (Get-GiteaSettingStatus $developReview ($gr['has_issues'] -eq $true)) ($hyg -join '; ') } else { Add-Result 'K22-REPO-40' 'PASS' 'issues on, wiki off' }
 
         $topics = Invoke-GiteaApi "repos/$Repository/topics"
         $topicNames = if ($topics.Ok -and $topics.Data) { @($topics.Data['topics']) | Where-Object { $_ } } else { @() }

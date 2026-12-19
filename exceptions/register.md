@@ -25,6 +25,7 @@ Open and closed exceptions to the KofTwentyTwo standards. The process is in
 | [EX-0017](#ex-0017) | Open | K22-CODE-SH-03, K22-CODE-TS-01 (dev-harness shell script length and build-tool `.mjs` 2-space layout) | QRun-IO/qqq-ios | 2027-06-12; review 2027-03-12 |
 | [EX-0018](#ex-0018) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq-cli, QRun-IO/qqq-frontend-next | 2027-01-16; review 2026-12-31 |
 | [EX-0020](#ex-0020) | Open | K22-REL-04, K22-REL-06 (release attestations only) | QRun-IO/qbit-dashboards 1.0.0 on Gitea | 2027-01-16 UTC or earlier as specified below |
+| [EX-0021](#ex-0021) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq, QRun-IO/qbit-assistant, QRun-IO/qbit-scripting, QRun-IO/qbit-quick-search, QRun-IO/qbit-studio | 2027-01-18 UTC or earlier per repository |
 
 ## EX-0001
 
@@ -530,3 +531,28 @@ and expiry.
   register and close the exception. There is no automatic renewal.
 - **Owner** James Maes, project maintainer.
 - **Review date** 2026-12-31 or before tagging, whichever comes first.
+
+## EX-0021
+
+**OpenSSF enrollment for the Studio 1.0 release and its Maven dependencies**
+
+- **Requirement** K22-REPO-12, pending enrollment only.
+- **Scope** The five QRun-IO repositories in the [register](#exception-register).
+  This covers a missing OpenSSF project ID while registration is pending.
+  A missing assurance record, an incorrect badge, a missing evidence file or
+  a missing fuzz target remains a finding.
+- **Reason** On December 19, 2026 the OpenSSF directory returned no project
+  for the canonical or GitHub mirror URLs. Registration requires an authenticated
+  project maintainer. See [issue #75](https://git.kof22.com/KofTwentyTwo/standards/issues/75).
+- **Risk** Users lack an external record of the project's security practices
+  until the maintainer completes the assessment.
+- **Compensating controls** Retain the public evidence in
+  `docs/security/best-practices.md`, security reporting instructions, dependency
+  and source scans, generated-input testing and the pre-release security review.
+  Record enrollment as pending. Do not claim a badge or a passing assessment.
+  Review the evidence before each release and track each registration separately.
+- **Expires** For each project upon enrollment or at 00:00 UTC on January 18,
+  2027, whichever comes first. Add the actual project URL and matching README
+  badge on enrollment and remove the repository from the open scope.
+- **Owner** James Maes, project maintainer.
+- **Review date** January 4, 2027 or before release, whichever comes first.

@@ -73,6 +73,10 @@ jobs:
 
 ## Required checks
 
+For the four [existing QRun Maven repositories on develop](repository.md#existing-qrun-maven-repositories-on-develop),
+apply the same checks to `develop`. When the forge has no branch rules, verify
+their results on the reviewed commit and merged source in the release checklist.
+
 **K22-CI-01 (MUST)** Every change to `main` runs these checks, and the branch protection
 ([`K22-REPO-20`](repository.md#branch-and-tag-protection)) requires all of them:
 
