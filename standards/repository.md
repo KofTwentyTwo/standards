@@ -127,6 +127,37 @@ Gitea push mirror, and never pushed to by hand. New repositories are created on 
 can be pushed to directly bypasses every gate. *Verified by:* conformance checker
 (`origin` host).
 
+## Existing QRun Maven repositories on develop
+
+On git.kof22.com only, the following alternative applies while the default branch
+is `develop` in `QRun-IO/qqq`, `QRun-IO/qbit-assistant`, `QRun-IO/qbit-quick-search`
+and `QRun-IO/qbit-scripting`. It ends for each repository when it adopts `main`.
+Studio and new projects use the ordinary rules below.
+
+For these four repositories, assess the following evidence in the release checklist.
+The checker reports the listed settings for **REVIEW**. A review result does not
+certify release readiness. Preserve existing protections.
+
+- **K22-REPO-20 and K22-CI-01.** Where there are no branch rules, use the reviewed
+  `develop` pull request, its signed commit and the passing checks for the exact
+  source as evidence. Verify DCO, resolution of review findings, an up-to-date
+  base and the signed merge result. Recheck the merged tree before tagging.
+- **K22-REPO-21.** Individual version protections can replace a wildcard. Confirm
+  that the exact version being released has a rule for the maintainer alone before
+  creating the tag. Record approval, verify the annotated tag signature and its
+  target, then compare the remote tag and provenance to that commit. Never move
+  or reuse a version. Keep publishing credentials on trusted release runners.
+- **K22-REPO-22.** Squash the reviewed change. The forge can offer additional
+  merge methods, and topic branch cleanup can be manual. Squash must be available.
+- **K22-REPO-40.** The wiki can stay enabled. Keep issues available and maintain
+  authoritative product documentation in version control.
+
+*Why:* source and release checks can be verified without moving active work to a
+different branch or changing repository defaults. *Verified by:* Gitea settings,
+PR and run links, release checklist, signature and artifact verification. Missing
+evidence blocks release. No exception to signing, required tests or scans is implied.
+See [the decision record](https://git.kof22.com/KofTwentyTwo/standards/issues/75).
+
 ## Branch and tag protection
 
 On GitHub, protection is configured with **repository rulesets**, never with legacy
