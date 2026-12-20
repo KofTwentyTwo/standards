@@ -27,6 +27,7 @@ Open and closed exceptions to the KofTwentyTwo standards. The process is in
 | [EX-0020](#ex-0020) | Open | K22-REL-04, K22-REL-06 (release attestations only) | QRun-IO/qbit-dashboards 1.0.1 on Gitea | 2027-01-16 UTC or earlier as specified below |
 | [EX-0021](#ex-0021) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq, QRun-IO/qbit-assistant, QRun-IO/qbit-scripting, QRun-IO/qbit-quick-search, QRun-IO/qbit-studio | 2027-01-18 UTC or earlier per repository |
 | [EX-0022](#ex-0022) | Open | K22-REL-01, K22-REL-04, K22-REL-06 | QRun-IO/qqq 4.3.0, QRun-IO/qbit-assistant 0.4.0, QRun-IO/qbit-quick-search 1.2.0, QRun-IO/qbit-scripting 1.2.0 and QRun-IO/qbit-studio 1.0.0 on Gitea | 2027-01-18 UTC or earlier per repository |
+| [EX-0023](#ex-0023) | Open | K22-REL-01, K22-REL-04, K22-REL-06, K22-REPO-20, K22-REPO-21 | QRun-IO/qbit-bom 3.0.0 and QRun-IO/qbit-cdn 0.2.0 on Gitea | 2027-01-18 UTC or earlier per repository |
 
 ## EX-0001
 
@@ -612,3 +613,39 @@ and expiry.
   00:00 UTC, whichever comes first.
 - **Owner** James Maes, project maintainer.
 - **Review date** Before tagging and by January 4, 2027.
+
+## EX-0023
+
+**One Gitea Maven publication each for the QBit build parent and CDN**
+
+- **Scope** Only the QRun-IO Gitea releases and Maven packages below.
+  - `QRun-IO/qbit-bom` at `v3.0.0` from protected `main` for
+    `com.kingsrook:qbit-build-parent` and `com.kingsrook:qbit-guardrails`.
+  - `QRun-IO/qbit-cdn` at `v0.2.0` from protected `develop` for
+    `com.kingsrook.qbits:qbit-cdn`, after verifying both published 3.0.0 packages.
+- **Requirements** K22-REL-04 and K22-REL-06 for signed provenance and inventory
+  attestations and one validated CycloneDX 1.6 inventory per build. K22-REPO-21
+  for existing maintainer-only protection of each exact tag in place of a
+  wildcard. K22-REL-01 and K22-REPO-20 for the name of CDN's default branch only.
+  Protect both source branches before merging. All review requirements remain.
+- **Reason** On December 20, 2026 none of the 25 registered Gitea runners
+  offered the protected signing or publication worker. Confirm both are still
+  unavailable before each tag. CDN's current development history is on `develop`.
+- **Risk** Checksums cannot authenticate a build. Replacing the packages and
+  their hashes together could hide tampering. An aggregate inventory may
+  include dependencies that only one module uses.
+- **Compensating controls** Require reviewed and signed squash commits, DCO,
+  passing builds, dependency and secret scans, CodeQL and signed, immutable
+  maintainer tags. Confirm the tagged tree matches the reviewed tree and the
+  target coordinates are unused. Pin the shared Maven workflow by full SHA.
+  Reject snapshots, validate the inventory and compare clean rebuilds. Publish
+  only to the QRun-IO Gitea registry. Disclose the missing attestations in
+  release notes. Verify every public POM and JAR against an independent Linux
+  build, check the release hashes and install from a clean consumer. Record
+  commits, runs and hashes on each release PR. Stop on mismatch and never
+  replace a version. No signing keys are available to build jobs.
+- **Expires** Separately on publication, availability of protected signing or
+  publication for that repository, or January 18, 2027 at 00:00 UTC, whichever
+  comes first.
+- **Owner** James Maes, project maintainer.
+- **Review date** Before each tag and by January 4, 2027.
