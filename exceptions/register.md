@@ -575,11 +575,18 @@ and expiry.
 - **Scope** Only the following protected tags and matching QRun-IO Maven
   packages and Gitea releases. Studio uses protected main. No other
   version, registry, client or repository is covered.
-  - [QQQ 4.3.0](https://git.kof22.com/QRun-IO/qqq/issues/1414)
-  - [Assistant 0.4.0](https://git.kof22.com/QRun-IO/qbit-assistant/issues/130)
-  - [Quick Search 1.2.0](https://git.kof22.com/QRun-IO/qbit-quick-search/issues/98)
-  - [Scripting 1.2.0](https://git.kof22.com/QRun-IO/qbit-scripting/issues/9)
+  - [QQQ 4.3.1](https://git.kof22.com/QRun-IO/qqq/issues/1414)
+  - [Assistant 0.4.1](https://git.kof22.com/QRun-IO/qbit-assistant/issues/130)
+  - [Quick Search 1.2.1](https://git.kof22.com/QRun-IO/qbit-quick-search/issues/98)
+  - [Scripting 1.2.1](https://git.kof22.com/QRun-IO/qbit-scripting/issues/9)
   - [Studio 1.0.0](https://git.kof22.com/QRun-IO/qbit-studio/issues/2)
+- **Superseded tags** QQQ 4.3.0, Assistant 0.4.0, Quick Search 1.2.0 and
+  Scripting 1.2.0 remain immutable. Their release jobs invoked a standalone
+  Checkstyle goal with incompatible defaults. For each dependency, the listed
+  patch version replaces the failed publication only after verifying that the
+  old version has no published artifacts. The existing release checklists
+  retain both attempts. The operator must verify the replacement tag, scans
+  and reproducibility against the new commit.
 - **Reason** The shared direct Maven release workflow publishes these package
   layouts. The protected publisher cannot process the full dependency graph,
   including inherited Maven coordinates, parent and bill-of-materials POMs
