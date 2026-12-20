@@ -27,6 +27,7 @@ Open and closed exceptions to the KofTwentyTwo standards. The process is in
 | [EX-0020](#ex-0020) | Open | K22-REL-04, K22-REL-06 (release attestations only) | QRun-IO/qbit-dashboards 1.0.1 on Gitea | 2027-01-16 UTC or earlier as specified below |
 | [EX-0021](#ex-0021) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq, QRun-IO/qbit-assistant, QRun-IO/qbit-scripting, QRun-IO/qbit-quick-search, QRun-IO/qbit-studio | 2027-01-18 UTC or earlier per repository |
 | [EX-0022](#ex-0022) | Open | K22-REL-01, K22-REL-04, K22-REL-06 | QRun-IO/qqq 4.3.0, QRun-IO/qbit-assistant 0.4.0, QRun-IO/qbit-quick-search 1.2.0, QRun-IO/qbit-scripting 1.2.0 and QRun-IO/qbit-studio 1.0.0 on Gitea | 2027-01-18 UTC or earlier per repository |
+| [EX-0023](#ex-0023) | Open | K22-REL-01 (CDN branch name only), K22-REL-04 (provenance signature), K22-REL-06 (inventory signature), K22-REL-07 (signed provenance attachment only), K22-REPO-20 (CDN branch name only), K22-REPO-21 (exact tag pattern only) | QRun-IO/qbit-bom 3.0.0 and QRun-IO/qbit-cdn 0.2.0 on Gitea | 2027-01-18 UTC or earlier per repository |
 
 ## EX-0001
 
@@ -612,3 +613,52 @@ and expiry.
   00:00 UTC, whichever comes first.
 - **Owner** James Maes, project maintainer.
 - **Review date** Before tagging and by January 4, 2027.
+
+## EX-0023
+
+**One Gitea Maven publication each for the QBit build parent and CDN**
+
+- **Scope** Only the QRun-IO Gitea releases and Maven packages below.
+  - `QRun-IO/qbit-bom` at `v3.0.0` from protected `main` for
+    `com.kingsrook:qbit-build-parent` and `com.kingsrook:qbit-guardrails`.
+  - `QRun-IO/qbit-cdn` at `v0.2.0` from protected `develop` for
+    `com.kingsrook.qbits:qbit-cdn`, after verifying both published 3.0.0 packages.
+- **Requirements** K22-REL-04, K22-REL-06 and K22-REL-07 only where they
+  require signed provenance or signed inventory attestations. Retain the
+  checksums, per-module inventories, fresh draft and immutable publication.
+  K22-REPO-21 permits the existing maintainer-only exact tag rules for these
+  two tags. K22-REL-01 and K22-REPO-20 cover only the name of CDN's protected
+  default branch. All review, signature and required check gates remain.
+- **Manual review** The checker expects main and a wildcard rule. Inspect the
+  real branch, required checks and exact tag protection on Gitea before each
+  release. Leave unrelated failures visible. Record the evidence on the PR.
+- **Control impact** OSPS-BR-06.01 and OSPS-QA-02.02 lack signed evidence.
+  Do not claim SLSA Build L2 for these releases. Check OSPS-BR-02.01 for each
+  tag and OSPS-AC-03.01, OSPS-AC-03.02, OSPS-QA-03.01 and OSPS-QA-07.01 on
+  the actual default branch. No exception to PR review or access controls.
+- **Reason** On December 20, 2026 none of the 25 registered Gitea runners
+  offered the protected signing or publication worker. Confirm both are still
+  unavailable before each tag. CDN's current development history is on `develop`.
+- **Risk** Checksums cannot authenticate a build. Replacing the packages and
+  their hashes together could hide tampering. A rule for one tag cannot
+  protect other versions. A failed upload can leave partial Maven files
+  visible before the release is public.
+- **Compensating controls** Require reviewed and signed squash commits, DCO,
+  passing builds, dependency and secret scans, CodeQL and signed, immutable
+  maintainer tags. Confirm the tagged tree matches the reviewed tree and the
+  target coordinates are unused. Pin the shared Maven workflow by full SHA.
+  Reject snapshots, validate one CycloneDX 1.6 inventory per module and
+  compare clean rebuilds. Verify every fresh draft asset against the build
+  manifest before the first Maven write. Use a separate publication job with
+  no checkout and no build steps. Refuse an existing version, verify public
+  readback and publish the draft last. After a partial upload stop and retire
+  the version. Use only the QRun-IO Gitea registry. Disclose the missing attestations in
+  release notes. Verify every public POM and JAR against an independent Linux
+  build, check the release hashes and install from a clean consumer. Record
+  commits, runs and hashes on each release PR. Stop on mismatch and never
+  replace a version. No signing keys are available to build jobs.
+- **Expires** Separately on publication, availability of protected signing or
+  publication for that repository, or January 18, 2027 at 00:00 UTC, whichever
+  comes first.
+- **Owner** James Maes, project maintainer.
+- **Review date** Before each tag and by January 4, 2027.
