@@ -28,6 +28,7 @@ Open and closed exceptions to the KofTwentyTwo standards. The process is in
 | [EX-0021](#ex-0021) | Open | K22-REPO-12 (enrollment) | QRun-IO/qqq, QRun-IO/qbit-assistant, QRun-IO/qbit-scripting, QRun-IO/qbit-quick-search, QRun-IO/qbit-studio | 2027-01-18 UTC or earlier per repository |
 | [EX-0022](#ex-0022) | Open | K22-REL-01, K22-REL-04, K22-REL-06 | QRun-IO/qqq 4.3.0, QRun-IO/qbit-assistant 0.4.0, QRun-IO/qbit-quick-search 1.2.0, QRun-IO/qbit-scripting 1.2.0 and QRun-IO/qbit-studio 1.0.0 on Gitea | 2027-01-18 UTC or earlier per repository |
 | [EX-0023](#ex-0023) | Open | K22-REL-01 (CDN branch name only), K22-REL-04 (provenance signature), K22-REL-06 (inventory signature), K22-REL-07 (signed provenance attachment only), K22-REPO-20 (CDN branch name only), K22-REPO-21 (exact tag pattern only) | QRun-IO/qbit-bom 3.0.0 and QRun-IO/qbit-cdn 0.2.0 on Gitea | 2027-01-18 UTC or earlier per repository |
+| [EX-0024](#ex-0024) | Open | K22-CI-22 (CodeQL), K22-CI-30 / K22-REL-04 (GitHub OIDC SLSA L3 provenance), K22-REPO-12 (OpenSSF enrollment) | KofTwentyTwo/PerfectCup on Gitea | 2027-06-22; review 2027-03-22 (OpenSSF enrollment by 2027-01-21) |
 
 ## EX-0001
 
@@ -662,3 +663,20 @@ and expiry.
   comes first.
 - **Owner** James Maes, project maintainer.
 - **Review date** Before each tag and by January 4, 2027.
+
+## EX-0024
+
+**Self-hosted Gitea CI/CD and pending OpenSSF enrollment for PerfectCup**
+
+- **Requirements:** `K22-CI-22` (CodeQL SAST), `K22-CI-30` / `K22-REL-04` (GitHub OIDC SLSA Build L3 provenance attestations), and `K22-REPO-12` (OpenSSF Best Practices enrollment).
+- **Scope:** `KofTwentyTwo/PerfectCup` on `git.kof22.com` (Windows x64, macOS Apple Silicon, and universal iOS/iPadOS monorepo).
+- **Reason:** `KofTwentyTwo/PerfectCup` is hosted canonically on self-hosted Gitea (`git.kof22.com`) with a read-only push mirror on GitHub (`github.com/KofTwentyTwo/PerfectCup`) and builds across self-hosted Windows (`kof-windows-amd64`) and Apple Silicon macOS (`kof-macos-arm64`) runners using `KofTwentyTwo/ci-workflows`. CodeQL CLI and GitHub OIDC SLSA L3 provenance are not yet available in the Gitea workflow suite, and OpenSSF Best Practices registration for the unified repository requires an authenticated maintainer login.
+- **Risk:** CodeQL semantic queries and GitHub-hosted SLSA L3 attestations are absent until equivalent Gitea CI tooling is enabled; consumers do not yet see a registered OpenSSF Best Practices badge for the unified repository.
+- **Compensating controls:**
+  - `main` branch protection enforces signed commits, squash-only merges, outdated-branch blocking, and required Gitea Actions status checks; `v*` tag protection restricts release tags to the maintainer;
+  - every commit and release tag runs SHA-pinned `KofTwentyTwo/ci-workflows` gates (`gitleaks` secret scanning, Trivy SCA, OSV-Scanner malware checks, workflow linting, CycloneDX SBOM generation, `dotnet format` / `-warnaserror` / 100% Core & CLI line coverage / BLE parser fuzzing, and Swift 6 strict-concurrency tests + BLE fuzzing + macOS/iOS builds on Apple Silicon);
+  - Windows release artifacts are Authenticode-signed through Azure Artifact Signing (`Assert-ReleaseSigning.ps1`) and published with `SHA256SUMS` and CycloneDX SBOMs; macOS releases publish `SHA256SUMS-macos`;
+  - `docs/security/assurance.json` tracks security evidence and claims no OpenSSF passing badge until registered.
+- **Expires:** 2027-06-22 (OpenSSF enrollment portion by 2027-01-21 UTC), or when the repository meets the Gitea-aware conformance checks without this exception, whichever occurs first.
+- **Owner:** James Maes, project maintainer.
+- **Review date:** 2027-03-22 (and by 2027-01-21 for OpenSSF enrollment).
