@@ -711,10 +711,55 @@ $script:AllowedBinaryPattern = '^(?:(?:[^/]+/)*gradle/wrapper/gradle-wrapper\.ja
 # =================================================================================
 # Self-test
 # =================================================================================
+# Return only canonical paths that the selected forge reads, in precedence order.
+function Get-CodeOwnersPath
+{
+    param([string] $ForgeName, [string[]] $Paths)
+    $locations = if ($ForgeName -eq 'Gitea') { @('CODEOWNERS', 'docs/CODEOWNERS', '.gitea/CODEOWNERS') }
+                 else { @('.github/CODEOWNERS', 'CODEOWNERS', 'docs/CODEOWNERS') }
+    foreach ($path in $locations)
+    {
+        if ($Paths -ccontains $path) { return $path }
+    }
+}
+
+function Test-DefaultCodeOwner
+{
+    param([string] $ForgeName, [string] $Text)
+    # Check the conventional catch-all, without executing repository-provided regexes.
+    $pattern = if ($ForgeName -eq 'Gitea') { '(?:\^)?\.\*(?:\$)?' } else { '\*' }
+    $owner = '@[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_.-]+)?'
+    return $Text -cmatch ('(?m)^[ \t]*' + $pattern + '(?:[ \t]+' + $owner + ')+[ \t]*(?:#.*)?\r?$')
+}
+
+function Test-InventoryName
+{
+    param([string] $Inventory, [string] $ShortName)
+    # Hyphens and dots are part of repository names, not word boundaries.
+    return $Inventory -match ('(?i)(?<![\w.-])' + [regex]::Escape($ShortName) + '(?![\w.-])')
+}
+
 function Invoke-SelfTest
 {
     $failures = [System.Collections.Generic.List[string]]::new()
     function Assert([bool] $Condition, [string] $Name) { if (-not $Condition) { $failures.Add($Name) } }
+
+    $ownerPaths = @('.github/CODEOWNERS', 'CODEOWNERS', 'docs/CODEOWNERS', '.gitea/CODEOWNERS')
+    Assert ((Get-CodeOwnersPath 'Gitea' $ownerPaths) -eq 'CODEOWNERS') 'Gitea prefers the root'
+    Assert ((Get-CodeOwnersPath 'Gitea' @('docs/CODEOWNERS', '.gitea/CODEOWNERS')) -eq 'docs/CODEOWNERS') 'Gitea prefers docs to .gitea'
+    Assert (-not (Get-CodeOwnersPath 'Gitea' @('.github/CODEOWNERS', '.gitea/codeowners'))) 'Gitea ignores GitHub-only and wrong-case files'
+    Assert ((Get-CodeOwnersPath 'GitHub' $ownerPaths) -eq '.github/CODEOWNERS') 'GitHub prefers .github'
+    Assert (-not (Get-CodeOwnersPath 'GitHub' @('.gitea/CODEOWNERS'))) 'GitHub ignores Gitea-only file'
+    Assert (Test-DefaultCodeOwner 'Gitea' '.* @owner') 'Gitea default'
+    Assert (Test-DefaultCodeOwner 'Gitea' '^.*$ @org/team @user # review') 'Gitea anchored default'
+    Assert (-not (Test-DefaultCodeOwner 'Gitea' '* @owner')) 'Gitea rejects shell glob'
+    Assert (-not (Test-DefaultCodeOwner 'Gitea' 'src/.* @owner')) 'partial ownership is insufficient'
+    Assert (-not (Test-DefaultCodeOwner 'Gitea' ".*`n @user")) 'owner must be on same line'
+    Assert (Test-DefaultCodeOwner 'GitHub' '* @owner') 'GitHub default'
+    Assert (-not (Test-DefaultCodeOwner 'GitHub' '.* @owner')) 'GitHub regex is not the default'
+    Assert (-not (Test-DefaultCodeOwner 'GitHub' '* @')) 'reject empty owner'
+    Assert (-not (Test-InventoryName 'qbit-template-data' 'qbit-template')) 'inventory: reject partial repository name'
+    Assert (Test-InventoryName '[qbit-bom](https://git.kof22.com/QRun-IO/qbit-bom)' 'qbit-bom') 'inventory: exact repository name'
 
     Assert ((Get-UsesPinState 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1') -eq 'PINNED') 'pin: full sha'
     Assert ((Get-UsesPinState 'actions/checkout@v7') -eq 'ref is not a full commit SHA') 'pin: tag'
@@ -1272,10 +1317,10 @@ else
     if ($missing) { Add-Result 'K22-REPO-07' 'FAIL' ("$contributingPath lacks: " + ($missing -join ', ')) } else { Add-Result 'K22-REPO-07' 'PASS' $contributingPath }
 }
 
-$codeownersPath = Find-FirstPath @('CODEOWNERS', '.gitea/CODEOWNERS', '.github/CODEOWNERS', 'docs/CODEOWNERS')
-if (-not $codeownersPath) { Add-Result 'K22-REPO-08' 'FAIL' 'no CODEOWNERS' }
-elseif ((Get-FileText $codeownersPath) -match '(?m)^\*\s+@') { Add-Result 'K22-REPO-08' 'PASS' "$codeownersPath has a default owner" }
-else { Add-Result 'K22-REPO-08' 'FAIL' "$codeownersPath has no '* @owner' rule" }
+$codeownersPath = Get-CodeOwnersPath $script:Forge $script:Paths
+if (-not $codeownersPath) { Add-Result 'K22-REPO-08' 'FAIL' "no CODEOWNERS in a location read by $script:Forge" }
+elseif (Test-DefaultCodeOwner $script:Forge (Get-FileText $codeownersPath)) { Add-Result 'K22-REPO-08' 'PASS' "$codeownersPath has a default owner for $script:Forge" }
+else { Add-Result 'K22-REPO-08' 'FAIL' "$codeownersPath lacks a default owner for $script:Forge" }
 
 $missingLocks = @(Get-MissingLocks $script:Paths)
 $anyManifest = @($script:LockRules | Where-Object { $rule = $_; $script:Paths | Where-Object { $_ -match $rule.Manifest } }).Count -gt 0
@@ -1772,7 +1817,7 @@ if (-not (Test-Path $maintainersFile)) { Add-Result 'K22-REPO-42' 'UNKNOWN' "no 
 else
 {
     $short = ($repoName -split '/')[-1]
-    if ((Get-Content $maintainersFile -Raw) -match "(?i)\b$([regex]::Escape($short))\b") { Add-Result 'K22-REPO-42' 'PASS' 'listed in MAINTAINERS.md' }
+    if (Test-InventoryName (Get-Content $maintainersFile -Raw) $short) { Add-Result 'K22-REPO-42' 'PASS' 'listed in MAINTAINERS.md' }
     else { Add-Result 'K22-REPO-42' 'FAIL' "$short is not listed in KofTwentyTwo/standards MAINTAINERS.md" }
 }
 
