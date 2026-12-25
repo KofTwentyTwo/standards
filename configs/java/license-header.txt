@@ -1,4 +1,0 @@
-/*
- * Copyright (c) $YEAR James Maes (KofTwentyTwo)
- * SPDX-License-Identifier: MIT
- */

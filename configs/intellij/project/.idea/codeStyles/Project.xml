@@ -1,5 +1,5 @@
 <!--
-  KofTwentyTwo per-project IntelliJ code style (K22-CODE-JV-01 and every JetBrains IDE).
+  KofTwentyTwo per-project IntelliJ code style.
   Derived from Kingsrook_Code_Style.xml (QQQ project, https://github.com/QRun-IO/qqq),
   Copyright (C) Kingsrook, LLC, Apache License 2.0. Change made by KofTwentyTwo: the
   scheme is renamed "Project" and wrapped in <component> so IntelliJ loads it as the

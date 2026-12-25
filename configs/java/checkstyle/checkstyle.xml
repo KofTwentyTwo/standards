@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  KofTwentyTwo Checkstyle configuration (K22-CODE-JV).
+  KofTwentyTwo Checkstyle configuration.
   Derived from the Kingsrook checkstyle config (QQQ project, https://github.com/QRun-IO/qqq),
   Copyright (C) Kingsrook, LLC, licensed under the Apache License, Version 2.0.
   Changes made by KofTwentyTwo (2026):
@@ -248,7 +248,7 @@
       <!-- this would be nice, but requires the the @inheritDoc javadoc tag... -->
       <module name="MissingOverride"/>
 
-      <!-- KofTwentyTwo addition: structured logging only (K22-CODE-JV-08). -->
+      <!-- KofTwentyTwo addition: structured logging only. -->
       <module name="RegexpSinglelineJava">
          <property name="id" value="NoSystemOutOrErr"/>
          <property name="format" value="System\.(out|err)\."/>

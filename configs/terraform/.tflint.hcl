@@ -1,6 +1,8 @@
-# KofTwentyTwo TFLint configuration (K22-CODE-TF). CI runs `tflint --init && tflint
-# --recursive --format compact`. Layout is `tofu fmt` / `terraform fmt` (2 spaces, not
-# configurable), so Kingsrook layout does not apply to HCL (K22-CODE-TF-02).
+########################################################################################
+# KofTwentyTwo TFLint configuration. CI runs `tflint --init && tflint                  #
+# --recursive --format compact`. Layout is `tofu fmt` / `terraform fmt` (2 spaces, not #
+# configurable), so Kingsrook layout does not apply to HCL.                            #
+########################################################################################
 config {
   call_module_type = "local"
   force            = false

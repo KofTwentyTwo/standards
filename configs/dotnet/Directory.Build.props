@@ -1,6 +1,6 @@
 <Project>
 
-  <!-- KofTwentyTwo .NET quality gate (standards: K22-CODE-CS). Copy to the repository
+  <!-- KofTwentyTwo .NET quality gate. Copy to the repository
        root. Every rule fails `dotnet build` locally exactly as it fails in CI. -->
   <PropertyGroup>
     <Nullable>enable</Nullable>
@@ -12,9 +12,10 @@
     <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <!-- Required for IDE0005 (unused usings) to run during build. CS1591 (missing XML
-         doc) stays on for packable projects and is silenced for everything else below. -->
+    <!-- Required for IDE0005 (unused usings) to run during build. It also turns on
+         CS1591, which asks for XML comments. Headers here are flower boxes, so that is off. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
 
     <!-- Reproducible builds with source-linked symbols. -->
     <Deterministic>true</Deterministic>
@@ -35,11 +36,6 @@
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true' or '$(CI)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <RestoreLockedMode>true</RestoreLockedMode>
-  </PropertyGroup>
-
-  <!-- Only shipped libraries must document their public API. -->
-  <PropertyGroup Condition="'$(IsPackable)' != 'true'">
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

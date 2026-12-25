@@ -1,0 +1,22 @@
+name: build
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  service:
+    permissions:
+      contents: read
+      packages: write
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/container.yaml@v1
+    secrets: inherit
+    with:
+      java-version: '21'
+      prebuild: ./mvnw -B verify
+      images: |
+        {{name}}|Dockerfile
+        {{name}}-migrations|docker/Dockerfile.migrations
+      gitops-file: '{{folder in the GitOps repository}}/kustomization.yaml'

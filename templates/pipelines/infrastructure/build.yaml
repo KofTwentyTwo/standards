@@ -1,0 +1,19 @@
+name: build
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml@v1
+    with:
+      tofu-fmt: '**/*.tf'
+      tofu-validate: |
+        {{folder of one root module}}
+      ansible-lint: ansible
+      shellcheck: '**/*.sh'
+      yamllint: '**/*.yml'
+      markdownlint: '**/*.md'

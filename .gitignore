@@ -1,15 +1,12 @@
-# OS / editor
+##########################################################################################
+# Editors and operating systems. The leading slash keeps configs/intellij/project/.idea. #
+##########################################################################################
+/.idea/
 .DS_Store
 Thumbs.db
-/.vs/
-# Only the repository's own IDE folder; configs/intellij/project/.idea/ is content.
-/.idea/
-*.swp
 
-# Build and tool output
-bin/
-obj/
-artifacts/
-TestResults/
-_site/
-.trivycache/
+#########
+# Tools #
+#########
+__pycache__/
+node_modules/

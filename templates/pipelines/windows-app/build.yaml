@@ -1,0 +1,19 @@
+name: build
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    permissions:
+      contents: write
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/windows.yaml@v1
+    with:
+      commands: |
+        dotnet restore --locked-mode
+        dotnet build -warnaserror --no-restore
+        dotnet format --verify-no-changes --no-restore
+        dotnet test --no-build --collect:'XPlat Code Coverage'

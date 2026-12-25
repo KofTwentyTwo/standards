@@ -1,8 +1,9 @@
-# KofTwentyTwo Rust lint levels (K22-CODE-RS-04). Merge into Cargo.toml (or the
-# [workspace.lints] table of a workspace).
+################################################################
+# KofTwentyTwo Rust lint levels. Merge into Cargo.toml (or the #
+# [workspace.lints] table of a workspace).                     #
+################################################################
 [lints.rust]
 unsafe_code = "forbid"
-missing_docs = "warn"
 unused_must_use = "deny"
 
 [lints.clippy]

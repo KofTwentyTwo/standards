@@ -1,10 +1,12 @@
-# KofTwentyTwo .editorconfig for a Kotlin repository (K22-CODE-07, K22-CODE-KT-01).
-# Copy to the repository root of a Kotlin or Android repository. ktlint, IntelliJ IDEA,
-# and Android Studio read it. The [*.{kt,kts}] section is repeated in
-# configs/editorconfig/.editorconfig and must stay identical to it.
-#
-# Kingsrook layout: 3-space indentation, never tabs; braces stay on the same line in
-# Kotlin (K22-CODE-KT-02).
+#########################################################################################
+# KofTwentyTwo .editorconfig for a Kotlin repository.                                   #
+# Copy to the repository root of a Kotlin or Android repository. ktlint, IntelliJ IDEA, #
+# and Android Studio read it. The [*.{kt,kts}] section is repeated in                   #
+# configs/editorconfig/.editorconfig and must stay identical to it.                     #
+#                                                                                       #
+# Kingsrook layout: 3-space indentation, never tabs; braces stay on the same line in    #
+# Kotlin.                                                                               #
+#########################################################################################
 root = true
 
 [*]
@@ -25,12 +27,18 @@ indent_size = 2
 [*.{cmd,bat}]
 end_of_line = crlf
 
-# Kotlin: ktlint_official layout at 3 spaces, no line limit (K22-CODE-08), no wildcard
-# imports (K22-CODE-14), trailing commas.
+##########################################################################
+# Kotlin: ktlint_official layout at 3 spaces, no line limit, no wildcard #
+# imports, trailing commas.                                              #
+##########################################################################
 [*.{kt,kts}]
 indent_size = 3
 max_line_length = off
 ktlint_code_style = ktlint_official
+###################################################################
+# This rule would put a space inside the borders of a flower box. #
+###################################################################
+ktlint_standard_comment-spacing = disabled
 ij_kotlin_allow_trailing_comma = true
 ij_kotlin_allow_trailing_comma_on_call_site = true
 ij_kotlin_name_count_to_use_star_import = 2147483647

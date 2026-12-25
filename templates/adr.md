@@ -1,38 +1,19 @@
-# ADR-NNNN: {{Short title in the imperative, e.g. "Use Velopack for self-update"}}
+# {{Choice, as a short sentence}}
 
-<!-- Architecture decision record (K22-SDLC-02). Save as docs/adr/NNNN-short-title.md.
-     Numbers are never reused. To change a decision, write a new ADR that supersedes
-     this one and update the Status line here. -->
+{{Date}}. {{Accepted, or replaced by [NNNN](NNNN-title.md).}}
 
-- **Status:** Proposed | Accepted | Superseded by [ADR-NNNN](NNNN-title.md) | Deprecated
-- **Date:** YYYY-MM-DD
-- **Pull request:** #NNN
+## Situation
 
-## Context
+{{What forced a decision.}}
 
-What problem forces a decision now? Include the constraints (technical, security,
-licensing, cost, time) and the forces pulling in different directions. Facts, not the
-answer.
+## Choice
 
-## Options considered
+{{What we do, in the present tense.}}
 
-### Option A: {{name}}
+## Turned down
 
-- Pros
-- Cons
+{{Each other option, and the one reason it lost.}}
 
-### Option B: {{name}}
+## What it costs
 
-- Pros
-- Cons
-
-## Decision
-
-The option chosen and the main reason it beats the others, in two or three sentences.
-
-## Consequences
-
-- What becomes easier.
-- What becomes harder or is now ruled out.
-- Security impact (and whether the threat model changed).
-- Follow-up work this creates (with issue links).
+{{What gets harder, and what would make us think again.}}

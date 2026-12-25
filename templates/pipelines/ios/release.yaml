@@ -1,0 +1,19 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/release-mobile.yaml@{{full commit of ci-workflows}} # v1
+    secrets: inherit
+    with:
+      ios: true
+      ios-project: '{{Name.xcodeproj}}'
+      ios-commands: ./tools/archive-and-export.sh
+      ios-artifacts: build/export/*.ipa

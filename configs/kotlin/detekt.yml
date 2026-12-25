@@ -1,12 +1,14 @@
-# KofTwentyTwo detekt configuration (K22-CODE-KT-03) for detekt 1.23.x.
-#
-# Builds on detekt's default configuration: set `buildUponDefaultConfig = true` in the
-# Gradle plugin (or pass --build-upon-default-config to the CLI), so only the changes
-# from the defaults are listed here. Layout belongs to ktlint (K22-CODE-KT-01); detekt
-# checks correctness, null and coroutine safety, logging, and documentation.
-#
-# Rules marked (type resolution) report only from the type-resolving tasks:
-# `detektMain` / `detektTest` on the JVM, `detekt<Variant>` on Android.
+########################################################################################
+# KofTwentyTwo detekt configuration for detekt 1.23.x.                                 #
+#                                                                                      #
+# Builds on detekt's default configuration: set `buildUponDefaultConfig = true` in the #
+# Gradle plugin (or pass --build-upon-default-config to the CLI), so only the changes  #
+# from the defaults are listed here. Layout belongs to ktlint; detekt                  #
+# checks correctness, null and coroutine safety, logging, and documentation.           #
+#                                                                                      #
+# Rules marked (type resolution) report only from the type-resolving tasks:            #
+# `detektMain` / `detektTest` on the JVM, `detekt<Variant>` on Android.                #
+########################################################################################
 
 build:
   maxIssues: 0
@@ -16,7 +18,9 @@ config:
   validation: true
   warningsAsErrors: true
 
-# K22-CODE-KT-11: KDoc on every public declaration (K22-CODE-09).
+#####################################
+# KDoc on every public declaration. #
+#####################################
 comments:
   UndocumentedPublicClass:
     active: true
@@ -37,7 +41,9 @@ complexity:
     threshold: 80
     ignoreAnnotated: ['Composable']
 
-# K22-CODE-KT-06: structured concurrency.
+###########################
+# Structured concurrency. #
+###########################
 coroutines:
   GlobalCoroutineUsage:
     active: true
@@ -52,7 +58,9 @@ coroutines:
   SuspendFunWithFlowReturnType:
     active: true
 
-# K22-CODE-20: errors are never swallowed.
+###############################
+# Errors are never swallowed. #
+###############################
 exceptions:
   NotImplementedDeclaration:
     active: true
@@ -70,7 +78,9 @@ naming:
     active: true
     ignoreAnnotated: ['Composable']
 
-# K22-CODE-KT-05: strict null safety.
+#######################
+# Strict null safety. #
+#######################
 potential-bugs:
   CastToNullableType:
     active: true
@@ -88,32 +98,40 @@ potential-bugs:
     active: true
 
 style:
-  # K22-CODE-KT-10: no console output or stack traces in production code
-  # (type resolution).
+  ########################################################
+  # No console output or stack traces in production code #
+  # (type resolution).                                   #
+  ########################################################
   ForbiddenMethodCall:
     active: true
     methods:
-      - reason: 'use the project logger, never the console (K22-CODE-KT-10)'
+      - reason: 'use the project logger, never the console'
         value: 'kotlin.io.print'
-      - reason: 'use the project logger, never the console (K22-CODE-KT-10)'
+      - reason: 'use the project logger, never the console'
         value: 'kotlin.io.println'
-      - reason: 'use the project logger, never the console (K22-CODE-KT-10)'
+      - reason: 'use the project logger, never the console'
         value: 'java.io.PrintStream.println'
-      - reason: 'log the exception through the project logger (K22-CODE-KT-10)'
+      - reason: 'log the exception through the project logger'
         value: 'java.lang.Throwable.printStackTrace'
-  # K22-CODE-KT-09: Keystore-backed encryption replaces the deprecated security-crypto.
+  #######################################################################
+  # Keystore-backed encryption replaces the deprecated security-crypto. #
+  #######################################################################
   ForbiddenImport:
     active: true
     imports:
-      - reason: 'deprecated; encrypt with an Android Keystore AES-GCM key (K22-CODE-KT-09)'
+      - reason: 'deprecated; encrypt with an Android Keystore AES-GCM key'
         value: 'androidx.security.crypto.*'
-  # K22-CODE-08: no line-length limit.
+  #########################
+  # No line-length limit. #
+  #########################
   MaxLineLength:
     active: false
   UnusedPrivateMember:
     active: true
     ignoreAnnotated: ['Preview']
-  # K22-CODE-14: no wildcard imports, not even java.util.
+  ############################################
+  # No wildcard imports, not even java.util. #
+  ############################################
   WildcardImport:
     active: true
     excludeImports: []

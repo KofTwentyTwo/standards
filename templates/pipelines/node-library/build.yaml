@@ -1,0 +1,21 @@
+name: build
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    permissions:
+      contents: write
+      packages: write
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/node.yaml@v1
+    with:
+      node-version: '24'
+      commands: |
+        npx eslint . --max-warnings 0
+        npx tsc --noEmit
+        npx vitest run --coverage
+        npm run build

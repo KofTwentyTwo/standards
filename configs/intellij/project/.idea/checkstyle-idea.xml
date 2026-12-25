@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- CheckStyle-IDEA plugin settings (K22-CODE-JV-02): checks every Java file in the IDE
+<!-- CheckStyle-IDEA plugin settings: checks every Java file in the IDE
      with the same KofTwentyTwo config CI uses, loaded from its published URL. -->
 <project version="4">
   <component name="CheckStyle-IDEA" serialisationVersion="2">

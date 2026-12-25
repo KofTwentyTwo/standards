@@ -1,0 +1,22 @@
+name: build
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    permissions:
+      contents: write
+      packages: write
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/node.yaml@v1
+    with:
+      uv: true
+      install: uv sync --locked
+      commands: |
+        uv run ruff format --check .
+        uv run ruff check .
+        uv run pyright
+        uv run pytest --cov

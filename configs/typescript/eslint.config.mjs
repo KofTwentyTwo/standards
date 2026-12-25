@@ -1,8 +1,10 @@
-// KofTwentyTwo TypeScript / JavaScript lint configuration (K22-CODE-TS).
-// The Kingsrook layout (3-space indent, Allman braces, if(...) with no space, no more than
-// one blank line inside code) is enforced by ESLint Stylistic rather than Prettier, which
-// cannot express Allman braces. Type-aware strict rules come from typescript-eslint.
-// Install: npm i -D eslint @eslint/js typescript-eslint @stylistic/eslint-plugin typescript
+///////////////////////////////////////////////////////////////////////////////////////////////
+// KofTwentyTwo TypeScript / JavaScript lint configuration.                                  //
+// The Kingsrook layout (3-space indent, Allman braces, if(...) with no space, no more than  //
+// one blank line inside code) is enforced by ESLint Stylistic rather than Prettier, which   //
+// cannot express Allman braces. Type-aware strict rules come from typescript-eslint.        //
+// Install: npm i -D eslint @eslint/js typescript-eslint @stylistic/eslint-plugin typescript //
+///////////////////////////////////////////////////////////////////////////////////////////////
 import js from "@eslint/js";
 import stylistic from "@stylistic/eslint-plugin";
 import tseslint from "typescript-eslint";
@@ -23,7 +25,9 @@ export default tseslint.config(
       },
       plugins: { "@stylistic": stylistic },
       rules: {
-         // Kingsrook layout
+         //////////////////////
+         // Kingsrook layout //
+         //////////////////////
          "@stylistic/indent": ["error", 3, { SwitchCase: 1 }],
          "@stylistic/brace-style": ["error", "allman", { allowSingleLine: false }],
          "@stylistic/keyword-spacing": ["error", {
@@ -37,7 +41,9 @@ export default tseslint.config(
                catch: { after: false },
             },
          }],
-         // 1 blank line inside code; up to 3 so methods can be separated by 3.
+         /////////////////////////////////////////////////////////////////////////
+         // 1 blank line inside code; up to 3 so methods can be separated by 3. //
+         /////////////////////////////////////////////////////////////////////////
          "@stylistic/no-multiple-empty-lines": ["error", { max: 3, maxBOF: 0, maxEOF: 0 }],
          "@stylistic/lines-between-class-members": ["error", "always", { exceptAfterSingleLine: true }],
          "@stylistic/semi": ["error", "always"],
@@ -50,7 +56,9 @@ export default tseslint.config(
          "@stylistic/dot-location": ["error", "property"],
          "@stylistic/max-len": "off",
 
-         // Kingsrook non-layout rules
+         ////////////////////////////////
+         // Kingsrook non-layout rules //
+         ////////////////////////////////
          "curly": ["error", "all"],
          "eqeqeq": ["error", "always"],
          "no-console": "error",
