@@ -1,4 +1,4 @@
-# KofTwentyTwo cargo-deny configuration (K22-CODE-RS-05): advisories, licenses, bans,
+# KofTwentyTwo cargo-deny configuration: advisories, licenses, bans,
 # and sources. CI runs `cargo deny check`.
 [graph]
 all-features = true

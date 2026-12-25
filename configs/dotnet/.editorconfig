@@ -1,4 +1,4 @@
-# KofTwentyTwo .NET code style (standards: K22-CODE-CS): the Kingsrook code style
+# KofTwentyTwo .NET code style: the Kingsrook code style
 # (https://github.com/QRun-IO/qqq/blob/develop/CODE_STYLE.md) applied to C#.
 # Copy to the repository root. Severities of "warning" fail the build because the
 # companion Directory.Build.props sets TreatWarningsAsErrors and EnforceCodeStyleInBuild,

@@ -1,4 +1,4 @@
-# KofTwentyTwo PowerShell analysis (K22-CODE-SH-05). CI runs:
+# KofTwentyTwo PowerShell analysis. CI runs:
 #   Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 -EnableExit
 # and `Invoke-Formatter` with the same settings for layout. PowerShell supports the
 # Kingsrook layout fully: next-line (Allman) braces and 3-space indentation.

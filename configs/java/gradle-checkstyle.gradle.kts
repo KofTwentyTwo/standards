@@ -1,4 +1,4 @@
-// KofTwentyTwo Checkstyle enforcement for Gradle (K22-CODE-JV-02).
+// KofTwentyTwo Checkstyle enforcement for Gradle.
 // Add to build.gradle.kts. `gradle check` (CI) and every local build fail on a violation.
 plugins {
    java

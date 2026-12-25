@@ -1,4 +1,4 @@
-# KofTwentyTwo clippy configuration (K22-CODE-RS-04). CI runs:
+# KofTwentyTwo clippy configuration. CI runs:
 #   cargo clippy --all-targets --all-features -- -D warnings -W clippy::pedantic
 # Lint levels live in Cargo.toml [lints]; this file holds clippy's thresholds.
 msrv = "1.85"

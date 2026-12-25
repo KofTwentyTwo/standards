@@ -1,4 +1,4 @@
-// KofTwentyTwo TypeScript / JavaScript lint configuration (K22-CODE-TS).
+// KofTwentyTwo TypeScript / JavaScript lint configuration.
 // The Kingsrook layout (3-space indent, Allman braces, if(...) with no space, no more than
 // one blank line inside code) is enforced by ESLint Stylistic rather than Prettier, which
 // cannot express Allman braces. Type-aware strict rules come from typescript-eslint.

@@ -1,6 +1,6 @@
 <Project>
 
-  <!-- KofTwentyTwo .NET quality gate (standards: K22-CODE-CS). Copy to the repository
+  <!-- KofTwentyTwo .NET quality gate. Copy to the repository
        root. Every rule fails `dotnet build` locally exactly as it fails in CI. -->
   <PropertyGroup>
     <Nullable>enable</Nullable>

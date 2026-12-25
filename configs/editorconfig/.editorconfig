@@ -1,11 +1,5 @@
-# KofTwentyTwo .editorconfig: every language in one file (standards: K22-CODE-07 and
-# the per-language profiles). Copy to the repository root of a polyglot repository.
-# Single-language repositories may use the language folder's file instead
-# (configs/dotnet/.editorconfig). The [*.cs] sections below are generated from
-# configs/dotnet/.editorconfig and must stay identical to it.
-#
-# Kingsrook layout: 3-space indentation, never tabs. Exceptions are languages whose
-# formatter is fixed by the ecosystem (Go, Terraform/OpenTofu) and YAML.
+# Every language in one file. Copy it to the root of a repository that uses several. The
+# C# section matches configs/dotnet/.editorconfig.
 root = true
 
 [*]
@@ -26,13 +20,13 @@ indent_size = 2
 [*.{cmd,bat}]
 end_of_line = crlf
 
-# Go: gofmt uses tabs (K22-CODE-GO-02).
+# Go: gofmt uses tabs.
 [{*.go,go.mod,go.sum}]
 indent_style = tab
 indent_size = 4
 tab_width = 4
 
-# Terraform / OpenTofu: `fmt` uses 2 spaces (K22-CODE-TF-02).
+# Terraform / OpenTofu: `fmt` uses 2 spaces.
 [*.{tf,tfvars,hcl}]
 indent_size = 2
 
@@ -40,7 +34,7 @@ indent_size = 2
 [{Makefile,makefile,*.mk}]
 indent_style = tab
 
-# Shell: shfmt reads these keys (K22-CODE-SH-02).
+# Shell: shfmt reads these keys.
 [*.{sh,bash}]
 binary_next_line = true
 switch_case_indent = true
@@ -59,12 +53,14 @@ indent_size = 3
 [*.swift]
 indent_size = 3
 
-# Kotlin: ktlint_official layout at 3 spaces, no line limit (K22-CODE-08), no wildcard
-# imports (K22-CODE-14), trailing commas. Identical to configs/kotlin/.editorconfig.
+# Kotlin: ktlint_official layout at 3 spaces, no line limit, no wildcard
+# imports, trailing commas. Identical to configs/kotlin/.editorconfig.
 [*.{kt,kts}]
 indent_size = 3
 max_line_length = off
 ktlint_code_style = ktlint_official
+# This rule would put a space inside the borders of a flower box.
+ktlint_standard_comment-spacing = disabled
 ij_kotlin_allow_trailing_comma = true
 ij_kotlin_allow_trailing_comma_on_call_site = true
 ij_kotlin_name_count_to_use_star_import = 2147483647

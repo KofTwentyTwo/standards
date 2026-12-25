@@ -1,4 +1,4 @@
-# KofTwentyTwo rustfmt configuration (K22-CODE-RS). Stable-channel options only, so
+# KofTwentyTwo rustfmt configuration. Stable-channel options only, so
 # `cargo fmt --check` behaves the same on every toolchain.
 edition = "2024"
 # Kingsrook: 3-space indentation (tab_spaces is a stable option).
@@ -10,4 +10,4 @@ max_width = 200
 use_field_init_shorthand = true
 use_try_shorthand = true
 # Not set: brace_style = "AlwaysNextLine" and blank_lines_upper_bound are nightly-only.
-# Rust therefore keeps rustfmt's same-line braces (profile rule K22-CODE-RS-02).
+# Rust therefore keeps rustfmt's same-line braces.

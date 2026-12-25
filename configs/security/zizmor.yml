@@ -1,4 +1,4 @@
-# KofTwentyTwo zizmor configuration (K22-CI-23).
+# KofTwentyTwo zizmor configuration.
 # Copy to the repository root as zizmor.yml (or .github/zizmor.yml).
 #
 # Every audit is enabled. Ignore a finding only for a specific workflow and line,
@@ -7,5 +7,5 @@
 # rules:
 #   template-injection:
 #     ignore:
-#       - release.yml:42   # EX-0007: input is a validated semver tag
+#       - release.yml:42   # input is a validated version tag
 rules: {}

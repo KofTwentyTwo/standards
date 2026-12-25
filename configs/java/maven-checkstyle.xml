@@ -1,5 +1,5 @@
 <!--
-  KofTwentyTwo Checkstyle enforcement for Maven (K22-CODE-JV-02). Paste inside
+  KofTwentyTwo Checkstyle enforcement for Maven. Paste inside
   <build><plugins> of the root pom.xml. Runs in the validate phase, so `mvn verify` (CI)
   and every local build fail on a violation. Pin versions to the latest stable releases.
 -->

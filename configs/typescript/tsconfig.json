@@ -1,6 +1,6 @@
 {
    "$schema": "https://json.schemastore.org/tsconfig",
-   "_comment": "KofTwentyTwo strict TypeScript baseline (K22-CODE-TS-03). Extend it: { \"extends\": \"./tsconfig.k22.json\" }.",
+   "_comment": "KofTwentyTwo strict TypeScript baseline. Extend it: { \"extends\": \"./tsconfig.k22.json\" }.",
    "compilerOptions": {
       "target": "ES2024",
       "module": "NodeNext",

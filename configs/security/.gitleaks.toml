@@ -1,8 +1,8 @@
-# KofTwentyTwo gitleaks configuration (K22-CI-20, K22-REPO-04).
+# KofTwentyTwo gitleaks configuration.
 # Copy to the repository root as .gitleaks.toml; gitleaks loads it automatically.
 #
 # Starts from gitleaks' full default rule set and adds nothing to ignore except
-# test fixtures. A real secret is never allowlisted: it is rotated (K22-REPO-04).
+# test fixtures. A real secret is never allowlisted: it is rotated.
 # A false positive outside test fixtures is suppressed inline with a
 # `gitleaks:allow` comment and a reason, which keeps the decision reviewable.
 

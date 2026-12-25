@@ -1,4 +1,4 @@
-// KofTwentyTwo VS Code workspace settings (K22-CODE-*). Copy to .vscode/settings.json
+// KofTwentyTwo VS Code workspace settings. Copy to .vscode/settings.json
 // and delete the sections for languages the repository does not use. Layout comes from
 // .editorconfig; these settings make each language's formatter and linter run on save
 // with the same configuration CI uses.
@@ -49,7 +49,7 @@
    "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" },
    "rust-analyzer.check.command": "clippy",
 
-   // Go: gofmt layout (tabs) is the language standard (K22-CODE-GO-02).
+   // Go: gofmt layout (tabs) is the language standard.
    "[go]": { "editor.defaultFormatter": "golang.go", "editor.insertSpaces": false, "editor.tabSize": 4 },
    "go.lintTool": "golangci-lint",
    "go.lintFlags": ["--fast-only"],
@@ -64,7 +64,7 @@
    "powershell.codeFormatting.preset": "Allman",
    "powershell.scriptAnalysis.settingsPath": "PSScriptAnalyzerSettings.psd1",
 
-   // Terraform / OpenTofu: fixed 2-space layout from `fmt` (K22-CODE-TF-02).
+   // Terraform / OpenTofu: fixed 2-space layout from `fmt`.
    "[terraform]": { "editor.defaultFormatter": "hashicorp.terraform", "editor.tabSize": 2 },
 
    // Data formats: 3 spaces like code; YAML keeps 2.

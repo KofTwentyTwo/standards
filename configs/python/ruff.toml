@@ -1,4 +1,4 @@
-# KofTwentyTwo Python lint + format configuration (K22-CODE-PY). Copy to the repo root
+# KofTwentyTwo Python lint + format configuration. Copy to the repo root
 # (or merge into [tool.ruff] in pyproject.toml). `ruff format --check` and `ruff check`
 # run in CI and pre-commit with zero findings allowed.
 target-version = "py313"
@@ -41,7 +41,8 @@ ignore = [
 ]
 
 [lint.per-file-ignores]
-"tests/**" = ["S101", "D", "ANN", "PLR2004"]
+"tests/**" = ["S101", "S603", "S607", "ANN", "PLR2004"]
+"test_*.py" = ["S101", "S603", "S607", "ANN", "PLR2004"]
 
 [lint.pydocstyle]
 convention = "pep257"

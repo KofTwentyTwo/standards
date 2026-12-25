@@ -1,7 +1,7 @@
-# KofTwentyTwo golangci-lint v2 configuration (K22-CODE-GO). CI runs
+# KofTwentyTwo golangci-lint v2 configuration. CI runs
 # `golangci-lint run` and `golangci-lint fmt --diff`; zero findings allowed.
 # Layout is gofmt's (tabs, same-line braces): Go's formatter is not configurable and is
-# mandatory across the ecosystem, so Kingsrook layout does not apply (K22-CODE-GO-02).
+# mandatory across the ecosystem, so Kingsrook layout does not apply.
 version: "2"
 
 run:
