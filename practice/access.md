@@ -17,6 +17,19 @@ shared. Real names and addresses stay in the private infrastructure repository.
 - Every machine has automatic updates, a firewall, disk encryption, correct time and monitoring.
 - A machine does one of these jobs, for one company. An agent host is never also a release runner.
 
+## Names
+
+An account's name says who is using it, and it is the same everywhere.
+
+| Account | Whose | Used on |
+| --- | --- | --- |
+| `james` | A person, by first name | That person's own computers |
+| `kof-agent` | A company's coding agents: `<company>-agent` | That company's agent hosts and its forge |
+
+- The two never mix. Agents don't run as a person, and a person doesn't work as an agent.
+- An agent account has no administrator rights and works for one company.
+- A key is labeled `<account>@<machine>`, such as `kof-agent@build-mac`, on the machine and on the forge.
+
 ## SSH
 
 - Keys are Ed25519. One per person per computer, and one per machine. A key never moves; a new machine gets
@@ -24,7 +37,6 @@ shared. Real names and addresses stay in the private infrastructure repository.
 - Personal keys live in the password manager and ask for approval. **A machine's key is a file on that
   machine,** readable by one account, with no passphrase, because nobody is there to type it. It opens one
   account with few rights, so losing it costs little and removing it takes a minute.
-- Name a key for its owner and machine, and list it on the forge under that name.
 - Servers accept keys only, from named accounts, over the VPN. No passwords, no `root`, no agent forwarding.
 - Host keys are installed along with the settings. Never turn host checking off to get past a warning.
 - The settings say which key goes where, and fail at once instead of asking:
