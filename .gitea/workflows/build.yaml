@@ -33,4 +33,12 @@ jobs:
         /tmp/lychee/lychee-x86_64-unknown-linux-musl/lychee --offline --include-fragments --no-progress './**/*.md'
         python3 tools/test_check.py
         python3 tools/test_audit.py
-        python3 tools/check.py . --all
+
+  ########################################################################
+  # the checker being tested is the one on this branch, not the released #
+  # one, so that a mistake in it shows up here first.                    #
+  ########################################################################
+  standards:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/standards.yaml@6d1e357ff389eda7e8bf1b8c9d2d59fb7f460ebc
+    with:
+      standards-ref: ${{ github.sha }}

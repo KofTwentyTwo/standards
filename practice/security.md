@@ -1,26 +1,11 @@
 # Security
 
-## Accounts and machines
+## Accounts and secrets
 
 - Every account uses a passkey or a hardware key where the service allows it, never a text message.
 - Recovery codes are kept offline, away from the password manager.
 - A trusted person can take over: a named successor, and written instructions kept privately.
-- Work machines have full-disk encryption, a firewall, automatic updates and a screen lock.
-- Once a year, remove every key, token, app grant and collaborator nobody can explain.
-
-## Secrets
-
-| Who needs it | Where it lives |
-| --- | --- |
-| A person | The password manager, which also holds personal SSH keys |
-| A running service | The secret store, delivered to that service only |
-| CI and releases | The forge's organization secrets, used only by the shared release jobs |
-| An agent host | One SSH key, plus narrow tokens from the secret store |
-| A person's app | That computer's own credential store |
-
-- Prefer a sign-in with no stored secret, such as OIDC. Otherwise use the narrowest token, with an end
-  date.
-- Machines never depend on a person unlocking something.
+- Machines, SSH keys and secrets follow the [access page](access.md).
 - Never print a secret to check that it works. Check that the thing it opens works.
 - If one leaks: revoke it, replace it, look at what it was used for, then fix how it leaked. Removing it
   from Git doesn't undo a leak.

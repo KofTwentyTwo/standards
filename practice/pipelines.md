@@ -39,7 +39,7 @@ These jobs are in every template:
 | Website or web app | [web-app](../templates/pipelines/web-app) | `node`, then `container` | `container`, then GitOps |
 | Python | [python](../templates/pipelines/python) | `node`, with `uv` on | `node`, on a tag |
 | Go | [go](../templates/pipelines/go) | `go` | `go`, on a tag |
-| OpenTofu, Ansible | [infrastructure](../templates/pipelines/infrastructure) | `lint` | James applies, after reading the plan |
+| OpenTofu, Ansible | [infrastructure](../templates/pipelines/infrastructure) | `lint` | The pipeline applies the plan James merged |
 | Kubernetes, GitOps | [gitops](../templates/pipelines/gitops) | `manifests` | The cluster follows `main` |
 | Documents, notes, settings | [documents](../templates/pipelines/documents) | `lint` | Nothing |
 

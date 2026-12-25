@@ -60,12 +60,15 @@ Each repository names its level in `AGENTS.md`. Each level includes the ones abo
 
 ## Agents
 
-1. An agent may branch, commit, push its branch and open a pull request without asking.
-2. An agent never merges, releases, deploys, changes settings or permissions, or deletes data. The
-   merge bot may merge low-risk pull requests once the checks and the review pass.
-3. An agent uses its own identity and keys, never a person's.
-4. An agent runs its commands in bash, never zsh.
-5. An agent reports what it ran, what failed and what it did not check.
+1. An agent [finishes the task without stopping](practice/agents.md#keep-going): it branches, commits,
+   pushes, opens the pull request and fixes what the checks find, all without asking.
+2. If a choice can be undone, it decides and says so. If not, it asks James once, with a recommendation, and
+   works on something else meanwhile.
+3. It never merges, releases, deploys, changes settings or permissions, or deletes data. The merge bot
+   merges what the [risk rules](practice/changes.md#risk) allow.
+4. It uses its own identity and keys, never a person's, on machines [set up for it](practice/access.md).
+5. It runs its commands in bash, never zsh.
+6. It reports what it ran, what failed and what it did not check.
 
 ## Written down
 

@@ -28,16 +28,23 @@ that exists on one machine only is not done.
 
 ## Risk
 
-The rules decide the level, not the author. A change that fits two levels takes the higher one.
+Two questions decide the level: **can it hurt someone, and can it be undone?** The rules decide, not the
+author. A change that fits two levels takes the higher one.
 
 | Level | What it is | Who merges |
 | --- | --- | --- |
-| **Low** | Documentation, tests, small changes to a repository that nothing depends on | The merge bot, after the checks and the review pass |
-| **Medium** | Ordinary features and fixes, or more than 400 changed lines or 15 files | James, from the summary, the tests and the review |
-| **High** | Sign-in and permissions, money, migrations and stored data, infrastructure, CI, releases, new dependencies, agent settings | James, after reading the code |
+| **Low** | Documents and tests. Small updates to locked dependencies. A pipeline copied from a template. Any change to a repository nobody depends on | The merge bot |
+| **Medium** | Ordinary features and fixes, and new tools used only for development | The merge bot, when merging reaches nobody by itself, as in a library or an app that waits for a release. James, when merging deploys |
+| **High** | Sign-in and permissions, money, migrations and stored data, infrastructure, shared workflows, new dependencies in what ships, agent settings, or a break for other people | James, after reading the code |
 
-Infrastructure repositories never merge automatically. Turn the merge bot on for a repository only
-after three weeks in which it labels pull requests without merging them, and its labels were right.
+- The merge bot merges when every check is green, the review has no open finding, and the branch is up to
+  date. It updates branches by itself.
+- A service moves its medium changes to the merge bot once a bad deploy is noticed and rolled back without
+  anybody's help, and that has been tried.
+- Over 400 changed lines or 15 files, split it. If it can't be split, it goes up a level.
+- Keep the high-risk part of a change in its own small pull request, so the rest doesn't wait with it.
+- A repository starts with three weeks in which the bot labels pull requests and merges none. It goes live
+  when the labels were right. Infrastructure repositories never use it.
 
 ## Review
 
@@ -46,7 +53,8 @@ after three weeks in which it labels pull requests without merging them, and its
 - It looks for wrong behavior first, then missing tests, then security, then style. It also asks
   whether every comment would make sense to someone who never saw the pull request, which README sentences
   are now wrong, and whether a user would notice something the CHANGELOG leaves out.
-- Every finding is fixed or answered. After three rounds, stop and ask James.
+- Every finding is fixed or answered. After three rounds, it becomes a
+  [`needs-james`](agents.md#asking-james) issue, and the author moves on to something else.
 
 ## Checks
 

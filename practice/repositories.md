@@ -37,7 +37,7 @@ that a tool can make again. Large media goes in Git LFS.
 | Checks before merge | Required, listed by name | Required, listed by name |
 | Branch up to date before merge | Required | Required |
 | Signed commits | Required | Required |
-| Who may merge | James and the merge bot | James |
+| Who may merge | James and the merge bot | James and the merge bot |
 | Administrators skip the rules | Blocked | Nobody on the bypass list |
 | Merge style | Squash only | Squash only |
 | Branch after merge | Deleted | Deleted |
@@ -53,7 +53,8 @@ that a tool can make again. Large media goes in Git LFS.
 Require the check for each job in the pipeline: `build / gates`, `build / standards`, the build itself and
 `security / security`. A renamed job needs the list changed in the same change, or nothing can merge.
 
-Settings are applied by code, from the infrastructure repository. James applies them; agents never do.
+Settings, and new repositories, are a pull request to the infrastructure repository. James merges it and the
+pipeline applies it. Agents never change settings themselves.
 
 ## Checked, always
 

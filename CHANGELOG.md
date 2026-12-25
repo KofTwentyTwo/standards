@@ -9,6 +9,7 @@
 - A pipeline to copy for each of 15 kinds of repository.
 - Pages for infrastructure, services, apps, agents, shaders, Nix, Ansible, Kubernetes and containers.
 - `tools/check.py`, which checks one repository, and `tools/audit.py`, which checks every one.
+- `access.md`, for machines, SSH keys and secrets.
 
 ### Changed
 
@@ -16,6 +17,7 @@
 - Every comment sits in a box. `///` and docstrings are gone, and the linters no longer ask for them.
 - Coverage is 90% of changed lines and never falling, instead of 100% for libraries.
 - Agents and scripts use bash, never zsh.
+- Agents work without waiting. The merge bot may merge medium-risk changes that reach nobody until a release.
 
 ### Removed
 

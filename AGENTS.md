@@ -22,7 +22,3 @@ python tools/check.py . --all
 - Other repositories load `configs/` files by path from `main`. Don't move or rename them.
 - `default.json` is the Renovate preset every repository extends.
 - This repository is public. No host names, addresses, customer names or employer documents.
-
-## Differences
-
-- `pipeline`: runs the checker from its own branch, because the shared job runs the released one.

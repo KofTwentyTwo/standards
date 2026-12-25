@@ -8,7 +8,8 @@ Everything that runs is described in Git, and could be rebuilt from Git and a ba
   an emergency, fix it, then put the same change in code that day.
 - Every change shows its plan before it runs. Read the plan, not only the code. A plan that destroys or
   replaces something with data stops until James says yes to that item.
-- James or the deployment pipeline applies. Agents write the change and stop at the plan.
+- The pull request carries the plan. James merging it is the yes, and the pipeline applies exactly that
+  plan. Until a repository has that pipeline, James applies by hand. Agents never apply.
 - Applying twice changes nothing the second time. Check for drift every week.
 - Pin every version: providers, images, charts, roles, operating systems.
 - Try it somewhere harmless first when there is such a place. Write down how to go back before starting.

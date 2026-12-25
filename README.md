@@ -17,8 +17,8 @@ most of the typing is done by AI agents, so the pages are short enough to be rea
 | --- | --- |
 | [Java](code/java.md) | [Changes](practice/changes.md): branches, pull requests, review, CI, dependencies |
 | [Kotlin and Android](code/kotlin.md) | [Testing](practice/testing.md) |
-| [Swift, iOS and macOS](code/swift.md) | [Agents](practice/agents.md): access, hosts, what they may do |
-| [C# and Windows](code/csharp.md) | [Security](practice/security.md): accounts, secrets, data, incidents |
+| [Swift, iOS and macOS](code/swift.md) | [Agents](practice/agents.md): working alone, what waits for James |
+| [C# and Windows](code/csharp.md) | [Security](practice/security.md): accounts, data, vulnerabilities, incidents |
 | [TypeScript, React and CSS](code/typescript.md) | [Infrastructure](practice/infrastructure.md): OpenTofu, Ansible, Kubernetes, containers, Nix |
 | [Python](code/python.md) | [Services](practice/services.md): APIs, jobs, messages, logs, health |
 | [Go](code/go.md) | [Apps](practice/apps.md): web, mobile, desktop, accessibility, privacy |
@@ -27,6 +27,7 @@ most of the typing is done by AI agents, so the pages are short enough to be rea
 | [Bash and PowerShell](code/shell.md) | [Writing](practice/writing.md): READMEs, decisions, guides, websites |
 | [SQL and migrations](code/sql.md) | [Repositories](practice/repositories.md): files, settings, audits |
 | | [Pipelines](practice/pipelines.md): which shared workflow each kind uses |
+| | [Access](practice/access.md): machines, SSH and secrets |
 
 ### How to read a rule
 
