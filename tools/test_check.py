@@ -7,12 +7,14 @@
 # Tests for check.py, run against small throwaway repositories. #
 #################################################################
 
+import dataclasses
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 from check import Repository, check
+from company import Company, load
 
 GOOD_FILES = {
    "README.md": "# Sample\n\n## Quick start\n\n## Develop\n\n## Layout\n\n## Help\n",
@@ -45,7 +47,7 @@ class CheckTest(unittest.TestCase):
    #########################################################
    # Commit the good files on main, then move to a branch. #
    #########################################################
-   def setUp(self) -> None:
+   def setUp(self) -> None:  # pyright: ignore[reportImplicitOverride]
       folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
       self.addCleanup(folder.cleanup)
       self.root = Path(folder.name)
@@ -74,8 +76,8 @@ class CheckTest(unittest.TestCase):
    ####################################
    # Return the name of each finding. #
    ####################################
-   def names(self, *, everything: bool = False) -> list[str]:
-      return [finding.name for finding in check(Repository(self.root, "main"), everything=everything)]
+   def names(self, *, everything: bool = False, company: Company | None = None) -> list[str]:
+      return [finding.name for finding in check(Repository(self.root, "main"), company or load(), everything=everything)]
 
    #########################################################################
    # The starting point has to be clean, or the other tests prove nothing. #
@@ -211,6 +213,24 @@ class CheckTest(unittest.TestCase):
       self.assertEqual(self.names(), ["pipeline", "pipeline"])
       self.git("rm", "-r", "--quiet", ".gitea", ".circleci")
       self.assertEqual(self.names(), ["pipeline"])
+
+   ##############################################################################
+   # Another company can use another forge, other files and another README, and #
+   # let the forge run every pipeline by itself.                                #
+   ##############################################################################
+   def test_company_decides_what_differs(self) -> None:
+      company = load()
+      company = dataclasses.replace(
+         company,
+         repository=dataclasses.replace(company.repository, files=["CODEOWNERS"], readme=["Install"]),
+         pipeline=dataclasses.replace(company.pipeline, folders=[".circleci"], required=False, retired=[]),
+         comments=dataclasses.replace(company.comments, never=[r"\bSHOP-\d+"]),
+      )
+      self.git("rm", "-r", "--quiet", ".gitea")
+      self.commit({"src/Bad.java": HEADER + boxed("SHOP-12 asked for this")})
+      self.assertEqual(self.names(company=company), ["files", "readme", "process-comment"])
+      self.commit({"CODEOWNERS": "* @team\n", "README.md": "# Sample\n\n## Install\n", "src/Bad.java": HEADER, ".circleci/config.yml": "setup: true\n"})
+      self.assertEqual(self.names(company=company), [])
 
    ####################################################################
    # An old repository isn't asked to clean up everything on day one. #

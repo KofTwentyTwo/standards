@@ -1,7 +1,8 @@
 # KofTwentyTwo standards
 
-How everything at KofTwentyTwo is written, tested, shipped and run. One person owns all of it, and
-most of the typing is done by AI agents, so the pages are short enough to be read every time.
+How everything James Maes builds is written, tested, shipped and run. Most of the typing is done by AI
+agents, so the pages are short enough to be read every time. KofTwentyTwo follows them as they are; other
+companies [add a page of their own](practice/companies.md).
 
 **Status:** in use. Version 2 is a complete rewrite.
 
@@ -28,6 +29,7 @@ most of the typing is done by AI agents, so the pages are short enough to be rea
 | [SQL and migrations](code/sql.md) | [Repositories](practice/repositories.md): files, settings, audits |
 | | [Pipelines](practice/pipelines.md): which shared workflow each kind uses |
 | | [Access](practice/access.md): machines, SSH and secrets |
+| | [Companies](practice/companies.md): what is shared, what each company decides |
 
 ### How to read a rule
 
@@ -58,7 +60,7 @@ You need Python 3.12, Node and [lychee](https://github.com/lycheeverse/lychee).
 ```bash
 npx markdownlint-cli2 "**/*.md"
 lychee --offline --include-fragments "./**/*.md"
-python tools/test_check.py && python tools/test_audit.py
+python -m unittest discover tools
 python tools/check.py . --all
 ```
 
@@ -73,8 +75,9 @@ Prefer changing a setting to writing a sentence. A page stays under about 700 wo
 | [`code/`](code/README.md) | The house style, and a page for each language |
 | [`practice/`](practice) | A page for each kind of work |
 | [`configs/`](configs) | Settings for formatters, linters, editors and scanners |
-| [`templates/`](templates) | Starting files for repositories, pipelines, decisions and reviews |
+| [`templates/`](templates) | Starting files for repositories, pipelines, companies, decisions and reviews |
 | [`tools/`](tools) | `check.py` checks one repository; `audit.py` checks every repository on a forge |
+| `company.toml` | KofTwentyTwo's own answers, for the tools |
 | `default.json` | The Renovate settings every repository shares |
 
 ## Release

@@ -31,8 +31,7 @@ jobs:
         curl -fsSLo "/tmp/lychee/$archive" "https://github.com/lycheeverse/lychee/releases/download/lychee-v$LYCHEE_VERSION/$archive"
         (cd /tmp/lychee && echo "$LYCHEE_SHA256  $archive" | sha256sum --check --strict && tar -xzf "$archive")
         /tmp/lychee/lychee-x86_64-unknown-linux-musl/lychee --offline --include-fragments --no-progress './**/*.md'
-        python3 tools/test_check.py
-        python3 tools/test_audit.py
+        python3 -m unittest discover tools
 
   ########################################################################
   # the checker being tested is the one on this branch, not the released #

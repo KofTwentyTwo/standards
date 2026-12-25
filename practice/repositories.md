@@ -1,6 +1,7 @@
 # Repositories
 
-Every repository is set up the same way, on the day it is created, and checked every week after that.
+Every repository is set up the same way, on the day it is created, and checked every week after that. The
+forge settings here are KofTwentyTwo's; [another company](companies.md) lists what it does differently.
 
 ## Where it lives
 
@@ -61,7 +62,8 @@ pipeline applies it. Agents never change settings themselves.
 
 - **On every push,** to every repository, the forge runs [`tools/check.py`](../tools/check.py): files, README,
   CHANGELOG, pipeline, headers and comments.
-- **Every week,** [`tools/audit.py`](../tools/audit.py) looks at every repository on both forges. It
+- **Every week,** [`tools/audit.py`](../tools/audit.py) looks at every repository on Gitea and,
+  with `--mirrors`, on GitHub. It
   compares the settings above, runs the same file checks on `main`, and reports a failing `main`. That is
   how a repository with no pipeline gets noticed.
 - The audit runs from a private repository, because it lists weaknesses. It uses a read-only token, and

@@ -1,0 +1,30 @@
+##############################################################################
+# What the shared tools need to know about this company. The names are       #
+# explained in practice/companies.md. Every line is needed; a list may be    #
+# empty.                                                                     #
+##############################################################################
+name = "Example Company"
+
+[forge]
+kind = "github"
+url = "https://github.com"
+protected = ["develop", "main"]
+approvals = 1
+
+[repository]
+files = ["CODEOWNERS", "LICENSE"]
+readme = ["Quick start", "Develop", "Layout", "Help"]
+
+[pipeline]
+folders = [".github/workflows"]
+required = true
+retired = []
+
+[comments]
+never = ['\bSHOP-\d+']
+
+[settings.repository]
+default_branch = "develop"
+
+[settings.branch]
+required_signatures = false

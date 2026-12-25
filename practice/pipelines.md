@@ -1,6 +1,8 @@
 # Pipelines
 
-Every repository has a pipeline from its first commit, and no repository invents its own.
+Every repository has a pipeline from its first commit, and no repository invents its own. That holds at
+every company. The rest of this page is how KofTwentyTwo does it; [another company](companies.md) uses the
+shared pipelines it already has.
 
 ## The rules
 

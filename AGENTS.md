@@ -2,14 +2,14 @@
 
 Level: Everything
 
-Public pages, settings and templates that every KofTwentyTwo repository follows. `README.md` is the map.
+Public pages, settings and templates that every repository James builds follows, at any company. `README.md` is the map.
 
 ## Check
 
 ```bash
 npx markdownlint-cli2 "**/*.md"
 lychee --offline --include-fragments "./**/*.md"
-python tools/test_check.py && python tools/test_audit.py
+python -m unittest discover tools
 python tools/check.py . --all
 ```
 
@@ -21,4 +21,4 @@ python tools/check.py . --all
   on it after any edit.
 - Other repositories load `configs/` files by path from `main`. Don't move or rename them.
 - `default.json` is the Renovate preset every repository extends.
-- This repository is public. No host names, addresses, customer names or employer documents.
+- This repository is public. No host names, addresses or customers, and nothing about another company.

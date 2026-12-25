@@ -1,0 +1,32 @@
+############################################################################
+# What the tools need to know about the company whose repositories they    #
+# are looking at. Another company keeps its own copy of this file in its   #
+# own standards repository, starting from templates/company/company.toml.  #
+############################################################################
+name = "KofTwentyTwo"
+
+[forge]
+kind = "gitea"
+url = "https://git.kof22.com"
+protected = ["main"]
+approvals = 0
+
+[repository]
+files = []
+readme = ["Quick start", "Develop", "Layout", "Help"]
+
+[pipeline]
+folders = [".gitea/workflows", ".github/workflows"]
+required = true
+retired = [".circleci"]
+
+[comments]
+never = ['\bK22-[A-Z]+']
+
+####################################################################
+# Forge settings that differ from the ones in tools/audit.py, with #
+# the names the forge's own API uses.                              #
+####################################################################
+[settings.repository]
+
+[settings.branch]

@@ -1,19 +1,24 @@
 # Core
 
-These rules apply to every KofTwentyTwo repository. Everything else in the standards adds detail to one of them.
+These rules apply to every repository, at every company James builds for. Everything else in the standards
+adds detail to one of them.
 
 ## Where these apply
 
-A repository's `origin` decides whose rules it follows:
-
-| `origin` is on | Follow |
+| Shared, the same everywhere | Each company's own |
 | --- | --- |
-| `git.kof22.com`, or the same owners on GitHub | These standards |
-| Any other server or owner | That company's own standards, whoever owns the company |
+| How code is written, commented and tested | Forge, branches, tickets, approvals, who merges |
+| READMEs, changelogs and decisions | Pipelines, and who deploys |
+| How an agent works and reports | Accounts, keys, secrets, machines, approved tools |
+| Safety | Laws, contracts and policies it must meet |
 
-Another company's work uses that company's accounts, keys, machines, pipelines and tickets. Nothing crosses
-over: no code, data, secrets or agent sessions. If that company has written nothing about something, ask
-James. Don't fill the gap from here.
+1. A repository's `origin` decides which company it belongs to.
+2. For KofTwentyTwo, these pages are the whole answer. Every other company has a page of its own,
+   `COMPANY.md`, [in its own standards repository](practice/companies.md).
+3. The company's page wins. It can be stricter about anything, and looser about anything except secrets.
+4. If it says nothing about something in the left column, follow these pages. If it says nothing about
+   something on the right, ask. Never fill that gap from another company.
+5. Nothing crosses over: no code, data, secrets, accounts, machines or agent sessions.
 
 ## Levels
 

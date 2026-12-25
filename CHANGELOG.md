@@ -10,6 +10,8 @@
 - Pages for infrastructure, services, apps, agents, shaders, Nix, Ansible, Kubernetes and containers.
 - `tools/check.py`, which checks one repository, and `tools/audit.py`, which checks every one.
 - `access.md`, for machines, SSH keys and secrets.
+- `companies.md`, `company.toml` and a template, so that other companies can use these standards with their own
+  forge, approvals and pipelines.
 
 ### Changed
 

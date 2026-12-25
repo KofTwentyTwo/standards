@@ -1,6 +1,7 @@
 # Changes
 
-How a change gets from an idea to `main`.
+How a change gets from an idea to `main`. Branches, risk and who merges are KofTwentyTwo's answers;
+[another company](companies.md) has its own.
 
 ## Branches and commits
 

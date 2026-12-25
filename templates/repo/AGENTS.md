@@ -4,7 +4,7 @@ Level: {{Everything, Runs for people, or Installed by others}}
 
 {{One sentence: what this is and who uses it.}}
 
-Follow the KofTwentyTwo standards: `CORE.md`, `code/README.md` and `code/{{language}}.md`. Run commands in
+Follow the {{company}} standards: `CORE.md`, `code/README.md` and `code/{{language}}.md`. Run commands in
 bash.
 
 ## Commands

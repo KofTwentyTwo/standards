@@ -15,7 +15,7 @@ shared. Real names and addresses stay in the private infrastructure repository.
 
 - Every machine is built from code and can be replaced. Nothing is installed by hand and remembered.
 - Every machine has automatic updates, a firewall, disk encryption, correct time and monitoring.
-- A machine does one of these jobs. An agent host is never also a release runner.
+- A machine does one of these jobs, for one company. An agent host is never also a release runner.
 
 ## SSH
 

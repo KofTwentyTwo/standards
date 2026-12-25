@@ -3,12 +3,13 @@
 # SPDX-License-Identifier: MIT                 #
 ################################################
 
-###############################################################################################
-# Checks a repository against the parts of the core standard that a script can judge.         #
-#                                                                                             #
-# By default it looks at the comments and headers on lines changed since main, so that an old #
-# repository can adopt the standards without being cleaned up all at once.                    #
-###############################################################################################
+################################################################################################
+# Checks a repository against the parts of the standards that a script can judge. What differs #
+# from one company to another comes from its company.toml.                                     #
+#                                                                                              #
+# By default it looks at the comments and headers on lines changed since main, so that an old  #
+# repository can adopt the standards without being cleaned up all at once.                     #
+################################################################################################
 
 import argparse
 import re
@@ -17,6 +18,8 @@ import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+
+from company import OWN_COMPANY, Company, load
 
 MAX_AGENTS_LINES = 40
 LEVELS = ("Everything", "Runs for people", "Installed by others")
@@ -27,12 +30,12 @@ LINE_COMMENTS: dict[str, str] = {suffix: "#" if suffix in {".py", ".sh", ".ps1"}
 COMMENT = re.compile(r"^\s*(?://|/\*|\*|#(?!!)|--|<!--)|\s(?://|#)\s")
 HEADER_LINES = 12
 
-################################################################################
-# these describe how a change was made rather than how the code works. they    #
-# are kept narrow, because a false alarm teaches people to ignore real ones.   #
-################################################################################
+##############################################################################
+# these describe how a change was made rather than how the code works. they  #
+# are kept narrow, because a false alarm teaches people to ignore real ones. #
+##############################################################################
 PROCESS_WORDS = re.compile(
-   r"\bK22-[A-Z]+|\bEX-\d{4}\b"
+   r"\bEX-\d{4}\b"
    r"|\b(?:phase|milestone|gate|sprint|workstream) \d"
    r"|\bthis (?:commit|PR|pull request|change ?set)\b"
    r"|\b(?:as requested|per (?:the )?review|review feedback|reviewer asked)\b"
@@ -56,11 +59,11 @@ LOCK_FILES = {
    "Package.swift": ("Package.resolved",),
 }
 
+COMMON_FILES = ("README.md", "CHANGELOG.md", "AGENTS.md", "CLAUDE.md", ".gitignore", ".gitattributes", ".editorconfig")
 PROJECT_FILES = frozenset(("package.json", "pom.xml", "Cargo.toml", "go.mod", "pyproject.toml", "Package.swift", "build.gradle", "build.gradle.kts", "Chart.yaml"))
 PROJECT_SUFFIXES = frozenset((".csproj", ".kicad_pro"))
 NOT_A_PROJECT = re.compile(r"test|example|sample|fixture|template|config|node_modules|build-logic|buildSrc", re.IGNORECASE)
-README_PARTS = ("Quick start", "Develop", "Layout", "Help")
-CHANGELOG_HEADING = re.compile(r"Unreleased|\[?v?\d+\.\d+\.\d+\S*\]? - \d{4}-\d{2}-\d{2}|\d{4}-\d{2}-\d{2}")
+CHANGELOG_HEADING = re.compile(r"\[?Unreleased\]?|\[?v?\d+\.\d+\.\d+\S*\]? - \d{4}-\d{2}-\d{2}|\d{4}-\d{2}-\d{2}")
 NOTICED_BY_USERS = re.compile(r"(?:feat|fix|perf|security)(?:\(.+\))?!?:|\w+(?:\(.+\))?!:")
 
 FORBIDDEN_NAMES = re.compile(r"(^|/)(\.env(\.local|\.production)?|id_(rsa|ed25519)|.*\.(tfstate|tfstate\.backup|p12|pfx|jks))$")
@@ -168,8 +171,8 @@ class Repository:
 ###########################################################################
 # Look for the files every repository has, and for ones none should have. #
 ###########################################################################
-def check_files(repository: Repository) -> Iterator[Finding]:
-   for name in ("README.md", "CHANGELOG.md", "AGENTS.md", "CLAUDE.md", ".gitignore", ".gitattributes", ".editorconfig"):
+def check_files(repository: Repository, company: Company) -> Iterator[Finding]:
+   for name in (*COMMON_FILES, *company.repository.files):
       if name not in repository.files:
          yield Finding("files", f"{name} is missing")
 
@@ -240,10 +243,11 @@ def loose_comments(text: str, marker: str) -> Iterator[int]:
          yield number
 
 
-####################################################################
+#####################################################################################
 # Look for missing license headers and for comments about process or outside a box. #
-####################################################################
-def check_source(repository: Repository, *, everything: bool) -> Iterator[Finding]:
+#####################################################################################
+def check_source(repository: Repository, company: Company, *, everything: bool) -> Iterator[Finding]:
+   never = [PROCESS_WORDS, *map(re.compile, company.comments.never)]
    sources = repository.source_files()
    for path in sources if everything else sorted(set(sources) & repository.added_files()):
       if "copyright" not in "\n".join(repository.text(path).splitlines()[:HEADER_LINES]).lower():
@@ -256,8 +260,8 @@ def check_source(repository: Repository, *, everything: bool) -> Iterator[Findin
       if line.number in loose[line.path]:
          yield Finding("loose-comment", f"{line.path}:{line.number} is not in a box, or its box is uneven")
 
-      match = PROCESS_WORDS.search(line.text) if COMMENT.search(line.text) else None
-      if match:
+      matches = (pattern.search(line.text) for pattern in never) if COMMENT.search(line.text) else iter(())
+      if match := next(filter(None, matches), None):
          yield Finding("process-comment", f"{line.path}:{line.number} mentions '{match.group()}'")
 
 
@@ -277,14 +281,15 @@ def sub_projects(files: list[str]) -> set[str]:
 #####################################################################################
 # Every project has a README, and the one at the top has the parts people look for. #
 #####################################################################################
-def check_readmes(repository: Repository) -> Iterator[Finding]:
+def check_readmes(repository: Repository, company: Company) -> Iterator[Finding]:
+   parts = company.repository.readme
    if "README.md" in repository.files:
       headings = re.findall(r"^## (.+)$", repository.text("README.md"), re.MULTILINE)
-      missing = [part for part in README_PARTS if part not in headings]
+      missing = [part for part in parts if part not in headings]
       if missing:
          yield Finding("readme", f"README.md has no part called {', '.join(missing)}")
-      elif sorted(README_PARTS, key=headings.index) != list(README_PARTS):
-         yield Finding("readme", f"README.md has its parts out of order; use {', '.join(README_PARTS)}")
+      elif sorted(parts, key=headings.index) != parts:
+         yield Finding("readme", f"README.md has its parts out of order; use {', '.join(parts)}")
 
    projects = sub_projects(repository.files)
    for folder in sorted(projects):
@@ -315,18 +320,19 @@ def check_changelog(repository: Repository) -> Iterator[Finding]:
 #########################################################################################
 # Every repository has a pipeline, and every job in it comes from the shared workflows. #
 #########################################################################################
-def check_pipeline(repository: Repository) -> Iterator[Finding]:
-   if any(path.startswith(".circleci/") for path in repository.files):
-      yield Finding("pipeline", ".circleci is retired; use the shared workflows")
+def check_pipeline(repository: Repository, company: Company) -> Iterator[Finding]:
+   for folder in company.pipeline.retired:
+      if any(path.startswith(f"{folder}/") for path in repository.files):
+         yield Finding("pipeline", f"{folder} is retired; use the shared pipelines")
 
-   workflows = [path for path in repository.files if re.match(r"\.(gitea|github)/workflows/.+\.ya?ml$", path)]
-   if not workflows:
-      yield Finding("pipeline", "there is no pipeline; copy one from templates/pipelines")
-      return
+   folders = company.pipeline.folders
+   pipelines = [path for path in repository.files if str(PurePosixPath(path).parent) in folders and path.endswith((".yml", ".yaml"))]
+   if not pipelines and company.pipeline.required:
+      yield Finding("pipeline", f"there is no pipeline in {' or '.join(folders)}; start from the one for its kind")
 
-   for path in workflows:
+   for path in pipelines:
       if re.search(r"^\s+steps:", repository.text(path), re.MULTILINE):
-         yield Finding("pipeline", f"{path} has a job built by hand; call a shared workflow, or add what is missing to ci-workflows")
+         yield Finding("pipeline", f"{path} has a job built by hand; call a shared pipeline, or add what is missing there")
 
 
 ################################################################
@@ -341,15 +347,15 @@ def allowed_names(repository: Repository) -> set[str]:
 ############################################################################
 # Run every check and return what this repository has not chosen to allow. #
 ############################################################################
-def check(repository: Repository, *, everything: bool = False) -> list[Finding]:
+def check(repository: Repository, company: Company, *, everything: bool = False) -> list[Finding]:
    findings = [
-      *check_files(repository),
+      *check_files(repository, company),
       *check_agents_file(repository),
       *check_lock_files(repository),
-      *check_readmes(repository),
+      *check_readmes(repository, company),
       *check_changelog(repository),
-      *check_pipeline(repository),
-      *check_source(repository, everything=everything),
+      *check_pipeline(repository, company),
+      *check_source(repository, company, everything=everything),
    ]
    allowed = allowed_names(repository)
    return [finding for finding in findings if finding.name not in allowed]
@@ -359,13 +365,16 @@ def check(repository: Repository, *, everything: bool = False) -> list[Finding]:
 # Print the findings, and fail when there are any. #
 ####################################################
 def main() -> int:
-   parser = argparse.ArgumentParser(description="Checks a repository against the core standard.")
+   parser = argparse.ArgumentParser(description="Checks a repository against the standards.")
    parser.add_argument("path", nargs="?", type=Path, default=Path())
-   parser.add_argument("--base", default="origin/main", help="branch to compare with (default: origin/main)")
+   parser.add_argument("--company", type=Path, default=OWN_COMPANY, help="the company's settings (default: the company.toml beside these tools)")
+   parser.add_argument("--base", help="branch to compare with (default: the one pull requests are made to)")
    parser.add_argument("--all", action="store_true", dest="everything", help="check every source line, not only new ones")
    arguments = parser.parse_args()
 
-   findings = check(Repository(arguments.path, arguments.base), everything=arguments.everything)
+   company = load(arguments.company)
+   base = arguments.base or f"origin/{company.forge.protected[0]}"
+   findings = check(Repository(arguments.path, base), company, everything=arguments.everything)
    for finding in findings:
       sys.stdout.write(f"{finding.name}: {finding.message}\n")
 
