@@ -1,7 +1,9 @@
-# KofTwentyTwo SQL style. Matches the
-# Kingsrook IntelliJ SQL scheme and live templates: 3-space indentation, upper-case
-# keywords, lower-case identifiers (snake_case column names).
-# CI: `sqlfluff lint`; local fix: `sqlfluff fix`. Set `dialect` per repository.
+#####################################################################################
+# KofTwentyTwo SQL style. Matches the                                               #
+# Kingsrook IntelliJ SQL scheme and live templates: 3-space indentation, upper-case #
+# keywords, lower-case identifiers (snake_case column names).                       #
+# CI: `sqlfluff lint`; local fix: `sqlfluff fix`. Set `dialect` per repository.     #
+#####################################################################################
 [sqlfluff]
 dialect = postgres
 max_line_length = 0

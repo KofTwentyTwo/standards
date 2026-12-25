@@ -10,7 +10,7 @@
   "indentConditionalCompilationBlocks": true,
   "prioritizeKeepingFunctionOutputTogether": true,
   "rules": {
-    "AllPublicDeclarationsHaveDocumentation": true,
+    "AllPublicDeclarationsHaveDocumentation": false,
     "AlwaysUseLowerCamelCase": true,
     "NeverForceUnwrap": true,
     "NeverUseForceTry": true,
@@ -18,6 +18,6 @@
     "NoBlockComments": false,
     "OrderedImports": true,
     "UseLetInEveryBoundCaseVariable": true,
-    "ValidateDocumentationComments": true
+    "ValidateDocumentationComments": false
   }
 }

@@ -1,13 +1,17 @@
-# Copy to the repository root, then once per clone:
-#
-#   pre-commit install --hook-type pre-commit --hook-type commit-msg
-#
-# Hooks are pinned to a commit. `pre-commit autoupdate --freeze` keeps them that way.
+#######################################################################################
+# Copy to the repository root, then once per clone:                                   #
+#                                                                                     #
+#   pre-commit install --hook-type pre-commit --hook-type commit-msg                  #
+#                                                                                     #
+# Hooks are pinned to a commit. `pre-commit autoupdate --freeze` keeps them that way. #
+#######################################################################################
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 
 repos:
-  # File hygiene.
+  #################
+  # File hygiene. #
+  #################
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
     hooks:
@@ -27,13 +31,17 @@ repos:
       - id: no-commit-to-branch
         args: [--branch, main]
 
-  # Secrets: staged changes only, so it stays fast.
+  ###################################################
+  # Secrets: staged changes only, so it stays fast. #
+  ###################################################
   - repo: https://github.com/gitleaks/gitleaks
     rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1
     hooks:
       - id: gitleaks
 
-  # Workflow security.
+  ######################
+  # Workflow security. #
+  ######################
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: fa412071e4f5d44d44f9e365f4676f9df92456a2 # frozen: v1.30.1
     hooks:
@@ -44,7 +52,9 @@ repos:
     hooks:
       - id: actionlint
 
-  # Commit message: Conventional Commits header.
+  ################################################
+  # Commit message: Conventional Commits header. #
+  ################################################
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: 91ab4bf57e58b32adf1a122681f6ebe164d081c8 # frozen: v4.4.0
     hooks:

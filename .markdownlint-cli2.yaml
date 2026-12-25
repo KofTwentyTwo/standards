@@ -1,5 +1,7 @@
-# Prose may be any length, templates may start below a top heading, and Go examples
-# are indented with tabs.
+#####################################################################################
+# Prose may be any length, templates may start below a top heading, and Go examples #
+# are indented with tabs.                                                           #
+#####################################################################################
 config:
   default: true
   MD010:

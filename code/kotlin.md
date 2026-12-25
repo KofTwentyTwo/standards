@@ -14,7 +14,7 @@ program. Members are separated by one blank line, which is all ktlint allows. `i
 
 ## Rules
 
-- Header comments are KDoc (`/** ... */`). Comments in code are flower boxes.
+- Header comments are banners. Comments in code are flower boxes.
 - No `!!`. Use `requireNotNull` with a message, `?:`, or a type that can't be null.
 - Give values that come from Java an explicit type at the boundary.
 - Start every coroutine in a scope that ends with its owner. Never `GlobalScope`; `runBlocking` only
@@ -42,18 +42,18 @@ program. Members are separated by one blank line, which is all ktlint allows. `i
 
 package com.kof22.orders
 
-/**
- * Decides whether an order can leave the warehouse.
- *
- * The check lives here, rather than in the shipping screen, so that imports follow
- * the same rules as a person tapping Release.
- */
+/*******************************************************************************
+ ** Decides whether an order can leave the warehouse.
+ **
+ ** The check lives here, rather than in the shipping screen, so that imports follow
+ ** the same rules as a person tapping Release.
+ *******************************************************************************/
 class OrderReleaseChecker(
    private val allowedOpenHolds: Int = 0,
 ) {
-   /**
-    * Returns true when nothing on the order should stop it from shipping.
-    */
+   /*******************************************************************************
+    ** Returns true when nothing on the order should stop it from shipping.
+    *******************************************************************************/
    fun canRelease(order: Order): Boolean {
       ///////////////////////////////////////////////////////////////////////////
       // a customer on hold blocks every order, so check that before the more  //

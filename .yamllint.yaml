@@ -1,4 +1,6 @@
-# yamllint defaults, without a line length.
+#############################################
+# yamllint defaults, without a line length. #
+#############################################
 extends: default
 rules:
   line-length: disable

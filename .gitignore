@@ -1,8 +1,12 @@
-# Editors and operating systems. The leading slash keeps configs/intellij/project/.idea.
+##########################################################################################
+# Editors and operating systems. The leading slash keeps configs/intellij/project/.idea. #
+##########################################################################################
 /.idea/
 .DS_Store
 Thumbs.db
 
-# Tools
+#########
+# Tools #
+#########
 __pycache__/
 node_modules/

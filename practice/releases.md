@@ -23,7 +23,7 @@ Nothing is ever built or published from a person's machine.
 ## What a release contains
 
 - File names with the version in them, and `SHA256SUMS` over all of them.
-- Notes a user can act on: what is new, what broke, what was fixed, grouped and in plain words.
+- Notes a user can act on, taken from that version's part of the [CHANGELOG](writing.md#changelog).
 - A list of what is inside each file (a CycloneDX SBOM).
 - A signed statement of which commit and workflow built it.
 - The platform's own signature:

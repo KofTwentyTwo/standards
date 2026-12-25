@@ -3,7 +3,11 @@
 How everything at KofTwentyTwo is written, tested, shipped and run. One person owns all of it, and
 most of the typing is done by AI agents, so the pages are short enough to be read every time.
 
-## What to read
+**Status:** in use. Version 2 is a complete rewrite.
+
+## Quick start
+
+### Read
 
 1. [CORE.md](CORE.md), always. It is one page and applies to every repository.
 2. [code/README.md](code/README.md) before writing any code, then the page for the language.
@@ -21,30 +25,24 @@ most of the typing is done by AI agents, so the pages are short enough to be rea
 | [Rust](code/rust.md) | [Releases](practice/releases.md): versions, signing, support, vulnerabilities |
 | [C, C++ and shaders](code/cpp.md) | [Hardware](practice/hardware.md): electrical, boards, enclosures, firmware |
 | [Bash and PowerShell](code/shell.md) | [Writing](practice/writing.md): READMEs, decisions, guides, websites |
-| [SQL and migrations](code/sql.md) | |
+| [SQL and migrations](code/sql.md) | [Repositories](practice/repositories.md): files, settings, audits |
+| | [Pipelines](practice/pipelines.md): which shared workflow each kind uses |
 
-[`configs/`](configs) holds the formatter, linter and scanner settings. [`templates/`](templates)
-holds starting files for a new repository. [`tools/check.py`](tools/check.py) checks a repository
-against the parts of the core that a script can judge.
-
-## How to read a rule
+### How to read a rule
 
 A plain statement is a rule. "Prefer" means use judgment. When a setting in `configs/` and a page
 disagree, the setting wins and the page is wrong.
 
-## Start a repository
+### Start a repository
 
 1. Copy [`templates/repo/`](templates/repo) and fill in the blanks.
-2. Copy the settings named on the language page, plus these for every repository:
-   [`.editorconfig`](configs/editorconfig/.editorconfig),
-   [`.pre-commit-config.yaml`](configs/pre-commit/.pre-commit-config.yaml) and
-   [`.gitleaks.toml`](configs/security/.gitleaks.toml). Add
-   [`trivy.yaml`](configs/security/trivy.yaml) and [`zizmor.yml`](configs/security/zizmor.yml) when there
-   are dependencies or workflows.
-3. Protect `main`: pull requests only, passing checks required, squash merge, delete the branch.
-4. Run `python tools/check.py <path>` from a clone of this repository.
+2. Copy the [pipeline for its kind](practice/pipelines.md#pick-your-kind) into `.gitea/workflows/`.
+3. Copy the settings named on the language page, plus the ones
+   [every repository has](practice/repositories.md#files).
+4. Ask James to apply the [forge settings](practice/repositories.md#settings).
+5. Run `python tools/check.py <path>` from a clone of this repository.
 
-## Set up an editor
+### Set up an editor
 
 - **IntelliJ and its relatives:** copy [`.idea`](configs/intellij/project/.idea) into the repository. It
   brings the code style, Checkstyle and the KofTwentyTwo license header. Kingsrook projects use
@@ -52,16 +50,43 @@ disagree, the setting wins and the page is wrong.
 - **VS Code:** copy [`settings.json`](configs/vscode/settings.json) into `.vscode`.
 - **Eclipse:** import [the formatter profile](configs/eclipse/eclipse-formatter.xml).
 
-## Change a standard
+## Develop
 
-Open a pull request. A new rule replaces an old one, or says why the total should grow. Prefer
-changing a setting to writing a sentence. A page stays under about 700 words; only the house style may
-run longer.
+You need Python 3.12, Node and [lychee](https://github.com/lycheeverse/lychee).
 
-A rule that breaks existing repositories is a new major version. Version 1, with numbered rules and
-an exceptions register, is in the history up to the tag `v1.2.1` and shortly after it.
+```bash
+npx markdownlint-cli2 "**/*.md"
+lychee --offline --include-fragments "./**/*.md"
+python tools/test_check.py && python tools/test_audit.py
+python tools/check.py . --all
+```
 
-## Licenses
+Change a standard by pull request. A new rule replaces an old one, or says why the total should grow.
+Prefer changing a setting to writing a sentence. A page stays under about 700 words, not counting examples.
+
+## Layout
+
+| Folder | What it is |
+| --- | --- |
+| [`CORE.md`](CORE.md) | The page everybody reads |
+| [`code/`](code/README.md) | The house style, and a page for each language |
+| [`practice/`](practice) | A page for each kind of work |
+| [`configs/`](configs) | Settings for formatters, linters, editors and scanners |
+| [`templates/`](templates) | Starting files for repositories, pipelines, decisions and reviews |
+| [`tools/`](tools) | `check.py` checks one repository; `audit.py` checks every repository on a forge |
+| `default.json` | The Renovate settings every repository shares |
+
+## Release
+
+James tags `v2.1.0` on `main`, then moves `v2` to it. Pipelines everywhere run the checker at `v2`, so
+moving that tag is the release. A rule that breaks existing repositories is a new major version.
+
+## Help
+
+James Maes owns this. Open an issue, or see [what changed](CHANGELOG.md). Version 1, with numbered rules, is
+in the history up to the tag `v1.2.1` and shortly after it.
+
+### Licenses
 
 Pages are [CC BY 4.0](LICENSE-docs). Settings, templates and scripts are [MIT](LICENSE). The code
 style began as the Kingsrook style from [QQQ](https://github.com/QRun-IO/qqq), and the files adopted

@@ -13,7 +13,8 @@ methods. The 3-space indent stays. `return` takes no parentheses.
 
 ## Rules
 
-- Header comments are docstrings. Comments in code are flower boxes made of `#`.
+- Every comment is a flower box made of `#`, above classes and functions too. Write a docstring only when
+  a program shows it to someone, such as an MCP tool's description.
 - Every function has full type hints, and pyright runs in strict mode.
 - Log through `LOG = logging.getLogger(__name__)` with values in `extra`. Never `print`, except for the
   output of a command-line tool.
@@ -25,27 +26,34 @@ methods. The 3-space indent stays. `return` takes no parentheses.
 ## Example
 
 ```python
-# Copyright (c) 2026 James Maes (KofTwentyTwo)
-# SPDX-License-Identifier: MIT
-"""Rules for releasing orders to the warehouse."""
+################################################
+# Copyright (c) 2026 James Maes (KofTwentyTwo) #
+# SPDX-License-Identifier: MIT                 #
+################################################
+
+################################################
+# Rules for releasing orders to the warehouse. #
+################################################
 
 from dataclasses import dataclass
 
 from orders.model import CustomerStatus, Order
 
 
+##################################################################################
+# Decides whether an order can leave the warehouse.                              #
+#                                                                                #
+# The check lives here, rather than in the shipping page, so that imports follow #
+# the same rules as a person clicking Release.                                   #
+##################################################################################
 @dataclass(frozen=True)
 class OrderReleaseChecker:
-   """Decides whether an order can leave the warehouse.
-
-   The check lives here, rather than in the shipping page, so that imports follow the
-   same rules as a person clicking Release.
-   """
-
    allowed_open_holds: int = 0
 
+   ########################################################################
+   # Returns true when nothing on the order should stop it from shipping. #
+   ########################################################################
    def can_release(self, order: Order) -> bool:
-      """Return True when nothing on the order should stop it from shipping."""
       #########################################################################
       # a customer on hold blocks every order, so check that before the more  #
       # expensive look through the order's own holds.                         #

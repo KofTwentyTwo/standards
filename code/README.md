@@ -12,11 +12,11 @@ Two ideas decide anything this page doesn't cover:
 
 Before writing in an existing repository, open two or three neighboring files and match them.
 
-## Header comments
+## Comments
 
-Every type and every method has one, directly above it, private ones included. Say why it exists or
-how it behaves. Don't restate the name. Use plain sentences, not `@param` lists, unless a parameter
-needs explaining. A short label is fine for a constructor or a plain getter.
+**Every comment sits in a box,** one-line comments included. There are two kinds.
+
+The **banner** goes above each type and method in Java, Kotlin, TypeScript, Go, C, C++ and shaders:
 
 ```java
 /*******************************************************************************
@@ -27,24 +27,34 @@ public class EvaluateOrdersTransformStep implements AbstractTransformStep
 ```
 
 The first line is `/` and 79 `*`. Body lines start with ` ** `. The last line is a space, 79 `*` and
-`/`. Languages whose tools read only their own documentation comments use those, in the same voice;
-the language page says which.
+`/`.
 
-## Comments inside code
-
-Use a flower box, padded so every line is the same length. Write in lower case, the way you would
-explain it out loud.
+The **flower box** is for every other comment, and for headers in every other language. It is as wide as
+its longest line, and every line is the same length:
 
 ```java
-////////////////////////////////////////////////////////////////////////
-// the carrier rejects labels older than a day, so rebuild them here  //
-// rather than when the order was packed.                             //
-////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+// the carrier rejects labels older than a day, so rebuild them here   //
+// rather than when the order was packed.                              //
+/////////////////////////////////////////////////////////////////////////
 rebuildLabels(shipment);
+
+/////////////////////////////////////
+// the scale reports grams, not kg //
+/////////////////////////////////////
+Integer weightInGrams = scale.read();
 ```
 
-Languages without `//` use their own comment character in the same shape. Comment a block that would
-make a reader stop and ask why. Leave obvious code alone.
+Python, shell, YAML and Terraform draw the same box with `#`, and SQL draws it with `-`.
+
+- Never `///`, docstrings, a loose one-line comment, or a comment at the end of a line of code. Editors
+  won't show boxed comments when hovering over a name; that is fine.
+- The exceptions are lines a program reads: `#!`, `noqa`, `go:build`, `shellcheck`, and help text that a
+  tool prints. A few words beside a value in a settings file are fine too.
+- Every type and method has a header, private ones included. Say why it exists or how it behaves, not
+  its name again. Use sentences, not `@param` lists. A short label does for a constructor or plain getter.
+- Inside code, write in lower case, the way you would explain it out loud. Comment what would make a
+  reader stop and ask why. Leave obvious code alone.
 
 ### What never goes in a comment
 
@@ -69,7 +79,8 @@ QQQ and qbit repositories belong to Kingsrook, others to their own company. New 
  */
 ```
 
-Private code uses `SPDX-License-Identifier: LicenseRef-Proprietary`.
+Python and shell put the same two lines in a `#` box. Private code uses
+`SPDX-License-Identifier: LicenseRef-Proprietary`.
 
 ## Layout
 

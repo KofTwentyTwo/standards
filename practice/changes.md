@@ -20,6 +20,9 @@ How a change gets from an idea to `main`.
 Say what changed, why, and how it was checked. Add a screenshot when a screen changes. Name anything
 that was not checked. The branch is up to date with `main` before it merges.
 
+Every pull request leaves the [README](writing.md#readme) true and the [CHANGELOG](writing.md#changelog)
+complete, for every project it touches.
+
 A change is done when the branch is pushed, the pull request is open and every check is green. Work
 that exists on one machine only is not done.
 
@@ -39,26 +42,22 @@ after three weeks in which it labels pull requests without merging them, and its
 ## Review
 
 - The reviewer is a model from a different provider than the author. It gets the diff, `AGENTS.md`, the
-  house style and the language page.
+  README of every project touched, the house style and the language page.
 - It looks for wrong behavior first, then missing tests, then security, then style. It also asks
-  whether every comment would make sense to someone who never saw the pull request.
+  whether every comment would make sense to someone who never saw the pull request, which README sentences
+  are now wrong, and whether a user would notice something the CHANGELOG leaves out.
 - Every finding is fixed or answered. After three rounds, stop and ask James.
 
 ## Checks
 
-Every repository runs these on each push, through the shared workflows in `ci-workflows`:
-
-- Build, tests and coverage, with the same commands a person runs locally.
-- Formatter and linters, with no findings.
-- Secrets over the full history (gitleaks).
-- Known vulnerabilities and malicious packages in dependencies (Trivy and OSV-Scanner). High and
-  critical findings block when a fix exists.
-- Workflow files (actionlint and zizmor), when there are any.
+Every repository has a pipeline made from the [shared workflows](pipelines.md). It builds, tests, formats
+and lints with the same commands a person runs, checks the standards, and scans for secrets, vulnerable
+and malicious dependencies. High and critical findings block when a fix exists.
 
 A failing check is fixed, not skipped. A test that fails now and then is fixed or removed that week.
 
-Workflows start with read-only permissions. Outside actions are pinned to a full commit and images to a
-digest. Code from outside contributors never runs with secrets. Text from a pull request or an issue
+Shared workflows start with read-only permissions. Outside actions are pinned to a full commit and images
+to a digest. Code from outside contributors never runs with secrets. Text from a pull request or an issue
 reaches a script only through an environment variable.
 
 ## Dependencies

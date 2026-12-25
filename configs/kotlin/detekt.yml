@@ -1,12 +1,14 @@
-# KofTwentyTwo detekt configuration for detekt 1.23.x.
-#
-# Builds on detekt's default configuration: set `buildUponDefaultConfig = true` in the
-# Gradle plugin (or pass --build-upon-default-config to the CLI), so only the changes
-# from the defaults are listed here. Layout belongs to ktlint; detekt
-# checks correctness, null and coroutine safety, logging, and documentation.
-#
-# Rules marked (type resolution) report only from the type-resolving tasks:
-# `detektMain` / `detektTest` on the JVM, `detekt<Variant>` on Android.
+########################################################################################
+# KofTwentyTwo detekt configuration for detekt 1.23.x.                                 #
+#                                                                                      #
+# Builds on detekt's default configuration: set `buildUponDefaultConfig = true` in the #
+# Gradle plugin (or pass --build-upon-default-config to the CLI), so only the changes  #
+# from the defaults are listed here. Layout belongs to ktlint; detekt                  #
+# checks correctness, null and coroutine safety, logging, and documentation.           #
+#                                                                                      #
+# Rules marked (type resolution) report only from the type-resolving tasks:            #
+# `detektMain` / `detektTest` on the JVM, `detekt<Variant>` on Android.                #
+########################################################################################
 
 build:
   maxIssues: 0
@@ -16,7 +18,9 @@ config:
   validation: true
   warningsAsErrors: true
 
-# KDoc on every public declaration.
+#####################################
+# KDoc on every public declaration. #
+#####################################
 comments:
   UndocumentedPublicClass:
     active: true
@@ -37,7 +41,9 @@ complexity:
     threshold: 80
     ignoreAnnotated: ['Composable']
 
-# Structured concurrency.
+###########################
+# Structured concurrency. #
+###########################
 coroutines:
   GlobalCoroutineUsage:
     active: true
@@ -52,7 +58,9 @@ coroutines:
   SuspendFunWithFlowReturnType:
     active: true
 
-# Errors are never swallowed.
+###############################
+# Errors are never swallowed. #
+###############################
 exceptions:
   NotImplementedDeclaration:
     active: true
@@ -70,7 +78,9 @@ naming:
     active: true
     ignoreAnnotated: ['Composable']
 
-# Strict null safety.
+#######################
+# Strict null safety. #
+#######################
 potential-bugs:
   CastToNullableType:
     active: true
@@ -88,8 +98,10 @@ potential-bugs:
     active: true
 
 style:
-  # No console output or stack traces in production code
-  # (type resolution).
+  ########################################################
+  # No console output or stack traces in production code #
+  # (type resolution).                                   #
+  ########################################################
   ForbiddenMethodCall:
     active: true
     methods:
@@ -101,19 +113,25 @@ style:
         value: 'java.io.PrintStream.println'
       - reason: 'log the exception through the project logger'
         value: 'java.lang.Throwable.printStackTrace'
-  # Keystore-backed encryption replaces the deprecated security-crypto.
+  #######################################################################
+  # Keystore-backed encryption replaces the deprecated security-crypto. #
+  #######################################################################
   ForbiddenImport:
     active: true
     imports:
       - reason: 'deprecated; encrypt with an Android Keystore AES-GCM key'
         value: 'androidx.security.crypto.*'
-  # No line-length limit.
+  #########################
+  # No line-length limit. #
+  #########################
   MaxLineLength:
     active: false
   UnusedPrivateMember:
     active: true
     ignoreAnnotated: ['Preview']
-  # No wildcard imports, not even java.util.
+  ############################################
+  # No wildcard imports, not even java.util. #
+  ############################################
   WildcardImport:
     active: true
     excludeImports: []

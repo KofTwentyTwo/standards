@@ -13,7 +13,7 @@ Opening braces stay on the same line and conditions have no parentheses; the too
 
 ## Rules
 
-- Header comments are `///`, because Quick Help reads only those. Comments in code are flower boxes.
+- Every comment is a flower box, headers too. No `///`. `// MARK:` is allowed, because Xcode reads it.
 - No force unwraps and no `try!` outside tests.
 - UI code runs on the main actor. Shared mutable state lives in an actor. `@unchecked Sendable` needs
   a comment that explains why it is safe.
@@ -39,14 +39,18 @@ Opening braces stay on the same line and conditions have no parentheses; the too
 
 import Foundation
 
-/// Decides whether an order can leave the warehouse.
-///
-/// The check lives here, rather than in the shipping screen, so that imports follow
-/// the same rules as a person tapping Release.
+//////////////////////////////////////////////////////////////////////////////////////
+// Decides whether an order can leave the warehouse.                                //
+//                                                                                  //
+// The check lives here, rather than in the shipping screen, so that imports follow //
+// the same rules as a person tapping Release.                                      //
+//////////////////////////////////////////////////////////////////////////////////////
 struct OrderReleaseChecker {
    var allowedOpenHolds = 0
 
-   /// Returns true when nothing on the order should stop it from shipping.
+   //////////////////////////////////////////////////////////////////////////
+   // Returns true when nothing on the order should stop it from shipping. //
+   //////////////////////////////////////////////////////////////////////////
    func canRelease(_ order: Order) -> Bool {
       ///////////////////////////////////////////////////////////////////////////
       // a customer on hold blocks every order, so check that before the more  //

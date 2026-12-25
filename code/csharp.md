@@ -11,7 +11,7 @@ versions live in `Directory.Packages.props`, which starts from
 
 - The full house layout applies. Rider keeps the three blank lines between members; the .NET formatter
   can't count them, so check them yourself in other editors.
-- Header comments are `///`, because the tools read only those. Comments in code are flower boxes.
+- Every comment is a flower box, headers too. No `///` and no XML tags.
 - Types, methods and constants are `PascalCase`, private fields `_camelCase`, private statics
   `s_camelCase`. One top-level type per file.
 - Nullable reference types are on. Use `string`, not `String`, and never `this.` for a member.
@@ -44,19 +44,21 @@ versions live in `Directory.Packages.props`, which starts from
 namespace KofTwentyTwo.Orders;
 
 
-/// <summary>
-/// Decides whether an order can leave the warehouse. The check lives here, rather than in
-/// the shipping window, so that imports follow the same rules as a person clicking Release.
-/// </summary>
+//////////////////////////////////////////////////////////////////////////////////////
+// Decides whether an order can leave the warehouse.                                //
+//                                                                                  //
+// The check lives here, rather than in the shipping window, so that imports follow //
+// the same rules as a person clicking Release.                                     //
+//////////////////////////////////////////////////////////////////////////////////////
 public class OrderReleaseChecker
 {
    private readonly int _allowedOpenHolds;
 
 
 
-   /// <summary>
-   /// Allows no open holds unless told otherwise.
-   /// </summary>
+   /////////////////////////////////////////////////
+   // Allows no open holds unless told otherwise. //
+   /////////////////////////////////////////////////
    public OrderReleaseChecker(int allowedOpenHolds = 0)
    {
       _allowedOpenHolds = allowedOpenHolds;
@@ -64,9 +66,9 @@ public class OrderReleaseChecker
 
 
 
-   /// <summary>
-   /// Returns true when nothing on the order should stop it from shipping.
-   /// </summary>
+   //////////////////////////////////////////////////////////////////////////
+   // Returns true when nothing on the order should stop it from shipping. //
+   //////////////////////////////////////////////////////////////////////////
    public bool CanRelease(Order order)
    {
       ///////////////////////////////////////////////////////////////////////////

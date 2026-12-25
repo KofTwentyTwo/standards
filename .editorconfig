@@ -18,46 +18,64 @@ indent_size = 2
 [*.{cmd,bat}]
 end_of_line = crlf
 
-# Go: gofmt uses tabs.
+########################
+# Go: gofmt uses tabs. #
+########################
 [{*.go,go.mod,go.sum}]
 indent_style = tab
 indent_size = 4
 tab_width = 4
 
-# Terraform / OpenTofu: `fmt` uses 2 spaces.
+##############################################
+# Terraform / OpenTofu: `fmt` uses 2 spaces. #
+##############################################
 [*.{tf,tfvars,hcl}]
 indent_size = 2
 
-# Makefiles require tabs.
+###########################
+# Makefiles require tabs. #
+###########################
 [{Makefile,makefile,*.mk}]
 indent_style = tab
 
-# Shell: shfmt reads these keys.
+##################################
+# Shell: shfmt reads these keys. #
+##################################
 [*.{sh,bash}]
 binary_next_line = true
 switch_case_indent = true
 space_redirects = true
 function_next_line = true
 
-# Python: ruff reads indent-width from ruff.toml; editors read this.
+######################################################################
+# Python: ruff reads indent-width from ruff.toml; editors read this. #
+######################################################################
 [*.py]
 indent_size = 3
 
-# Rust: rustfmt reads rustfmt.toml (tab_spaces = 3); editors read this.
+#########################################################################
+# Rust: rustfmt reads rustfmt.toml (tab_spaces = 3); editors read this. #
+#########################################################################
 [*.rs]
 indent_size = 3
 
-# Swift: swift-format reads .swift-format (3 spaces); editors read this.
+##########################################################################
+# Swift: swift-format reads .swift-format (3 spaces); editors read this. #
+##########################################################################
 [*.swift]
 indent_size = 3
 
-# Kotlin: ktlint_official layout at 3 spaces, no line limit, no wildcard
-# imports, trailing commas. Identical to configs/kotlin/.editorconfig.
+##########################################################################
+# Kotlin: ktlint_official layout at 3 spaces, no line limit, no wildcard #
+# imports, trailing commas. Identical to configs/kotlin/.editorconfig.   #
+##########################################################################
 [*.{kt,kts}]
 indent_size = 3
 max_line_length = off
 ktlint_code_style = ktlint_official
-# This rule would put a space inside the borders of a flower box.
+###################################################################
+# This rule would put a space inside the borders of a flower box. #
+###################################################################
 ktlint_standard_comment-spacing = disabled
 ij_kotlin_allow_trailing_comma = true
 ij_kotlin_allow_trailing_comma_on_call_site = true

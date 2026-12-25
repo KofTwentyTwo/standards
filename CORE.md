@@ -21,6 +21,10 @@ Each repository names its level in `AGENTS.md`. Each level includes the ones abo
 4. A bug fix includes a test that fails without the fix.
 5. A model from a different provider than the author reviews every pull request. James reads the
    code himself when the change is [high risk](practice/changes.md#risk).
+6. Every repository is [set up the same way](practice/repositories.md) and has a pipeline from its first
+   commit, [made from the shared workflows](practice/pipelines.md). Nobody builds one from scratch.
+7. Before every merge, the README of each project touched is read and still true, and the CHANGELOG has a
+   line for anything a user would notice.
 
 ## Code
 
@@ -28,7 +32,7 @@ Each repository names its level in `AGENTS.md`. Each level includes the ones abo
 2. Comments explain the code to a person who opens the file years from now. They never mention the
    task, the pull request, these standards or the agent that wrote them.
 3. Every source file starts with the repository's license header. Every type and method has a header
-   comment.
+   comment. Every comment sits in a [box](code/README.md#comments).
 4. The formatter and linters run with the settings from [`configs/`](configs). Warnings are errors.
 5. Make the smallest change that does the job properly. No unused options, no code kept "just in case".
 
@@ -47,13 +51,16 @@ Each repository names its level in `AGENTS.md`. Each level includes the ones abo
 2. An agent never merges, releases, deploys, changes settings or permissions, or deletes data. The
    merge bot may merge low-risk pull requests once the checks and the review pass.
 3. An agent uses its own identity and keys, never a person's.
-4. An agent reports what it ran, what failed and what it did not check.
+4. An agent runs its commands in bash, never zsh.
+5. An agent reports what it ran, what failed and what it did not check.
 
 ## Written down
 
-1. `README.md` says what the project is and how to use it. `AGENTS.md`, 40 lines at most, says how to
-   build and check it.
-2. A decision that would be costly to undo gets a one-page record in `docs/adr/`.
+1. Every repository, and every sub-project in it, has a [`README.md`](practice/writing.md#readme) with the
+   same parts in the same order.
+2. Every repository has a [`CHANGELOG.md`](practice/writing.md#changelog) and an `AGENTS.md` of 40 lines at
+   most.
+3. A decision that would be costly to undo gets a one-page record in `docs/adr/`.
 
 ## Doing it differently
 

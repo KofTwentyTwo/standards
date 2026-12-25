@@ -1,7 +1,9 @@
-# KofTwentyTwo golangci-lint v2 configuration. CI runs
-# `golangci-lint run` and `golangci-lint fmt --diff`; zero findings allowed.
-# Layout is gofmt's (tabs, same-line braces): Go's formatter is not configurable and is
-# mandatory across the ecosystem, so Kingsrook layout does not apply.
+#########################################################################################
+# KofTwentyTwo golangci-lint v2 configuration. CI runs                                  #
+# `golangci-lint run` and `golangci-lint fmt --diff`; zero findings allowed.            #
+# Layout is gofmt's (tabs, same-line braces): Go's formatter is not configurable and is #
+# mandatory across the ecosystem, so Kingsrook layout does not apply.                   #
+#########################################################################################
 version: "2"
 
 run:
@@ -24,7 +26,6 @@ linters:
     - exhaustive
     - forbidigo
     - gocritic
-    - godot
     - gosec
     - misspell
     - nilerr
@@ -42,7 +43,6 @@ linters:
           msg: use log/slog (structured key/value logging)
     revive:
       rules:
-        - name: exported
         - name: var-naming
     sloglint:
       kv-only: true

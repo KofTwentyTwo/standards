@@ -1,0 +1,26 @@
+name: build
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/pr-gates.yaml@v1
+    with:
+      dco: false
+
+  standards:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/standards.yaml@v1
+
+  ios:
+    permissions:
+      contents: write
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/macos.yaml@v1
+    with:
+      commands: |
+        swift format lint --strict --recursive Sources Tests
+        swiftlint --strict
+        swift test

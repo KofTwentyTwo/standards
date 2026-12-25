@@ -1,11 +1,13 @@
-# KofTwentyTwo PowerShell analysis. CI runs:
-#   Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 -EnableExit
-# and `Invoke-Formatter` with the same settings for layout. PowerShell supports the
-# Kingsrook layout fully: next-line (Allman) braces and 3-space indentation.
+##################################################################################################
+# KofTwentyTwo PowerShell analysis. CI runs:                                                     #
+#   Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 -EnableExit #
+# and `Invoke-Formatter` with the same settings for layout. PowerShell supports the              #
+# Kingsrook layout fully: next-line (Allman) braces and 3-space indentation.                     #
+##################################################################################################
 @{
    Severity     = @('Error', 'Warning', 'Information')
    IncludeDefaultRules = $true
-   ExcludeRules = @()
+   ExcludeRules = @('PSProvideCommentHelp')
    Rules        = @{
       PSPlaceOpenBrace           = @{
          Enable             = $true
@@ -28,12 +30,16 @@
       PSUseConsistentWhitespace  = @{
          Enable                          = $true
          CheckInnerBrace                 = $true
-         # Kingsrook writes if(...) with no space; the rule cannot require that, so it
-         # is not checked either way.
+         ###############################################################################
+         # Kingsrook writes if(...) with no space; the rule cannot require that, so it #
+         # is not checked either way.                                                  #
+         ###############################################################################
          CheckOpenParen                  = $false
          CheckOpenBrace                  = $false
-         # Kingsrook aligns the `=` of consecutive assignments (PSAlignAssignmentStatement
-         # below); CheckOperator would then flag every aligned line, so it is off.
+         ###################################################################################
+         # Kingsrook aligns the `=` of consecutive assignments (PSAlignAssignmentStatement #
+         # below); CheckOperator would then flag every aligned line, so it is off.         #
+         ###################################################################################
          CheckOperator                   = $false
          CheckPipe                       = $true
          CheckSeparator                  = $true
@@ -46,11 +52,5 @@
       PSUseCorrectCasing         = @{ Enable = $true }
       PSAvoidUsingCmdletAliases  = @{ Enable = $true }
       PSAvoidUsingWriteHost      = @{ Enable = $true }
-      PSProvideCommentHelp       = @{
-         Enable                  = $true
-         ExportedOnly            = $false
-         BlockComment            = $true
-         Placement               = 'before'
-      }
    }
 }

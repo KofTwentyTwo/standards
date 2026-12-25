@@ -12,6 +12,7 @@ do is open a bad pull request.
 - Work for an employer or a client stays on that company's own machines and accounts.
 - A task that needs Windows or a Mac goes to a host of that kind. Signing and releases run only on
   release runners.
+- Commands run in bash, whatever shell people use there. [Here is why](../code/shell.md#which-shell).
 - Delete a worktree once its pull request is merged or closed.
 
 ## Identity and access

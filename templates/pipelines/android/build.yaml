@@ -1,0 +1,26 @@
+name: build
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/pr-gates.yaml@v1
+    with:
+      dco: false
+
+  standards:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/standards.yaml@v1
+
+  android:
+    permissions:
+      contents: write
+      packages: write
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/android.yaml@v1
+    secrets: inherit
+    with:
+      tasks: ktlintCheck detekt lintDebug testDebugUnitTest assembleDebug
+      emulator-tasks: connectedDebugAndroidTest

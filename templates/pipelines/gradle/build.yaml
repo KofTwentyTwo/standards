@@ -1,0 +1,26 @@
+name: build
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/pr-gates.yaml@v1
+    with:
+      dco: false
+
+  standards:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/standards.yaml@v1
+
+  gradle:
+    permissions:
+      contents: write
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/gradle.yaml@v1
+    with:
+      java-version: '21'
+      tasks: ktlintCheck detekt check
+      artifacts: build/distributions/*.zip

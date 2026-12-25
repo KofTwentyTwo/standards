@@ -11,6 +11,7 @@
 - Name the columns. No `SELECT *` in code that ships.
 - Join with `JOIN ... ON`, and give tables aliases a reader can recognize.
 - Pass values as parameters. Never join strings into a query.
+- Comments are boxes made of `-`. Lines that Liquibase reads, such as `--changeset`, stay as they are.
 
 ## Tables
 
@@ -38,7 +39,9 @@
 --liquibase formatted sql
 
 --changeset james:order-release-hold
---comment: a hold stops an order from shipping until somebody closes it
+-------------------------------------------------------------------
+-- a hold stops an order from shipping until somebody closes it. --
+-------------------------------------------------------------------
 CREATE TABLE order_hold
 (
    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

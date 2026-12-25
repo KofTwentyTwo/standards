@@ -14,7 +14,7 @@ else. The 3-space indent stays. A function ends with a plain expression.
 
 ## Rules
 
-- Header comments are `///` on every item and `//!` on every module. Comments in code are flower boxes.
+- Every comment is a flower box, above modules and items too. No `///` and no `//!`.
 - No `unwrap` or `expect` outside tests. A panic means the program itself is wrong.
 - Libraries define their errors with `thiserror`. Applications add context with `anyhow`.
 - `unsafe` is forbidden. A crate that truly needs it isolates it in one module and explains each block.
@@ -24,24 +24,32 @@ else. The 3-space indent stays. A function ends with a plain expression.
 ## Example
 
 ```rust
-// Copyright (c) 2026 James Maes (KofTwentyTwo)
-// SPDX-License-Identifier: MIT
+/*
+ * Copyright (c) 2026 James Maes (KofTwentyTwo)
+ * SPDX-License-Identifier: MIT
+ */
 
-//! Rules for releasing orders to the warehouse.
+//////////////////////////////////////////////////
+// Rules for releasing orders to the warehouse. //
+//////////////////////////////////////////////////
 
 use crate::model::{CustomerStatus, Order};
 
-/// Decides whether an order can leave the warehouse.
-///
-/// The check lives here, rather than in the shipping page, so that imports follow the
-/// same rules as a person clicking Release.
+////////////////////////////////////////////////////////////////////////////////////
+// Decides whether an order can leave the warehouse.                              //
+//                                                                                //
+// The check lives here, rather than in the shipping page, so that imports follow //
+// the same rules as a person clicking Release.                                   //
+////////////////////////////////////////////////////////////////////////////////////
 #[derive(Debug, Default)]
 pub struct OrderReleaseChecker {
    allowed_open_holds: usize,
 }
 
 impl OrderReleaseChecker {
-   /// Returns true when nothing on the order should stop it from shipping.
+   //////////////////////////////////////////////////////////////////////////
+   // Returns true when nothing on the order should stop it from shipping. //
+   //////////////////////////////////////////////////////////////////////////
    #[must_use]
    pub fn can_release(&self, order: &Order) -> bool {
       ///////////////////////////////////////////////////////////////////////////

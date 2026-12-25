@@ -5,5 +5,6 @@
 - [ ] The threat model still matches what changed
 - [ ] Installed fresh, and updated from the previous version, on every platform it supports
 - [ ] Fuzz and mutation reports read, where the project has them
-- [ ] Notes say what breaks and how to move
+- [ ] The README is right, and `Unreleased` in the CHANGELOG now carries the version and date
+- [ ] The notes say what breaks and how to move
 - [ ] `SECURITY.md` lists the right versions and dates
