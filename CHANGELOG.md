@@ -6,7 +6,7 @@
 
 - Standards for setting up and auditing repositories, for pipelines by kind of repository, and for READMEs
   and changelogs.
-- A pipeline to copy for each of 15 kinds of repository.
+- A pipeline to copy for each of 15 kinds of repository. The common checks run everywhere without copying.
 - Pages for infrastructure, services, apps, agents, shaders, Nix, Ansible, Kubernetes and containers.
 - `tools/check.py`, which checks one repository, and `tools/audit.py`, which checks every one.
 - `access.md`, for machines, SSH keys and secrets.

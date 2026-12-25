@@ -62,7 +62,6 @@ NOT_A_PROJECT = re.compile(r"test|example|sample|fixture|template|config|node_mo
 README_PARTS = ("Quick start", "Develop", "Layout", "Help")
 CHANGELOG_HEADING = re.compile(r"Unreleased|\[?v?\d+\.\d+\.\d+\S*\]? - \d{4}-\d{2}-\d{2}|\d{4}-\d{2}-\d{2}")
 NOTICED_BY_USERS = re.compile(r"(?:feat|fix|perf|security)(?:\(.+\))?!?:|\w+(?:\(.+\))?!:")
-SHARED_WORKFLOWS = ("pr-gates", "standards", "security")
 
 FORBIDDEN_NAMES = re.compile(r"(^|/)(\.env(\.local|\.production)?|id_(rsa|ed25519)|.*\.(tfstate|tfstate\.backup|p12|pfx|jks))$")
 
@@ -328,11 +327,6 @@ def check_pipeline(repository: Repository) -> Iterator[Finding]:
    for path in workflows:
       if re.search(r"^\s+steps:", repository.text(path), re.MULTILINE):
          yield Finding("pipeline", f"{path} has a job built by hand; call a shared workflow, or add what is missing to ci-workflows")
-
-   everything = "\n".join(map(repository.text, workflows))
-   for name in SHARED_WORKFLOWS:
-      if f"/{name}.yaml@" not in everything:
-         yield Finding("pipeline", f"nothing calls the shared {name} workflow")
 
 
 ################################################################

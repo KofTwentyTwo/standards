@@ -54,18 +54,23 @@ Host git.kof22.com
 - Write down beside it who owns it, what stops without it, and how to replace it.
 - The program that needs it receives it when it starts, in memory. It isn't in a file in the repository, on
   a command line, in an image or in a log. `.env.example` lists the names with made-up values.
-- Prefer a sign-in with nothing stored. Next best is a token that renews itself. Anything else ends within
-  90 days.
+- Prefer a sign-in with nothing stored. Next best is a token that renews itself.
 - A new machine proves who it is once, with a code that works one time, and gets its identity from the store.
 - Development and tests run on made-up values, so nobody needs a real secret to start working.
 
-## Nothing expires by surprise
+## Access lasts 30 days
 
-- **Every agent host tests its own access each day and at start:** each forge, registry, tool and secret,
-  using the same settings the agents use, without prompting.
+- Once James approves something, it works for 30 days without asking him again.
+- It renews itself before the 30 days are up, wherever the service allows that. James isn't involved.
+- Where it can't, he is asked a week ahead, and everything that ends that month is renewed in one sitting.
+- A machine's SSH key is the exception. It lasts as long as the machine does.
+
+## Nothing stops by surprise
+
+- **Every agent host tries its own access once a day and at start:** each forge, registry, tool and secret,
+  with the settings the agents use. It only tries. It doesn't sign in again or ask anybody anything.
 - What it can repair, it repairs. For the rest it opens one `needs-james` issue.
-- Anything that ends, whether a token, a certificate, a domain or a license, raises that issue two weeks
-  before.
+- Certificates, domains and licenses raise that issue a week before they end, unless they renew themselves.
 
 ## When access fails
 

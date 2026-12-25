@@ -13,15 +13,20 @@ Every repository has a pipeline from its first commit, and no repository invents
 5. The pipeline runs the same commands a person runs, from `AGENTS.md`.
 6. CircleCI and GitHub Actions are retired. Moving a repository to Gitea means moving its pipeline too.
 
-## Every repository
+## Every repository, without copying anything
 
-These jobs are in every template:
+The forge runs these on every push to every repository, new ones included. They live in one file,
+`every-repository.yaml`, in `ci-workflows`. No repository can leave them out.
 
 | Job | What it checks |
 | --- | --- |
 | `gates` | Commit titles, and no build output in Git |
 | `standards` | Files, README, CHANGELOG, pipeline, headers and comments |
-| `security` | Secrets in the whole history, vulnerable and malicious dependencies, workflow files. Also weekly |
+| `security` | Secrets in the whole history, vulnerable and malicious dependencies, workflow files |
+
+Between pushes, Renovate watches for new vulnerabilities and opens the fix.
+
+A repository adds only the part that is its own: how to build, test, release and deploy it.
 
 ## Pick your kind
 
@@ -66,6 +71,8 @@ under `Differences`.
 
 ## Changing a shared workflow
 
+- `main` in `ci-workflows` is the most protected branch there is. Whoever can write to it can run code in
+  every repository, with that repository's secrets. Every change to it is high risk.
 - Try it from a real repository first, by calling your branch.
 - An input is added, never renamed or removed, within `v1`.
 - **Move the `v1` tag when it merges.** A workflow that isn't in `v1` doesn't exist for anyone who follows

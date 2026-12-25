@@ -42,7 +42,7 @@ Ask once. Never repeat a question in another place, and never ask "shall I conti
 | Merging [high-risk](changes.md#risk) changes | Kept small and separate, so the rest doesn't wait with them |
 | Releases | Everything is ready first; his tag is the only step |
 | Applying infrastructure | One yes: he approves the pull request with its plan, and the pipeline applies it |
-| New access, or access that ended | Checked daily, and asked for two weeks ahead |
+| New access | [Lasts 30 days](access.md#access-lasts-30-days) and renews itself where it can |
 | New repositories and their settings | A pull request to the infrastructure repository |
 | Spending money, deleting data, speaking for him | Always asked, never assumed |
 

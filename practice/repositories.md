@@ -50,15 +50,16 @@ that a tool can make again. Large media goes in Git LFS.
 | Private vulnerability reports | `SECURITY.md` gives the address | On |
 | Description and topics | Filled in | Filled in |
 
-Require the check for each job in the pipeline: `build / gates`, `build / standards`, the build itself and
-`security / security`. A renamed job needs the list changed in the same change, or nothing can merge.
+List each job of the repository's own pipeline as required. The [common checks](pipelines.md#every-repository-without-copying-anything)
+are required by the forge itself. A renamed job needs the list changed at the same time, or nothing can
+merge.
 
 Settings, and new repositories, are a pull request to the infrastructure repository. James merges it and the
 pipeline applies it. Agents never change settings themselves.
 
 ## Checked, always
 
-- **On every push,** the `standards` job runs [`tools/check.py`](../tools/check.py): files, README,
+- **On every push,** to every repository, the forge runs [`tools/check.py`](../tools/check.py): files, README,
   CHANGELOG, pipeline, headers and comments.
 - **Every week,** [`tools/audit.py`](../tools/audit.py) looks at every repository on both forges. It
   compares the settings above, runs the same file checks on `main`, and reports a failing `main`. That is

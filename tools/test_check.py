@@ -12,12 +12,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check import SHARED_WORKFLOWS, Repository, check
+from check import Repository, check
 
 GOOD_FILES = {
    "README.md": "# Sample\n\n## Quick start\n\n## Develop\n\n## Layout\n\n## Help\n",
    "CHANGELOG.md": "# Changelog\n\n## Unreleased\n\n## 1.0.0 - 2026-12-25\n",
-   ".gitea/workflows/build.yaml": "".join(f"uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/{name}.yaml@v1\n" for name in SHARED_WORKFLOWS),
+   ".gitea/workflows/build.yaml": "uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/go.yaml@v1\n",
    "AGENTS.md": "# Sample\n\nLevel: Everything\n",
    "CLAUDE.md": "@AGENTS.md\n",
    ".gitignore": "build/\n",

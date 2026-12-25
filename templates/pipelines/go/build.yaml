@@ -8,14 +8,6 @@ permissions:
   contents: read
 
 jobs:
-  gates:
-    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/pr-gates.yaml@v1
-    with:
-      dco: false
-
-  standards:
-    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/standards.yaml@v1
-
   go:
     permissions:
       contents: write
