@@ -38,11 +38,11 @@ that a tool can make again. Large media goes in Git LFS.
 | Checks before merge | Required, listed by name | Required, listed by name |
 | Branch up to date before merge | Required | Required |
 | Signed commits | Required | Required |
-| Who may merge | James and the merge bot | James and the merge bot |
+| Who may merge | The merge bot and agents | The merge bot and agents |
 | Administrators skip the rules | Blocked | Nobody on the bypass list |
 | Merge style | Squash only | Squash only |
 | Branch after merge | Deleted | Deleted |
-| `v*` tags | Only James creates them | Ruleset, only James bypasses it |
+| `v*` tags | Protected, for named accounts | Protected by a ruleset, for named accounts |
 | Issues | On | On, off for a mirror |
 | Wiki and projects | Off | Off |
 | Actions | On, read-only by default | On, read-only by default, can't approve |
@@ -55,8 +55,8 @@ List each job of the repository's own pipeline as required. The [common checks](
 are required by the forge itself. A renamed job needs the list changed at the same time, or nothing can
 merge.
 
-Settings, and new repositories, are a pull request to the infrastructure repository. James merges it and the
-pipeline applies it. Agents never change settings themselves.
+Settings, and new repositories, are a pull request to the infrastructure repository. It merges and the
+pipeline applies it.
 
 ## Checked, always
 

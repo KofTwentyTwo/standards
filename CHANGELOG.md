@@ -19,7 +19,7 @@
 - Every comment sits in a box. `///` and docstrings are gone, and the linters no longer ask for them.
 - Coverage is 90% of changed lines and never falling, instead of 100% for libraries.
 - Agents and scripts use bash, never zsh.
-- Agents work without waiting. The merge bot may merge medium-risk changes that reach nobody until a release.
+- Agents work without waiting. Pull requests merge when the checks and reviews pass; James doesn't merge them.
 
 ### Removed
 

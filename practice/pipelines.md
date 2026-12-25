@@ -46,7 +46,7 @@ A repository adds only the part that is its own: how to build, test, release and
 | Website or web app | [web-app](../templates/pipelines/web-app) | `node`, then `container` | `container`, then GitOps |
 | Python | [python](../templates/pipelines/python) | `node`, with `uv` on | `node`, on a tag |
 | Go | [go](../templates/pipelines/go) | `go` | `go`, on a tag |
-| OpenTofu, Ansible | [infrastructure](../templates/pipelines/infrastructure) | `lint` | The pipeline applies the plan James merged |
+| OpenTofu, Ansible | [infrastructure](../templates/pipelines/infrastructure) | `lint` | The pipeline applies the merged plan |
 | Kubernetes, GitOps | [gitops](../templates/pipelines/gitops) | `manifests` | The cluster follows `main` |
 | Documents, notes, settings | [documents](../templates/pipelines/documents) | `lint` | Nothing |
 
@@ -61,7 +61,7 @@ workflow, a template here and a row above. Until then it uses `documents` and sa
 | --- | --- | --- |
 | A push to a branch | Build, test, check | Build, test, check, build the image |
 | A merge to `main` | Same again | Push the image, update the GitOps repository, deploy |
-| A `v*` tag, by James | Build again from nothing, sign, publish | Not needed; the image is the version |
+| A `v*` tag | Build again from nothing, sign, publish | Not needed; the image is the version |
 
 - Test the exact thing that ships. Build it once, and promote that.
 - A failed deploy goes back to the previous image by reverting the GitOps change.

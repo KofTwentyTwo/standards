@@ -14,7 +14,7 @@ follows the versions and support rules only if someone depends on its API.
 
 1. Fill in the [release checklist](../templates/release.md) for a major or minor version. A patch needs
    only green checks.
-2. James creates the tag. Nobody else, and no agent, can.
+2. James says that it ships. The agent then creates the tag.
 3. The shared release workflow does the rest: runs every check again without caches, builds, signs,
    drafts the release with all of its files, then publishes.
 

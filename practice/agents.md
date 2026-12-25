@@ -40,11 +40,9 @@ Ask once. Never repeat a question in another place, and never ask "shall I conti
 
 | What waits for him | How the wait is kept short |
 | --- | --- |
-| Merging [high-risk](changes.md#risk) changes | Kept small and separate, so the rest doesn't wait with them |
-| Releases | Everything is ready first; his tag is the only step |
-| Applying infrastructure | One yes: he approves the pull request with its plan, and the pipeline applies it |
+| Deciding to release | He says so once. The agent tags it and does the rest |
+| Infrastructure that stops something in use, or replaces stored data | One yes that names what stops and for how long |
 | New access | [Lasts 30 days](access.md#access-lasts-30-days) and renews itself where it can |
-| New repositories and their settings | A pull request to the infrastructure repository |
 | Spending money, deleting data, speaking for him | Always asked, never assumed |
 
 Anything else that waits for him is a fault in these standards. Open a pull request to fix it.

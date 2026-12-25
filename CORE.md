@@ -37,8 +37,8 @@ Each repository names its level in `AGENTS.md`. Each level includes the ones abo
 2. A pull request merges only when the build, tests, linters, secret scan and dependency scan pass.
 3. A pull request does one thing. Aim for under 400 changed lines.
 4. A bug fix includes a test that fails without the fix.
-5. A model from a different provider than the author reviews every pull request. James reads the
-   code himself when the change is [high risk](practice/changes.md#risk).
+5. A model from a different provider than the author reviews every pull request, and a third one too when
+   the change is [high risk](practice/changes.md#risk). James doesn't review or merge.
 6. Every repository is [set up the same way](practice/repositories.md) and has a pipeline from its first
    commit, [made from the shared workflows](practice/pipelines.md). Nobody builds one from scratch.
 7. Before every merge, the README of each project touched is read and still true, and the CHANGELOG has a
@@ -69,8 +69,8 @@ Each repository names its level in `AGENTS.md`. Each level includes the ones abo
    pushes, opens the pull request and fixes what the checks find, all without asking.
 2. If a choice can be undone, it decides and says so. If not, it asks James once, with a recommendation, and
    works on something else meanwhile.
-3. It never merges, releases, deploys, changes settings or permissions, or deletes data. The merge bot
-   merges what the [risk rules](practice/changes.md#risk) allow.
+3. It merges when the [rules](practice/changes.md#risk) are met. It never goes around a check, gives itself
+   more access, or deletes data that can't be made again.
 4. It uses its own identity and keys, never a person's, on machines [set up for it](practice/access.md).
 5. It runs its commands in bash, never zsh.
 6. It reports what it ran, what failed and what it did not check.

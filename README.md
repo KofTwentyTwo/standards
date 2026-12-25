@@ -18,7 +18,7 @@ companies [add a page of their own](practice/companies.md).
 | --- | --- |
 | [Java](code/java.md) | [Changes](practice/changes.md): branches, pull requests, review, CI, dependencies |
 | [Kotlin and Android](code/kotlin.md) | [Testing](practice/testing.md) |
-| [Swift, iOS and macOS](code/swift.md) | [Agents](practice/agents.md): working alone, what waits for James |
+| [Swift, iOS and macOS](code/swift.md) | [Agents](practice/agents.md): working alone, what still waits |
 | [C# and Windows](code/csharp.md) | [Security](practice/security.md): accounts, data, vulnerabilities, incidents |
 | [TypeScript, React and CSS](code/typescript.md) | [Infrastructure](practice/infrastructure.md): OpenTofu, Ansible, Kubernetes, containers, Nix |
 | [Python](code/python.md) | [Services](practice/services.md): APIs, jobs, messages, logs, health |
@@ -42,7 +42,7 @@ disagree, the setting wins and the page is wrong.
 2. Copy the [pipeline for its kind](practice/pipelines.md#pick-your-kind) into `.gitea/workflows/`.
 3. Copy the settings named on the language page, plus the ones
    [every repository has](practice/repositories.md#files).
-4. Ask James to apply the [forge settings](practice/repositories.md#settings).
+4. Apply the [forge settings](practice/repositories.md#settings).
 5. Run `python tools/check.py <path>` from a clone of this repository.
 
 ### Set up an editor
@@ -82,7 +82,7 @@ Prefer changing a setting to writing a sentence. A page stays under about 700 wo
 
 ## Release
 
-James tags `v2.1.0` on `main`, then moves `v2` to it. Pipelines everywhere run the checker at `v2`, so
+Tag `v2.1.0` on `main`, then move `v2` to it. Pipelines everywhere run the checker at `v2`, so
 moving that tag is the release. A rule that breaks existing repositories is a new major version.
 
 ## Help

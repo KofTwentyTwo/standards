@@ -28,9 +28,9 @@ copied.
 | Which branches, and what are they called? | [One `main`, short branches](changes.md#branches-and-commits) |
 | Does a change need a ticket? | No |
 | Who approves, and who merges? | [The risk decides](changes.md#risk) |
-| May a bot merge? | Yes, low and medium risk |
+| May a bot or an agent merge? | Yes, everything that meets the rules |
 | Which pipelines? | [`ci-workflows`](pipelines.md) |
-| Who deploys, and who applies infrastructure? | The pipeline, after James merges |
+| Who deploys, and who applies infrastructure? | The pipeline, after the merge |
 | Which AI tools, on whose subscription, on which machines? | Its own, on [its own agent hosts](access.md#machines) |
 | Which account do agents use? | Their own, never a person's |
 | Who gives access, and for how long? | [James, for 30 days](access.md#access-lasts-30-days) |

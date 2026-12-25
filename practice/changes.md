@@ -32,20 +32,18 @@ that exists on one machine only is not done.
 Two questions decide the level: **can it hurt someone, and can it be undone?** The rules decide, not the
 author. A change that fits two levels takes the higher one.
 
-| Level | What it is | Who merges |
+| Level | What it is | What it needs, besides green checks |
 | --- | --- | --- |
-| **Low** | Documents and tests. Small updates to locked dependencies. A pipeline copied from a template. Any change to a repository nobody depends on | The merge bot |
-| **Medium** | Ordinary features and fixes, and new tools used only for development | The merge bot, when merging reaches nobody by itself, as in a library or an app that waits for a release. James, when merging deploys |
-| **High** | Sign-in and permissions, money, migrations and stored data, infrastructure, shared workflows, new dependencies in what ships, agent settings, or a break for other people | James, after reading the code |
+| **Low** | Documents and tests. Small updates to locked dependencies. A pipeline copied from a template. Any change to a repository nobody depends on | One review, by a model from another provider |
+| **Medium** | Ordinary features and fixes, and new tools used only for development | The same, and the pull request says how it was tried |
+| **High** | Sign-in and permissions, money, migrations and stored data, infrastructure, shared workflows, new dependencies in what ships, agent settings, or a break for other people | A second review, by the third provider. The pull request says how to undo the change |
 
-- The merge bot merges when every check is green, the review has no open finding, and the branch is up to
-  date. It updates branches by itself.
-- A service moves its medium changes to the merge bot once a bad deploy is noticed and rolled back without
-  anybody's help, and that has been tried.
+- **Nobody waits for James.** The merge bot merges when every check is green, no review finding is open, and
+  the branch is up to date. Where there is no bot yet, the agent that wrote the change merges it on the same
+  terms, and says so when a review wasn't possible.
+- When merging deploys, whoever merged it watches the deploy and reverts it if it goes wrong.
 - Over 400 changed lines or 15 files, split it. If it can't be split, it goes up a level.
 - Keep the high-risk part of a change in its own small pull request, so the rest doesn't wait with it.
-- A repository starts with three weeks in which the bot labels pull requests and merges none. It goes live
-  when the labels were right. Infrastructure repositories never use it.
 
 ## Review
 
