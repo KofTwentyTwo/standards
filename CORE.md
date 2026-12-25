@@ -1,6 +1,19 @@
 # Core
 
-These rules apply to every repository. Everything else in the standards adds detail to one of them.
+These rules apply to every KofTwentyTwo repository. Everything else in the standards adds detail to one of them.
+
+## Where these apply
+
+A repository's `origin` decides whose rules it follows:
+
+| `origin` is on | Follow |
+| --- | --- |
+| `git.kof22.com`, or the same owners on GitHub | These standards |
+| Any other server or owner | That company's own standards, whoever owns the company |
+
+Another company's work uses that company's accounts, keys, machines, pipelines and tickets. Nothing crosses
+over: no code, data, secrets or agent sessions. If that company has written nothing about something, ask
+James. Don't fill the gap from here.
 
 ## Levels
 

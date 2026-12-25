@@ -9,7 +9,7 @@ do is open a bad pull request.
   change infrastructure. That makes it safe to run them with full access and no prompts.
 - Each repository is one project, cloned by the agent tool. Each task is one thread in its own worktree.
   An agent never works in a person's checkout.
-- Work for an employer or a client stays on that company's own machines and accounts.
+- [Another company's work](../CORE.md#where-these-apply) stays on that company's own machines and accounts.
 - A task that needs Windows or a Mac goes to a host of that kind. Signing and releases run only on
   release runners.
 - Commands run in bash, whatever shell people use there. [Here is why](../code/shell.md#which-shell).

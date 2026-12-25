@@ -1,4 +1,4 @@
-##################################################################################
-# The decision template points at a file that exists only once somebody uses it. #
-##################################################################################
-exclude = ['NNNN-title\.md$']
+###############################################################
+# Templates link to files that exist only once they are used. #
+###############################################################
+exclude = ['NNNN-title\.md$', '%7B%7B']
