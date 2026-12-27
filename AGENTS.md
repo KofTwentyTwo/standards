@@ -32,4 +32,6 @@ python tools/check.py . --all
 
 ## Differences
 
-None.
+Release workers normally run on version tags. The isolated standards publisher runs on approved
+pushes to protected `main` because it must create the version tag and update `v2` together.
+Ordinary runners have no publishing access.

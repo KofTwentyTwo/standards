@@ -1,0 +1,16 @@
+---
+################################################
+# Copyright (c) 2026 James Maes (KofTwentyTwo) #
+# SPDX-License-Identifier: MIT                 #
+################################################
+name: release
+"on":
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  standards:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/release-standards.yaml@194a9086f9c29ba1b406bb8baf57d8cde675fcd2
+    with:
+      approval: ${{ vars.STANDARDS_RELEASE || '' }}

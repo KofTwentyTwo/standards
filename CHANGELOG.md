@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added for the next release
+
+- Approved 2.x releases have a shared workflow for signed tags and Gitea release notes.
+
 ## 2.1.0 - 2026-12-27
 
 ### Added

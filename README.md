@@ -86,8 +86,15 @@ Prefer changing a setting to writing a sentence. A page stays under about 700 wo
 
 ## Release
 
-Tag the approved version on `main`, then move `v2` to the same commit for a 2.x release. Pipelines everywhere run the checker at `v2`, so
-moving that tag is the release. A rule that breaks existing repositories is a new major version.
+For an approved 2.x release, put the version and full SHA of the tested `main` commit in
+[`release.txt`](release.txt). The owner sets `STANDARDS_RELEASE` to the same line before merge.
+The [release workflow](.gitea/workflows/release.yaml) checks the request on the branch. On a matching
+push to `main`, the isolated publisher verifies both commits and their checks, pushes the signed
+version and `v2` together, then publishes the changelog notes. A skipped publisher means no release.
+If approval comes later, rerun the current `main` push after setting the variable. Clear it after
+publication. To stop releases, disable worker access and keep published tags intact.
+
+Use `v2` for compatible updates or pin a version. Breaking rules require a new major version.
 
 ## Help
 
