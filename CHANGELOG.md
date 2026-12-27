@@ -15,11 +15,13 @@
 
 ### Changed
 
+- Another agent using a different model from another provider reviews the staged change before
+  every commit. Only cleared work can be pushed. The three-round limit includes follow-up commits.
 - Everything is rewritten as short plain pages. Rules have no numbers.
 - Every comment sits in a box. `///` and docstrings are gone, and the linters no longer ask for them.
 - Coverage is 90% of changed lines and never falling, instead of 100% for libraries.
 - Agents and scripts use bash, never zsh.
-- Agents work without waiting. Pull requests merge when the checks and reviews pass; James doesn't merge them.
+- Agents continue independent work while a review is blocked.
 
 ### Removed
 

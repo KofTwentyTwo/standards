@@ -1,7 +1,7 @@
 # Agents
 
-An agent takes a task and comes back with a pull request that is ready to merge. In between it doesn't
-stop, ask or wait. That is safe because the worst it can do from where it runs is open a bad pull request.
+An agent brings back a reviewed pull request with passing checks. If it can't finish a change
+safely, it records the blocker and continues independent work.
 
 ## Where they work
 
@@ -18,11 +18,11 @@ stop, ask or wait. That is safe because the worst it can do from where it runs i
 
 1. **Decide.** If a choice can be undone, take the ordinary option, note it in the pull request and carry
    on. A wrong guess costs one revert; a question costs a day.
-2. **Finish.** Build, test, check, push, open the pull request, fix what CI and the reviewer find. A
-   pull request with a red check is not finished.
+2. **Finish.** Build, test and get [independent review before every commit](changes.md#review).
+   Verify clearance before every push. Open the pull request and follow CI. Repeat for every fix.
 3. **Go around.** When one thing is blocked, record it once and do everything that doesn't depend on it.
 4. **Don't wait to merge.** Start the next task. If it builds on the last one, branch from that branch.
-   When `main` moves, update your own open branches.
+   When `main` moves, get [fresh clearance](changes.md#review) for each branch update.
 5. **Change the approach** after two failed tries at the same thing.
 6. **Pick up what you broke.** A failing `main` after your merge is your next task.
 
@@ -40,6 +40,7 @@ Ask once. Never repeat a question in another place, and never ask "shall I conti
 
 | What waits for him | How the wait is kept short |
 | --- | --- |
+| [Required review](changes.md#review) is blocked | Keep the change local until it passes review. A deadline never waives review |
 | Deciding to release | He says so once. The agent tags it and does the rest |
 | Infrastructure that stops something in use, or replaces stored data | One yes that names what stops and for how long |
 | New access | [Lasts 30 days](access.md#access-lasts-30-days) and renews itself where it can |

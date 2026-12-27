@@ -4,8 +4,8 @@ Level: {{Everything, Runs for people, or Installed by others}}
 
 {{One sentence: what this is and who uses it.}}
 
-Follow the {{company}} standards: `CORE.md`, `code/README.md` and `code/{{language}}.md`. Run commands in
-bash.
+Read the {{company}} standards in `CORE.md`, `practice/agents.md`, `code/README.md` and `code/{{language}}.md`.
+Follow `practice/changes.md` for review before every commit and clearance before every push. Use bash.
 
 ## Commands
 

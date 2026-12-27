@@ -24,8 +24,8 @@ that was not checked. The branch is up to date with `main` before it merges.
 Every pull request leaves the [README](writing.md#readme) true and the [CHANGELOG](writing.md#changelog)
 complete, for every project it touches.
 
-A change is done when the branch is pushed, the pull request is open and every check is green. Work
-that exists on one machine only is not done.
+A change is ready when the reviewed branch is pushed, the pull request is open, every finding is
+resolved and every check is green.
 
 ## Risk
 
@@ -38,22 +38,39 @@ author. A change that fits two levels takes the higher one.
 | **Medium** | Ordinary features and fixes, and new tools used only for development | The same, and the pull request says how it was tried |
 | **High** | Sign-in and permissions, money, migrations and stored data, infrastructure, shared workflows, new dependencies in what ships, agent settings, or a break for other people | A second review, by the third provider. The pull request says how to undo the change |
 
-- **Nobody waits for James.** The merge bot merges when every check is green, no review finding is open, and
-  the branch is up to date. Where there is no bot yet, the agent that wrote the change merges it on the same
-  terms, and says so when a review wasn't possible.
+- The merge bot, or the authoring agent where there is no bot, merges only after the required reviews,
+  with no open findings, green checks and an up-to-date branch.
 - When merging deploys, whoever merged it watches the deploy and reverts it if it goes wrong.
 - Over 400 changed lines or 15 files, split it. If it can't be split, it goes up a level.
 - Keep the high-risk part of a change in its own small pull request, so the rest doesn't wait with it.
 
 ## Review
 
-- The reviewer is a model from a different provider than the author. It gets the diff, `AGENTS.md`, the
-  README of every project touched, the house style and the language page.
-- It looks for wrong behavior first, then missing tests, then security, then style. It also asks
-  whether every comment would make sense to someone who never saw the pull request, which README sentences
-  are now wrong, and whether a user would notice something the CHANGELOG leaves out.
-- Every finding is fixed or answered. After three rounds, it becomes a
-  [`needs-james`](agents.md#asking-james) issue, and the author moves on to something else.
+Get independent review before every commit, including CI fixes. Verify clearance before every
+push, including commands that send commits to open a pull request. Review incoming Renovate and
+contributor changes before merge. Apply the same rules to any updates we make.
+
+1. Stage only the intended files. Record the base commit and staged tree (`git write-tree`).
+   Run local checks and isolate untrusted changes from secrets.
+2. Use a separate agent on a different model from another provider, independent of all authors,
+   including workers. For [high risk](#risk), add a second reviewer from a third provider and a
+   rollback plan. Use only approved accounts.
+3. Give each reviewer the request, full staged diff including new files, complete proposed pull
+   request diff, instructions, READMEs, relevant standards and test results. Reviewers check
+   behavior, tests, security, style and documentation. They report findings or clearance without
+   editing, committing or delegating.
+4. Fix material issues or rebut them with evidence. Separate optional suggestions. Rerun checks
+   after edits. Send edits, conflict resolutions and disputes back to all reviewers with earlier
+   findings and responses, even if a dispute leaves the diff unchanged.
+5. Allow at most three rounds per change across all commits and pushes. One round covers all
+   reviewers. A base-only update with an identical patch needs fresh confirmation from each
+   reviewer without spending a round. If review is unavailable or blocked at the limit, stop,
+   open one [`needs-james` issue](agents.md#asking-james) and continue independent work.
+6. Immediately before committing, verify that the base and staged tree match what every required
+   reviewer accepted. Push only that work. Record the base, tree, author and reviewer models and
+   providers, rounds, findings, resolutions and checks in the task and pull request.
+7. Before merging, verify the actual pull request diff and current head against the clearance.
+   Missing review, unresolved material findings, missing approvals or failing checks block merge.
 
 ## Checks
 
