@@ -67,6 +67,8 @@ workflow, a template here and a row above. Until then it uses `documents` and sa
 - A failed deploy goes back to the previous image by reverting the GitOps change.
 - A failing `main` is fixed before anything else merges.
 - Aim for an answer in 10 minutes. Cache dependencies in builds, never in releases.
+- Resolve Maven Central downloads through the company mirror in builds, scans and container stages.
+  Keep private repositories separate. Check a clean cache with direct Central access blocked.
 
 QQQ libraries still release from `develop` and `release/` branches, which `maven` handles. They say so
 under `Differences`.

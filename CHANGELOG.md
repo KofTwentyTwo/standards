@@ -15,6 +15,7 @@
 
 ### Changed
 
+- KOF pipelines use the company mirror for Maven Central downloads.
 - Another agent using a different model from another provider reviews the staged change before
   every commit. Only cleared work can be pushed. The three-round limit includes follow-up commits.
 - Everything is rewritten as short plain pages. Rules have no numbers.
