@@ -31,6 +31,7 @@ Nothing is ever built or published from a person's machine.
 | Kind | Signed with |
 | --- | --- |
 | Windows programs and installers | Azure Trusted Signing, with a timestamp |
+| Linux desktop | Signed repository metadata covering package hashes, or a detached signature for direct downloads. Publish verification instructions and the signing key fingerprint |
 | Mac apps | Developer ID, notarized and stapled |
 | iPhone and Android apps | The store's signing |
 | Container images | Sigstore |

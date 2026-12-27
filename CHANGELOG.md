@@ -4,6 +4,7 @@
 
 ### Added
 
+- A common layout, terminal conventions and a platform guide template for cross-platform apps.
 - Standards for setting up and auditing repositories, for pipelines by kind of repository, and for READMEs
   and changelogs.
 - A pipeline to copy for each of 15 kinds of repository. The common checks run everywhere without copying.

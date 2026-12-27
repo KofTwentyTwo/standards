@@ -50,10 +50,15 @@ A repository adds only the part that is its own: how to build, test, release and
 | Kubernetes, GitOps | [gitops](../templates/pipelines/gitops) | `manifests` | The cluster follows `main` |
 | Documents, notes, settings | [documents](../templates/pipelines/documents) | `lint` | Nothing |
 
-C and C++ use the row for the platform they ship on.
+C and C++ use the row for the platform they ship on. For [cross-platform apps](cross-platform-apps.md),
+give each platform's workflow files distinct names. Keep their triggers and permissions separate.
+Run commands from the matching folder. Coordinate tag jobs so only one publishes the product release.
+Add missing coordination to the shared workflows before publishing.
 
-**Not built yet:** Rust, Nix and hardware (KiCad). The first repository to need one adds the shared
-workflow, a template here and a row above. Until then it uses `documents` and says so under `Differences`.
+**Not built yet:** Linux desktop, Rust, Nix and hardware (KiCad). The first project adds the shared
+workflow, a template and a row here. Meanwhile use `documents` for that part, record the gap under
+`Differences` and keep all existing checks. Run the platform checks locally. Documentation checks
+alone never qualify a package for release.
 
 ## From a change to people
 
