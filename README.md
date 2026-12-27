@@ -27,6 +27,7 @@ companies [add a page of their own](practice/companies.md).
 | [C, C++ and shaders](code/cpp.md) | [Hardware](practice/hardware.md): electrical, boards, enclosures, firmware |
 | [Bash and PowerShell](code/shell.md) | [Writing](practice/writing.md): READMEs, decisions, guides, websites |
 | [SQL and migrations](code/sql.md) | [Repositories](practice/repositories.md): files, settings, audits |
+| | [Cross-platform apps](practice/cross-platform-apps.md) and [platform guide template](templates/platforms.md) |
 | | [Pipelines](practice/pipelines.md): which shared workflow each kind uses |
 | | [Access](practice/access.md): machines, SSH and secrets |
 | | [Companies](practice/companies.md): what is shared, what each company decides |
@@ -75,7 +76,7 @@ Prefer changing a setting to writing a sentence. A page stays under about 700 wo
 | [`code/`](code/README.md) | The house style, and a page for each language |
 | [`practice/`](practice) | A page for each kind of work |
 | [`configs/`](configs) | Settings for formatters, linters, editors and scanners |
-| [`templates/`](templates) | Starting files for repositories, pipelines, companies, decisions and reviews |
+| [`templates/`](templates) | Starting files for repositories, pipelines, platform guides, companies, decisions and reviews |
 | [`tools/`](tools) | `check.py` checks one repository; `audit.py` checks every repository on a forge |
 | `company.toml` | KofTwentyTwo's own answers, for the tools |
 | `default.json` | The Renovate settings every repository shares |

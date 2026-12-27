@@ -25,7 +25,11 @@ versions live in `Directory.Packages.props`, which starts from
 ## Windows apps
 
 - WinUI 3 for new apps, WPF where its controls are needed, CommunityToolkit.Mvvm for both.
-- `<App>` holds windows only, `<App>.Core` holds everything testable, `<App>.Cli` is optional.
+- For Windows alone, `<App>` holds windows only, `<App>.Core` holds everything testable and
+  `<App>.Cli` is optional.
+- For [cross-platform apps](../practice/cross-platform-apps.md), put the Windows shell in `windows/`,
+  `<App>.Core` in `core/` and `<App>.Cli` in `cli/`. The command hosts the interactive view in `tui/` on
+  every desktop.
 - Use the `KofTwentyTwo.AppKit` packages for paths, settings, logs, secrets, About and updates.
 - Settings and logs live under `%LOCALAPPDATA%\<id>`. Secrets go in Credential Manager. A
   `<ID>_DATA_DIR` variable moves all of it for tests.

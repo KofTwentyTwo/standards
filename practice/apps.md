@@ -37,6 +37,8 @@ Meet WCAG 2.2 AA, on every platform.
 
 ## Phone and desktop
 
+For one product on several operating systems, follow [Cross-platform apps](cross-platform-apps.md).
+
 - Work offline where it makes sense, and sync quietly when the network returns.
 - Store the person's data where the platform expects, and let them export it and delete it.
 - The version, a way to report a problem and the licenses are easy to find.
