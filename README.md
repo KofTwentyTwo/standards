@@ -40,11 +40,14 @@ disagree, the setting wins and the page is wrong.
 ### Start a repository
 
 1. Copy [`templates/repo/`](templates/repo) and fill in the blanks.
-2. Copy the [pipeline for its kind](practice/pipelines.md#pick-your-kind) into `.gitea/workflows/`.
-3. Copy the settings named on the language page, plus the ones
+2. For a [cross-platform desktop app](practice/cross-platform-apps.md), put `App: cross-platform` on
+   its own line in `AGENTS.md`. Fill in [the guide](templates/platforms.md) as `docs/platforms.md`
+   and link it from the README, even when only the first platform exists.
+3. Copy the [pipeline for its kind](practice/pipelines.md#pick-your-kind) into `.gitea/workflows/`.
+4. Copy the settings named on the language page, plus the ones
    [every repository has](practice/repositories.md#files).
-4. Apply the [forge settings](practice/repositories.md#settings).
-5. Run `python tools/check.py <path>` from a clone of this repository.
+5. Apply the [forge settings](practice/repositories.md#settings).
+6. Run `python tools/check.py <path>` from a clone of this repository.
 
 ### Set up an editor
 
@@ -83,7 +86,7 @@ Prefer changing a setting to writing a sentence. A page stays under about 700 wo
 
 ## Release
 
-Tag `v2.1.0` on `main`, then move `v2` to it. Pipelines everywhere run the checker at `v2`, so
+Tag the approved version on `main`, then move `v2` to the same commit for a 2.x release. Pipelines everywhere run the checker at `v2`, so
 moving that tag is the release. A rule that breaks existing repositories is a new major version.
 
 ## Help

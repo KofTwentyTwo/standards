@@ -23,7 +23,7 @@ The forge runs these on every push to every repository, new ones included. They 
 | Job | What it checks |
 | --- | --- |
 | `gates` | Commit titles, and no build output in Git |
-| `standards` | Files, README, CHANGELOG, pipeline, headers and comments |
+| `standards` | Files, README, CHANGELOG, platform guide, pipeline, headers and comments |
 | `security` | Secrets in the whole history, vulnerable and malicious dependencies, workflow files |
 
 Between pushes, Renovate watches for new vulnerabilities and opens the fix.

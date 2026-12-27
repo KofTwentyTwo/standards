@@ -6,6 +6,9 @@ same result from the same action whether they use a window, a terminal or a shor
 Use these defaults for new cross-platform desktop apps and ports. Existing apps keep working
 layouts and engines. Map them to these roles when adding a platform. Record lasting [differences](../CORE.md#doing-it-differently).
 
+Start with [the repository instructions](../README.md#start-a-repository). Keep the reading
+instruction in `AGENTS.md`. See [what the checker recognizes](repositories.md#cross-platform-apps).
+
 ## Where things go
 
 Put the app at the root, or under `app/` when the product also includes a site or hardware.

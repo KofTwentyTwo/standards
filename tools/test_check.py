@@ -196,6 +196,107 @@ class CheckTest(unittest.TestCase):
       self.commit({"agent/README.md": "# Agent\n", "README.md": GOOD_FILES["README.md"] + "\nagent\n"})
       self.assertEqual(self.names(), [])
 
+   #################################################################
+   # Declaring the app works before the first project file exists. #
+   #################################################################
+   def test_declared_app_needs_instructions_guide_and_link(self) -> None:
+      agents = GOOD_FILES["AGENTS.md"] + "App: cross-platform  \n"
+      self.commit({"AGENTS.md": agents})
+      self.assertEqual(self.names(), ["platforms"] * 3)
+      self.commit({"AGENTS.md": agents + "Read practice/cross-platform-apps.md\n", "README.md": GOOD_FILES["README.md"] + "[Platforms](docs/platforms.md)\n"})
+      self.assertEqual(self.names(), ["platforms"])
+      self.commit({"docs/platforms.md": "  \n"})
+      self.assertEqual(self.names(), ["platforms"])
+      self.commit({"docs/platforms.md": "# Reader\n\n{{Fill this in}}\n"})
+      self.assertEqual(self.names(), ["platforms"])
+      self.commit({"docs/platforms.md": "# Reader\n\nWindows and Mac both open files.\n"})
+      self.assertEqual(self.names(everything=True), [])
+
+   ################################################################
+   # Check the two supported layouts when the first port appears. #
+   ################################################################
+   def test_new_port_prompts_even_without_declaration(self) -> None:
+      self.commit({"windows/src/Viewer.csproj": "", "windows/src/README.md": "Viewer", "README.md": GOOD_FILES["README.md"] + "Viewer\n"})
+      self.assertEqual(self.names(), [])
+      self.commit({"linux/CMakeLists.txt": ""})
+      self.assertIn("platforms", self.names())
+      self.git("rm", "-r", "--quiet", "linux", "windows")
+      self.commit({"app/macos/Viewer.xcodeproj/project.pbxproj": "", "app/ios/Viewer.xcodeproj/project.pbxproj": ""})
+      self.assertIn("platforms", self.names())
+
+   ##################################################################
+   # Templates, shared code and a single target do not make a port. #
+   ##################################################################
+   def test_other_projects_keep_their_existing_checks(self) -> None:
+      self.commit({"templates/repo/AGENTS.md": "App: cross-platform\n", "apple/CMakeLists.txt": "", "ios/App.xcodeproj/project.pbxproj": "", "linux/README.md": "notes"})
+      self.assertEqual(self.names(), [])
+
+   ###########################################################
+   # Existing products adopt the guide with their next port. #
+   ###########################################################
+   def test_existing_layout_waits_for_next_platform(self) -> None:
+      self.git("switch", "--quiet", "main")
+      self.commit({"macos/App.xcodeproj/project.pbxproj": "", "ios/App.xcodeproj/project.pbxproj": ""})
+      self.git("switch", "--quiet", "--create", "port")
+      self.assertEqual(self.names(everything=True), [])
+      self.commit({"linux/CMakeLists.txt": ""})
+      self.assertIn("platforms", self.names())
+
+   #############################################################
+   # Start a real project with the files a contributor copies. #
+   #############################################################
+   def test_starter_instructions_lead_to_a_checked_guide(self) -> None:
+      templates = Path(__file__).resolve().parents[1] / "templates"
+      agents = (templates / "repo/AGENTS.md").read_text(encoding="utf-8")
+      agents = agents.replace("{{Everything, Runs for people, or Installed by others}}", "Everything")
+      prompt = next(line for line in agents.splitlines() if "App: cross-platform" in line)
+      agents = agents.replace(prompt, "App: cross-platform")
+      self.assertIn("practice/cross-platform-apps.md", agents)
+      self.commit({"AGENTS.md": agents, "docs/platforms.md": (templates / "platforms.md").read_text(encoding="utf-8")})
+      self.assertEqual(self.names(), ["platforms", "platforms"])
+      self.commit({"README.md": GOOD_FILES["README.md"] + "[Tasks](./docs/platforms.md)\n", "docs/platforms.md": "# Tasks\n\nOpen a document.\n"})
+      self.assertEqual(self.names(), [])
+      self.git("rm", "--cached", "--quiet", "docs/platforms.md")
+      self.assertEqual(self.names(), ["platforms"])
+
+   ####################################################################
+   # A new platform can use a Swift package without an Xcode project. #
+   ####################################################################
+   def test_swift_package_and_named_difference(self) -> None:
+      self.commit({"linux/CMakeLists.txt": "", "macos/Package.swift": HEADER, "macos/Package.resolved": "", "macos/README.md": "Mac", "README.md": GOOD_FILES["README.md"] + "Mac\n"})
+      self.assertIn("platforms", self.names())
+      self.commit({"AGENTS.md": GOOD_FILES["AGENTS.md"] + "\n## Differences\n\n- `platforms`: builds library samples only.\n"})
+      self.assertEqual(self.names(), [])
+
+   ###################################################################################
+   # A project with two existing targets needs a declaration when it adopts a guide. #
+   ###################################################################################
+   def test_guide_introduced_on_branch(self) -> None:
+      self.git("switch", "--quiet", "main")
+      self.commit({"macos/App.xcodeproj/project.pbxproj": "", "linux/CMakeLists.txt": ""})
+      self.git("switch", "--quiet", "--create", "guide")
+      self.commit({"docs/platforms.md": "# Open a file\n", "README.md": GOOD_FILES["README.md"] + "[Platforms](docs/platforms.md)\n"})
+      self.assertIn("platforms", self.names())
+
+   ######################################################################
+   # Dropping the guide and declaration together must still be visible. #
+   ######################################################################
+   def test_guide_removed_from_base(self) -> None:
+      self.git("switch", "--quiet", "main")
+      self.commit(
+         {
+            "macos/App.xcodeproj/project.pbxproj": "",
+            "linux/CMakeLists.txt": "",
+            "AGENTS.md": GOOD_FILES["AGENTS.md"] + "App: cross-platform\nRead practice/cross-platform-apps.md\n",
+            "docs/platforms.md": "# Open a file\n",
+            "README.md": GOOD_FILES["README.md"] + "[Platforms](docs/platforms.md)\n",
+         }
+      )
+      self.git("switch", "--quiet", "--create", "remove")
+      self.git("rm", "--quiet", "docs/platforms.md")
+      self.commit({"AGENTS.md": GOOD_FILES["AGENTS.md"], "README.md": GOOD_FILES["README.md"]})
+      self.assertIn("platforms", self.names())
+
    def test_changelog_line_for_a_noticeable_change(self) -> None:
       self.commit({"notes.txt": "1\n"}, "refactor: tidy")
       self.assertEqual(self.names(), [])

@@ -22,6 +22,7 @@ from pathlib import Path, PurePosixPath
 from company import OWN_COMPANY, Company, load
 
 MAX_AGENTS_LINES = 40
+MIN_APP_PLATFORMS = 2
 LEVELS = ("Everything", "Runs for people", "Installed by others")
 SOURCE_SUFFIXES = frozenset(
    (".java", ".kt", ".swift", ".cs", ".ts", ".tsx", ".py", ".go", ".rs", ".c", ".cc", ".cpp", ".h", ".hpp", ".sh", ".ps1", ".hlsl", ".metal"),
@@ -205,6 +206,47 @@ def check_agents_file(repository: Repository) -> Iterator[Finding]:
       yield Finding("agents-file", f"AGENTS.md needs a line starting 'Level:' with one of: {', '.join(LEVELS)}")
 
 
+############################################################
+# Count only build targets in the two application layouts. #
+############################################################
+def app_platforms(files: list[str]) -> set[str]:
+   targets: set[str] = set()
+   for path in files:
+      folder, _, name = path.removeprefix("app/").partition("/")
+      if folder not in {"windows", "macos", "ios", "linux"}:
+         continue
+      project = PurePosixPath(name)
+      if project.name in {"CMakeLists.txt", "Package.swift"} or project.suffix == ".csproj" or (project.name == "project.pbxproj" and project.parent.suffix == ".xcodeproj"):
+         targets.add(folder)
+   return targets
+
+
+##################################################################################
+# Declared apps opt in immediately. Existing layouts start with their next port. #
+##################################################################################
+def check_platforms(repository: Repository) -> Iterator[Finding]:
+   agents = repository.text("AGENTS.md")
+   guide = "docs/platforms.md"
+   if not any(line.strip() == "App: cross-platform" for line in agents.splitlines()):
+      targets = app_platforms(repository.files)
+      if len(targets) < MIN_APP_PLATFORMS:
+         return
+      before = repository.files_before()
+      if targets <= app_platforms(before) and guide not in before and guide not in repository.files:
+         return
+      yield Finding("platforms", "Declare 'App: cross-platform' in AGENTS.md and follow practice/cross-platform-apps.md")
+
+   if "practice/cross-platform-apps.md" not in agents:
+      yield Finding("platforms", "Tell contributors to read practice/cross-platform-apps.md in AGENTS.md")
+
+   text = repository.text(guide) if guide in repository.files else ""
+   if not text.strip() or re.search(r"{{[^{}]+}}", text):
+      yield Finding("platforms", "Fill in templates/platforms.md and save it as docs/platforms.md")
+
+   if not re.search(r"\[[^]\n]+\]\((?:\./)?docs/platforms\.md\)", repository.text("README.md")):
+      yield Finding("platforms", "Link to [Platforms](docs/platforms.md) from README.md")
+
+
 ##########################################################################################
 # Look for a lock file beside each manifest or, for a workspace, in any folder above it. #
 ##########################################################################################
@@ -351,6 +393,7 @@ def check(repository: Repository, company: Company, *, everything: bool = False)
    findings = [
       *check_files(repository, company),
       *check_agents_file(repository),
+      *check_platforms(repository),
       *check_lock_files(repository),
       *check_readmes(repository, company),
       *check_changelog(repository),

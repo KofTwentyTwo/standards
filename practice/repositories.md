@@ -61,7 +61,7 @@ pipeline applies it.
 ## Checked, always
 
 - **On every push,** to every repository, the forge runs [`tools/check.py`](../tools/check.py): files, README,
-  CHANGELOG, pipeline, headers and comments.
+  CHANGELOG, platform guide, pipeline, headers and comments.
 - **Every week,** [`tools/audit.py`](../tools/audit.py) looks at every repository on Gitea and,
   with `--mirrors`, on GitHub. It
   compares the settings above, runs the same file checks on `main`, and reports a failing `main`. That is
@@ -69,6 +69,19 @@ pipeline applies it.
 - The audit runs from a private repository, because it lists weaknesses. It uses a read-only token, and
   its report replaces the body of one open issue.
 - A finding is fixed, or allowed by a line in that repository's `AGENTS.md`, within a week.
+
+## Cross-platform apps
+
+Declare `App: cross-platform` on its own line in `AGENTS.md` from the first target.
+The `platforms` check looks for the instruction to read `practice/cross-platform-apps.md`,
+a filled-in [guide](../templates/platforms.md) at `docs/platforms.md` and a
+`[Platforms](docs/platforms.md)` link in the root README.
+
+A new port can catch a missed declaration. The checker looks under `windows/`, `macos/`,
+`ios/` and `linux/` at the root or under `app/` for C# projects, Swift packages, Xcode projects
+and CMake lists. With at least two targets it asks for the declaration when a target is added
+relative to the base branch or a guide is present on either branch. Other layouts need the
+explicit declaration. Reviewers check the guide against the real interfaces and tests.
 
 ## Retiring one
 

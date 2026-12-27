@@ -82,7 +82,9 @@ Each repository names its level in `AGENTS.md`. Each level includes the ones abo
    same parts in the same order.
 2. Every repository has a [`CHANGELOG.md`](practice/writing.md#changelog) and an `AGENTS.md` of 40 lines at
    most.
-3. A decision that would be costly to undo gets a one-page record in `docs/adr/`.
+3. For a desktop app targeting several operating systems, follow [Cross-platform apps](practice/cross-platform-apps.md)
+   from the first platform. Record the targets and tasks in the [platform guide](templates/platforms.md).
+4. A decision that would be costly to undo gets a one-page record in `docs/adr/`.
 
 ## Doing it differently
 
