@@ -24,8 +24,8 @@ that was not checked. The branch is up to date with `main` before it merges.
 Every pull request leaves the [README](writing.md#readme) true and the [CHANGELOG](writing.md#changelog)
 complete, for every project it touches.
 
-A change is ready when the reviewed branch is pushed, the pull request is open, every finding is
-resolved and every check is green.
+A change is ready when the reviewed branch is pushed, the pull request is open, every material
+finding is resolved and every check is green.
 
 ## Risk
 
@@ -39,10 +39,13 @@ author. A change that fits two levels takes the higher one.
 | **High** | Sign-in and permissions, money, migrations and stored data, infrastructure, shared workflows, new dependencies in what ships, agent settings, or a break for other people | A second review, by the third provider. The pull request says how to undo the change |
 
 - The merge bot, or the authoring agent where there is no bot, merges only after the required reviews,
-  with no open findings, green checks and an up-to-date branch.
+  with no open material findings, green checks and an up-to-date branch.
 - When merging deploys, whoever merged it watches the deploy and reverts it if it goes wrong.
-- Over 400 changed lines or 15 files, split it. If it can't be split, it goes up a level.
+- Aim to split work over 400 changed lines or 15 files so reviews stay focused. Size alone does not
+  make a low- or medium-risk change high risk.
 - Keep the high-risk part of a change in its own small pull request, so the rest doesn't wait with it.
+- Never fold unrelated chores, such as dev-only dependency updates, into an open release pull request
+  waiting on checks or merge.
 
 ## Review
 
@@ -55,17 +58,31 @@ contributor changes before merge. Apply the same rules to any updates we make.
 2. Use a separate agent on a different model from another provider, independent of all authors,
    including workers. For [high risk](#risk), add a second reviewer from a third provider and a
    rollback plan. Use only approved accounts.
-3. Give each reviewer the request, full staged diff including new files, complete proposed pull
-   request diff, instructions, READMEs, relevant standards and test results. Reviewers check
-   behavior, tests, security, style and documentation. They report findings or clearance without
-   editing, committing or delegating.
-4. Fix material issues or rebut them with evidence. Separate optional suggestions. Rerun checks
-   after edits. Send edits, conflict resolutions and disputes back to all reviewers with earlier
-   findings and responses, even if a dispute leaves the diff unchanged.
-5. Allow at most three rounds per change across all commits and pushes. One round covers all
-   reviewers. A base-only update with an identical patch needs fresh confirmation from each
-   reviewer without spending a round. If review is unavailable or blocked at the limit, stop,
-   open one [`needs-james` issue](agents.md#asking-james) and continue independent work.
+3. Give each reviewer the request, full staged and pull request diffs including new files,
+   instructions, READMEs, relevant standards and test results. Once a reviewer has completed
+   a full-diff review with findings recorded, subsequent rounds and follow-up reviews (CI fixes,
+   review fixes and conflict resolution) scope to the incremental diff, prior material findings
+   and any unchanged code the increment affects, rather than re-auditing unrelated files.
+   Require full review if prior coverage was incomplete, the base changed the patch, the risk
+   level rose or a reviewer is newly required. Reviewers check behavior, tests, security and
+   documentation, reporting blocking defects separately from optional polish without editing,
+   committing or delegating.
+4. Among review findings, only material defects (correctness bugs, security vulnerabilities,
+   data loss, broken builds or tests, or policy violations) block commit, push or merge. Log
+   optional polish, style nits and minor copy or UX ideas as follow-up issues instead of holding
+   up a release. Fix material issues or rebut them with evidence, rerun affected checks, and
+   return edits, conflict resolutions and disputes (including unchanged rebuttals) to every
+   required reviewer with earlier findings and responses. Automated forge reviewers follow the
+   same rules: block only on material defects, report polish as advisory notes, and scope
+   follow-up pushes on the same base to the incremental diff and prior material findings only
+   after a completed full-diff review.
+5. Allow at most three rounds per review cycle. A cycle runs from the first review of a change
+   until every required reviewer clears it; new findings raised during that cycle count toward
+   the same limit. A CI failure or finding raised after clearance starts a new cycle. One round
+   covers all reviewers. A base-only update with an identical patch needs fresh confirmation
+   from every required reviewer without spending a round. If review is unavailable or material
+   findings remain after three rounds, stop, open one [`needs-james` issue](agents.md#asking-james)
+   and continue independent work.
 6. Immediately before committing, verify that the base and staged tree match what every required
    reviewer accepted. Push only that work. Record the base, tree, author and reviewer models and
    providers, rounds, findings, resolutions and checks in the task and pull request.

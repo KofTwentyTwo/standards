@@ -39,7 +39,8 @@ Each repository names its level in `AGENTS.md`. Each level includes the ones abo
 4. A bug fix includes a test that fails without the fix.
 5. **Before every commit**, have another agent using a different model from another provider
    [review the staged change](practice/changes.md#review). High risk needs a second reviewer from
-   a third provider. Allow three rounds per change across all commits. Push only cleared work.
+   a third provider. Follow-up reviews scope to the new diff after full coverage, only material
+   defects block, and each review cycle allows three rounds. Push only cleared work.
 6. Every repository is [set up the same way](practice/repositories.md) and has a pipeline from its first
    commit, [made from the shared workflows](practice/pipelines.md). Nobody builds one from scratch.
 7. Before every merge, the README of each project touched is read and still true, and the CHANGELOG has a

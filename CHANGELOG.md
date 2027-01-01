@@ -6,6 +6,13 @@
 
 - Approved 2.x releases have a shared workflow for signed tags and Gitea release notes.
 
+### Changed for the next release
+
+- Size alone no longer escalates a low- or medium-risk change to high risk. Follow-up and
+  automated forge reviews scope to the incremental diff after completed full coverage, block only
+  on material defects while logging polish as follow-ups, and apply the three-round limit per
+  review cycle.
+
 ## 2.1.0 - 2026-12-27
 
 ### Added
