@@ -9,9 +9,10 @@ safely, it records the blocker and continues independent work.
   production, sign a release or change infrastructure.
 - Each repository is one project, cloned by the agent tool. Each task is one thread in its own worktree.
   An agent never works in a person's checkout. Delete the worktree when its pull request closes.
-- A host belongs to [one company](companies.md#agents-and-machines). Another company's work happens on that
-  company's own hosts and accounts.
-- A task that needs Windows or a Mac goes to a host of that kind.
+- Each agent host belongs to [one company](companies.md#agents-and-machines). Send Windows work to Windows.
+- Use only the [shared Mac](access.md#machines) named in the private agent configuration for all iOS
+  and macOS builds, tests and publishing. If busy or offline, retry there and continue other work.
+  Never request or provision a dedicated machine, VM or fallback. Report a persistent blocker once.
 - [Access](access.md) is set up before the work starts, so nothing prompts. Commands run in bash.
 
 ## Keep going

@@ -8,6 +8,7 @@
 
 ### Changed for the next release
 
+- All iOS and macOS builds and publishing use one shared Mac. Release credentials stay isolated.
 - Size alone no longer escalates a low- or medium-risk change to high risk. Follow-up and
   automated forge reviews scope to the incremental diff after completed full coverage, block only
   on material defects while logging polish as follow-ups, and apply the three-round limit per

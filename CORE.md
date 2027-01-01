@@ -18,7 +18,8 @@ adds detail to one of them.
 3. The company's page wins. It can be stricter about anything, and looser about anything except secrets.
 4. If it says nothing about something in the left column, follow these pages. If it says nothing about
    something on the right, ask. Never fill that gap from another company.
-5. Nothing crosses over: no code, data, secrets, accounts, machines or agent sessions.
+5. Keep each company's code, data, secrets, accounts, agent hosts and sessions separate. Only the
+   [designated Apple hardware](practice/access.md#machines) may be shared across companies.
 
 ## Levels
 

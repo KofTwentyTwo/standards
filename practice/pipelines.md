@@ -50,6 +50,9 @@ A repository adds only the part that is its own: how to build, test, release and
 | Kubernetes, GitOps | [gitops](../templates/pipelines/gitops) | `manifests` | The cluster follows `main` |
 | Documents, notes, settings | [documents](../templates/pipelines/documents) | `lint` | Nothing |
 
+All iOS and macOS jobs, including [publication](releases.md#making-one), run on the
+[designated shared Mac](access.md#machines). Keep the same destination when retrying.
+
 C and C++ use the row for the platform they ship on. For [cross-platform apps](cross-platform-apps.md),
 give each platform's workflow files distinct names. Keep their triggers and permissions separate.
 Run commands from the matching folder. Coordinate tag jobs so only one publishes the product release.

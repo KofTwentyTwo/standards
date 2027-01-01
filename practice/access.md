@@ -15,7 +15,11 @@ shared. Real names and addresses stay in the private infrastructure repository.
 
 - Every machine is built from code and can be replaced. Nothing is installed by hand and remembered.
 - Every machine has automatic updates, a firewall, disk encryption, correct time and monitoring.
-- A machine does one of these jobs, for one company. An agent host is never also a release runner.
+- A machine does one job for one company, except for the shared Mac named in the private agent
+  configuration. Use that Mac for every iOS and macOS build and release. Keep agent hosts separate.
+- On that Mac, isolate workspaces and caches by company and project. Keep personal sessions private.
+  Only the protected release job for the right company and tag may use its signing and publishing
+  credentials. Ordinary builds and agents have no access to them.
 
 ## Names
 

@@ -18,7 +18,9 @@ follows the versions and support rules only if someone depends on its API.
 3. The shared release workflow does the rest: runs every check again without caches, builds, signs,
    drafts the release with all of its files, then publishes.
 
-Nothing is ever built or published from a person's machine.
+Use only the [designated shared Mac](access.md#machines) for iOS and macOS builds, signing,
+notarization, uploads and publication. Use its protected release job for the approved tag.
+Never build or publish in a personal session. Other platforms still exclude personal machines.
 
 ## What a release contains
 

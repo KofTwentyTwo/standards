@@ -65,11 +65,12 @@ python shared/tools/audit.py example-company --company company.toml
 ## Agents and machines
 
 - **An agent host belongs to one company.** Its accounts, keys, tools, model subscription and copy of the
-  standards are that company's. A second company means a second machine, which can be a virtual one.
+  standards are that company's. Keep each company's agent host separate from the shared Mac.
 - A company's page is written and changed on its own host, because a conversation is a copy of what was read
   in it.
 - One screen can show the agent hosts of every company. The person crosses over; the hosts never do.
-- A build runner belongs to one company too.
+- Each runner serves one company. For iOS and macOS, runners share the
+  [designated Mac](access.md#machines) while keeping accounts, files and credentials separate.
 
 ## Add a company
 
