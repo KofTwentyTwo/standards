@@ -2,22 +2,11 @@
 
 ## Unreleased
 
-### Added for the next release
-
-- Approved 2.x releases have a shared workflow for signed tags and Gitea release notes.
-
-### Changed for the next release
-
-- All iOS and macOS builds and publishing use one shared Mac. Release credentials stay isolated.
-- Size alone no longer escalates a low- or medium-risk change to high risk. Follow-up and
-  automated forge reviews scope to the incremental diff after completed full coverage, block only
-  on material defects while logging polish as follow-ups, and apply the three-round limit per
-  review cycle.
-
-## 2.1.0 - 2026-12-27
+## 2.1.0 - 2027-01-01
 
 ### Added
 
+- Approved 2.x releases have a shared workflow for signed tags and Gitea release notes.
 - Cross-platform desktop apps have a common layout, terminal conventions and a platform guide template.
   Put `App: cross-platform` in `AGENTS.md` when starting an app, even before its first port.
 - The repository checker looks for the reading instruction, guide and README link on declared apps.
@@ -28,9 +17,14 @@
 
 ### Changed
 
+- All iOS and macOS builds and publishing use the designated shared Mac. Move any jobs on other
+  hosts to that Mac and keep release credentials isolated.
 - KOF pipelines use the company mirror for Maven Central downloads.
 - Another agent using a different model from another provider reviews the staged change before
-  every commit. Only cleared work can be pushed. The three-round limit includes follow-up commits.
+  every commit. Only cleared work can be pushed. Size alone never makes a change high risk.
+- After a full review, follow-up and automated forge reviews cover the incremental diff. Only
+  material defects block a change. Record optional polish for later. The three-round limit applies
+  to each review cycle.
 - The access guide spells out how to name accounts and keys.
 
 ## 2.0.0 - 2026-12-25
