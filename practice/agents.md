@@ -13,6 +13,8 @@ and continue independent work.
   own identity and SSH key to sign approved release tags and administer the listed release controls.
   Never grant yourself access or use another person's identity or key. Build missing automation
   by reviewed pull request.
+- For an approved KofTwentyTwo project, [create the private repository](repositories.md#settings)
+  directly with assigned forge access and verify its settings.
 - Each repository is one project, cloned by the agent tool. Each task is one thread in its own worktree.
   An agent never works in a person's checkout. Delete the worktree when its pull request closes.
 - Each agent host belongs to [one company](companies.md#agents-and-machines). Send Windows work to Windows.

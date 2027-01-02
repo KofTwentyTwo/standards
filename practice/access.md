@@ -38,10 +38,12 @@ An account's name says who is using it, and it is the same everywhere.
 
 - The two never mix. Agents don't run as a person, and a person doesn't work as an agent.
 - Agents work for one company. James can approve forge administration and release-operator access
-  for its named agent account under its own identity and SSH key: administering the company's
-  private signing repository, runners, secret-sync configuration and release approval variables,
-  and signing approved release tags. Keep the agent account out of organization `Owners`. An
-  existing administrator assigns each role and records scope, expiry and revocation. Verify live
+  for its named agent account under its own identity and SSH key. Forge administration can cover
+  [creating and configuring private repositories](repositories.md#settings) for approved projects.
+  Separate release-operator access covers the company's private signing repository, runners,
+  secret-sync configuration, release approval variables and signing approved release tags.
+  Keep the agent account out of organization `Owners`. An existing administrator assigns
+  each role and records scope, expiry and revocation. Verify live
   grants before use. Site administration reaches every tenant on a shared forge; stay strictly
   inside the approved company scope. Set release approval variables only to record James's
   decision for that exact scope and link that decision; operator access is never release approval.

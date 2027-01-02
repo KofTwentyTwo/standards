@@ -46,7 +46,7 @@ disagree, the setting wins and the page is wrong.
 3. Copy the [pipeline for its kind](practice/pipelines.md#pick-your-kind) into `.gitea/workflows/`.
 4. Copy the settings named on the language page, plus the ones
    [every repository has](practice/repositories.md#files).
-5. Apply the [forge settings](practice/repositories.md#settings).
+5. [Create the repository and verify its settings](practice/repositories.md#settings).
 6. Run `python tools/check.py <path>` from a clone of this repository.
 
 ### Set up an editor

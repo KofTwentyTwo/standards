@@ -4,6 +4,9 @@ Everything that runs is described in Git, and could be rebuilt from Git and a ba
 
 ## Everywhere
 
+For the initial setup of a private KofTwentyTwo Gitea repository, follow the
+[repository rules](repositories.md#settings). They cover only the new repository.
+
 - Nothing is changed by hand: not a server, a cluster, a firewall, a DNS record or a console setting. In
   an emergency, fix it, then put the same change in code that day.
 - Every change shows its plan before it runs. Read the plan, not only the code. A plan that destroys or

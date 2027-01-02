@@ -4,6 +4,9 @@
 
 ### Changed since 2.1.0
 
+- Agents can [create and configure private Gitea repositories](practice/repositories.md#settings)
+  directly for approved KofTwentyTwo projects using assigned access. Before a pull request
+  has a base, create `main` from the reviewed, signed setup commit after its checks pass.
 - Add a [Rust pipeline template](templates/pipelines/rust) for read-only branch checks.
 
 - Agents may use explicitly assigned forge administrator roles and release-operator access within

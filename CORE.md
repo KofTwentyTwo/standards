@@ -33,8 +33,9 @@ Each repository names its level in `AGENTS.md`. Each level includes the ones abo
 
 ## Changing things
 
-1. Every change is a branch and a pull request. Nothing is pushed to `main`. Personal notes and
-   dotfiles are the only exception.
+1. Every change uses a branch and a pull request, except personal notes, dotfiles and the
+   [initial setup of a private KofTwentyTwo repository](practice/repositories.md#settings).
+   Nothing is pushed to `main`.
 2. A pull request merges only when the build, tests, linters, secret scan and dependency scan pass.
 3. A pull request does one thing. Aim for under 400 changed lines.
 4. A bug fix includes a test that fails without the fix.

@@ -56,11 +56,28 @@ List each job of the repository's own pipeline as required. The [common checks](
 are required by the forge itself. A renamed job needs the list changed at the same time, or nothing can
 merge.
 
-Request repositories and settings through the infrastructure repository. A protected job applies
-the reviewed plan, then reads back branch rules, required checks, runner scope and permissions.
-Enroll eligible projects on creation. Verify branch writes, merge, dispatch, approval and retry
-separately. Use [assigned forge administration](access.md#names) within its approved scope.
-Keep required reviews and checks even when the forge permits an override.
+When James approves a KofTwentyTwo project, use [assigned forge access](access.md#names)
+to create and configure its private Gitea repository directly. No infrastructure request
+is needed. Use the forge API for repository settings.
+
+1. Confirm the organization and name. Create an empty private repository without automatic
+   initialization. Record its ID. Verify the ID, owner and privacy before the first push
+   and whenever resuming interrupted setup. Stop on a mismatch.
+2. Restrict writes to setup. Check runner scope, read-only build access and secret isolation.
+   With no base for a pull request, push the independently reviewed, signed first commit
+   with shared CI to a setup branch. Review and sign any fixes. Run all required checks there.
+3. Use the forge API to create `main` once from the exact reviewed, passing commit ID.
+   Immediately protect it and make it the default. Never replace a branch or relax a rule.
+   If setup fails, keep access restricted and resume from the verified state.
+4. Verify privacy, default commit, branch and tag rules, required checks and permissions.
+   Never grant yourself access or bypass a check. Test branch writes, merge, dispatch,
+   approval and retry separately. All later changes require pull requests.
+
+Creating a repository does not authorize releases. [Release enrollment](releases.md#making-one)
+requires James's approval recorded outside the agent's control.
+
+Use the infrastructure repository for public repositories, later settings changes and steps
+outside assigned access. A protected job applies the reviewed plan and verifies the result.
 
 ## Checked, always
 
