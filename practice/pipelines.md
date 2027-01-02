@@ -46,6 +46,7 @@ A repository adds only the part that is its own: how to build, test, release and
 | Website or web app | [web-app](../templates/pipelines/web-app) | `node`, then `container` | `container`, then GitOps |
 | Python | [python](../templates/pipelines/python) | `node`, with `uv` on | `node`, on a tag |
 | Go | [go](../templates/pipelines/go) | `go` | `go`, on a tag |
+| Rust | [rust](../templates/pipelines/rust) | `rust` | Build checks only |
 | OpenTofu, Ansible | [infrastructure](../templates/pipelines/infrastructure) | `lint` | The pipeline applies the merged plan |
 | Kubernetes, GitOps | [gitops](../templates/pipelines/gitops) | `manifests` | The cluster follows `main` |
 | Documents, notes, settings | [documents](../templates/pipelines/documents) | `lint` | Nothing |
@@ -58,7 +59,12 @@ give each platform's workflow files distinct names. Keep their triggers and perm
 Run commands from the matching folder. Coordinate tag jobs so only one publishes the product release.
 Add missing coordination to the shared workflows before publishing.
 
-**Not built yet:** Linux desktop, Rust, Nix and hardware (KiCad). The first project adds the shared
+Use the Rust template once `rust.yaml` is in `v1`. For a trial, pin the reviewed workflow commit.
+Follow the [Rust setup](../code/rust.md) with 1.101.0 at the repository root. Each branch push
+requires 90% line coverage overall and on changed lines, with no overall drop. Review mutation
+results in the job log.
+
+**Not built yet:** Linux desktop, Nix and hardware (KiCad). The first project adds the shared
 workflow, a template and a row here. Meanwhile use `documents` for that part, record the gap under
 `Differences` and keep all existing checks. Run the platform checks locally. Documentation checks
 alone never qualify a package for release.

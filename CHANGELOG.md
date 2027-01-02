@@ -4,6 +4,8 @@
 
 ### Changed since 2.1.0
 
+- Add a [Rust pipeline template](templates/pipelines/rust) for read-only branch checks.
+
 - Agents may use explicitly assigned forge administrator roles and release-operator access within
   the approved company scope (signing approved release tags with their own SSH key and administering
   the company's private signing repository, runners, secret-sync configuration and release approval

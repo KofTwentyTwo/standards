@@ -1,0 +1,12 @@
+---
+name: build
+"on":
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/rust.yaml@v1
