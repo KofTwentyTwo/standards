@@ -4,6 +4,8 @@
 
 ### Changed since 2.1.0
 
+- Agents may use explicitly assigned forge administrator roles within the approved company scope.
+  Host access, signing and release authorization remain separate.
 - The [monorepo guide](practice/monorepos.md) explains how to preserve history and switch
   publishing safely when combining repositories.
 - Agents verify delivery through protected workflows. Release approval can cover a specific

@@ -59,7 +59,8 @@ merge.
 Request repositories and settings through the infrastructure repository. A protected job applies
 the reviewed plan, then reads back branch rules, required checks, runner scope and permissions.
 Enroll eligible projects on creation. Verify branch writes, merge, dispatch, approval and retry
-separately. Keep new access subject to James's approval. Coding accounts stay nonadministrative.
+separately. Use [assigned forge administration](access.md#names) within its approved scope.
+Keep required reviews and checks even when the forge permits an override.
 
 ## Checked, always
 

@@ -8,7 +8,7 @@ shared. Real names and addresses stay in the private infrastructure repository.
 | Kind | Signs in as | Holds | Can reach |
 | --- | --- | --- | --- |
 | Person's computer | That person | Personal keys, in the password manager | What that person may |
-| Agent host | The agent account, no administrator rights | Its own key and narrow tokens | The forge, package registries, the internet |
+| Agent host | Company agent, no host administrator rights | Its own key and narrow tokens | The forge, package registries, the internet |
 | Build runner | The forge | One job's secrets, while it runs | What a build needs |
 | Release runner | The forge, for approved version tags or a protected tag creator | Signing and publishing | Registries and stores |
 | Server or cluster | Its services; James over the VPN | Its own services' secrets | Named neighbors only |
@@ -34,7 +34,10 @@ An account's name says who is using it, and it is the same everywhere.
 | `kof-agent` | A company's coding agents: `<company>-agent` | That company's agent hosts and its forge |
 
 - The two never mix. Agents don't run as a person, and a person doesn't work as an agent.
-- An agent account has no administrator rights and works for one company.
+- Agents work for one company. James can approve forge administration for its named agent account.
+  An existing administrator assigns the role and records scope, expiry and revocation. Verify the
+  live grant before use. Site administration reaches every tenant on a shared forge. Use only
+  the approved company scope. Keep host administration, signing and release approval separate.
 - A key is labeled `<account>@<machine>`, such as `kof-agent@build-mac`, on the machine and on the forge.
 
 ## SSH
@@ -42,8 +45,8 @@ An account's name says who is using it, and it is the same everywhere.
 - Keys are Ed25519. One per person per computer, and one per machine. A key never moves; a new machine gets
   a new key.
 - Personal keys live in the password manager and ask for approval. **A machine's key is a file on that
-  machine,** readable by one account, with no passphrase, because nobody is there to type it. It opens one
-  account with few rights, so losing it costs little and removing it takes a minute.
+  machine,** readable by one account, with no passphrase, because nobody is there to type it. Revoke a
+  lost key immediately and audit the account's actions.
 - Servers accept keys only, from named accounts, over the VPN. No passwords, no `root`, no agent forwarding.
 - Host keys are installed along with the settings. Never turn host checking off to get past a warning.
 - The settings say which key goes where, and fail at once instead of asking:
