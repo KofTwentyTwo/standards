@@ -8,8 +8,11 @@ and continue independent work.
 
 - Agents run with full access and no prompts, on [agent hosts](access.md#machines) that can't reach
   production, sign a release or change infrastructure directly. Use protected workflows for these
-  operations. Use assigned forge roles for approved administration. Never grant yourself access.
-  Build missing automation by reviewed pull request.
+  operations. Use assigned forge roles for approved administration; when authorized by James for a
+  company, its named agent account may also act as a [release operator](access.md#names) under its
+  own identity and SSH key to sign approved release tags and administer the listed release controls.
+  Never grant yourself access or use another person's identity or key. Build missing automation
+  by reviewed pull request.
 - Each repository is one project, cloned by the agent tool. Each task is one thread in its own worktree.
   An agent never works in a person's checkout. Delete the worktree when its pull request closes.
 - Each agent host belongs to [one company](companies.md#agents-and-machines). Send Windows work to Windows.

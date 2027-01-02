@@ -4,8 +4,12 @@
 
 ### Changed since 2.1.0
 
-- Agents may use explicitly assigned forge administrator roles within the approved company scope.
-  Host access, signing and release authorization remain separate.
+- Agents may use explicitly assigned forge administrator roles and release-operator access within
+  the approved company scope (signing approved release tags with their own SSH key and administering
+  the company's private signing repository, runners, secret-sync configuration and release approval
+  variables). Agent accounts stay out of organization `Owners`, raw signing and publishing
+  credentials remain unreadable to agents and out of chat logs, and release approval stays separate
+  from operator access.
 - The [monorepo guide](practice/monorepos.md) explains how to preserve history and switch
   publishing safely when combining repositories.
 - Agents verify delivery through protected workflows. Release approval can cover a specific

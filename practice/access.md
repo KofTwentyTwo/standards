@@ -22,7 +22,10 @@ shared. Real names and addresses stay in the private infrastructure repository.
   configuration. Use that Mac for every iOS and macOS build and release. Keep agent hosts separate.
 - On that Mac, isolate workspaces and caches by company and project. Keep personal sessions private.
   Only the protected release job for the right company and tag may use its signing and publishing
-  credentials. Ordinary builds and agents have no access to them.
+  credentials. Ordinary builds and agents never read, export or use them; a release operator
+  manages configuration and secret references only, keeping raw private keys in the secret store
+  and out of chat logs and ordinary builds. The operator's own SSH key for signing approved tags
+  is separate.
 
 ## Names
 
@@ -34,10 +37,14 @@ An account's name says who is using it, and it is the same everywhere.
 | `kof-agent` | A company's coding agents: `<company>-agent` | That company's agent hosts and its forge |
 
 - The two never mix. Agents don't run as a person, and a person doesn't work as an agent.
-- Agents work for one company. James can approve forge administration for its named agent account.
-  An existing administrator assigns the role and records scope, expiry and revocation. Verify the
-  live grant before use. Site administration reaches every tenant on a shared forge. Use only
-  the approved company scope. Keep host administration, signing and release approval separate.
+- Agents work for one company. James can approve forge administration and release-operator access
+  for its named agent account under its own identity and SSH key: administering the company's
+  private signing repository, runners, secret-sync configuration and release approval variables,
+  and signing approved release tags. Keep the agent account out of organization `Owners`. An
+  existing administrator assigns each role and records scope, expiry and revocation. Verify live
+  grants before use. Site administration reaches every tenant on a shared forge; stay strictly
+  inside the approved company scope. Set release approval variables only to record James's
+  decision for that exact scope and link that decision; operator access is never release approval.
 - A key is labeled `<account>@<machine>`, such as `kof-agent@build-mac`, on the machine and on the forge.
 
 ## SSH

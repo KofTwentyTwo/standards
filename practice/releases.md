@@ -17,7 +17,11 @@ follows the versions and support rules only if someone depends on its API.
 2. Verify the release decision. James can approve one release or enroll a repository and channel
    in advance for development builds, prereleases or patches. Minor versions require explicit
    enrollment for minors. Major versions and breaking changes always need a separate decision.
-   With no matching current approval, stop before tagging. The agent requests the protected tag.
+   With no matching current approval, stop before tagging. When authorized as a release operator,
+   the company's agent account signs and pushes the approved release tag with its own SSH key
+   (triggering tag-based release workflows or dispatching the protected release workflow); otherwise
+   it requests the protected tag. Release approval variables select an already approved release and
+   are never evidence of approval; operator access never replaces James's approval.
 3. The shared release workflow does the rest: runs every check again without caches, builds, signs,
    drafts the release with all of its files, then publishes.
 4. Verify the published version, checksums, signatures and installation. Follow the recovery plan
