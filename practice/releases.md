@@ -14,9 +14,19 @@ follows the versions and support rules only if someone depends on its API.
 
 1. Fill in the [release checklist](../templates/release.md) for a major or minor version. A patch needs
    only green checks.
-2. James says that it ships. The agent then creates the tag.
+2. Verify the release decision. James can approve one release or enroll a repository and channel
+   in advance for development builds, prereleases or patches. Minor versions require explicit
+   enrollment for minors. Major versions and breaking changes always need a separate decision.
+   With no matching current approval, stop before tagging. The agent requests the protected tag.
 3. The shared release workflow does the rest: runs every check again without caches, builds, signs,
    drafts the release with all of its files, then publishes.
+4. Verify the published version, checksums, signatures and installation. Follow the recovery plan
+   on failure. Keep published version tags immutable.
+
+Keep the approval outside the candidate's control. The protected workflow must independently
+verify the repository, channel, version, reviewed commit, current checks and approval scope
+before issuing credentials. Reject stale, revoked or ambiguous requests. Test the entire path
+with isolated fixtures and publication disabled before enabling a channel.
 
 Use only the [designated shared Mac](access.md#machines) for iOS and macOS builds, signing,
 notarization, uploads and publication. Use its protected release job for the approved tag.

@@ -9,8 +9,9 @@ Everything that runs is described in Git, and could be rebuilt from Git and a ba
 - Every change shows its plan before it runs. Read the plan, not only the code. A plan that destroys or
   replaces something with data stops until James says yes to that item.
 - The pull request carries the plan. It merges like any other change, and the pipeline applies exactly that
-  plan. Until a repository has that pipeline, the agent writes one command that does and checks all of
-  it, and James runs that once.
+  plan. Agents build missing automation through review. Use a protected operations identity to
+  verify the approved revision and plan, apply it, check health and return sanitized results.
+  Stop on drift. Follow the reviewed rollback plan on failure.
 - Applying twice changes nothing the second time. Check for drift every week.
 - Pin every version: providers, images, charts, roles, operating systems.
 - Try it somewhere harmless first when there is such a place. Write down how to go back before starting.

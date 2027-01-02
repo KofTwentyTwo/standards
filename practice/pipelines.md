@@ -71,7 +71,11 @@ alone never qualify a package for release.
 | A merge to `main` | Same again | Push the image, update the GitOps repository, deploy |
 | A `v*` tag | Build again from nothing, sign, publish | Not needed; the image is the version |
 
-- Test the exact thing that ships. Build it once, and promote that.
+- Test the exact thing that ships. Build it once, and promote that. Qualify each target with a
+  clean build, native and integration tests, scans, a publishing rehearsal with isolated fixtures
+  and recovery checks. Report skipped work separately.
+- Deploy approved services on merge. Verify the running digest, health and smoke tests through
+  the protected workflow. Return the revision and results to the agent.
 - A failed deploy goes back to the previous image by reverting the GitOps change.
 - A failing `main` is fixed before anything else merges.
 - Aim for an answer in 10 minutes. Cache dependencies in builds, never in releases.

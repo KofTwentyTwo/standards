@@ -10,6 +10,8 @@ Read the {{company}} standards in `CORE.md`, `practice/agents.md`, `code/README.
 For a cross-platform app, read `practice/cross-platform-apps.md` and the project's `docs/platforms.md`.
 Follow `practice/changes.md` for review before every commit and clearance before every push. Use bash.
 
+Verify authorized deployments and releases through protected workflows. Keep project approvals intact.
+
 ## Commands
 
 ```bash

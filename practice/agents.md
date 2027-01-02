@@ -1,12 +1,14 @@
 # Agents
 
-An agent brings back a reviewed pull request with passing checks. If it can't finish a change
-safely, it records the blocker and continues independent work.
+Agents own delivery through verification. Configure CI, run the full applicable suite, fix failures,
+merge cleared changes and verify authorized deployments and releases. Record any blocker once
+and continue independent work.
 
 ## Where they work
 
 - Agents run with full access and no prompts, on [agent hosts](access.md#machines) that can't reach
-  production, sign a release or change infrastructure.
+  production, sign a release or change infrastructure directly. Use protected workflows for these
+  operations. Build missing automation by reviewed pull request. Never grant yourself access.
 - Each repository is one project, cloned by the agent tool. Each task is one thread in its own worktree.
   An agent never works in a person's checkout. Delete the worktree when its pull request closes.
 - Each agent host belongs to [one company](companies.md#agents-and-machines). Send Windows work to Windows.
@@ -42,7 +44,7 @@ Ask once. Never repeat a question in another place, and never ask "shall I conti
 | What waits for him | How the wait is kept short |
 | --- | --- |
 | [Required review](changes.md#review) is blocked | Keep the change local until it passes review. A deadline never waives review |
-| Deciding to release | He says so once. The agent tags it and does the rest |
+| A release outside [standing authority](releases.md#making-one) | Ask once for that release. Execute and verify it after approval |
 | Infrastructure that stops something in use, or replaces stored data | One yes that names what stops and for how long |
 | New access | [Lasts 30 days](access.md#access-lasts-30-days) and renews itself where it can |
 | Spending money, deleting data, speaking for him | Always asked, never assumed |

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed since 2.1.0
+
+- Agents verify delivery through protected workflows. Release approval can cover a specific
+  repository, channel and version class in advance. Breaking changes still need a separate decision.
+
 ## 2.1.0 - 2027-01-01
 
 ### Added

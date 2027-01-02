@@ -55,8 +55,10 @@ List each job of the repository's own pipeline as required. The [common checks](
 are required by the forge itself. A renamed job needs the list changed at the same time, or nothing can
 merge.
 
-Settings, and new repositories, are a pull request to the infrastructure repository. It merges and the
-pipeline applies it.
+Request repositories and settings through the infrastructure repository. A protected job applies
+the reviewed plan, then reads back branch rules, required checks, runner scope and permissions.
+Enroll eligible projects on creation. Verify branch writes, merge, dispatch, approval and retry
+separately. Keep new access subject to James's approval. Coding accounts stay nonadministrative.
 
 ## Checked, always
 
