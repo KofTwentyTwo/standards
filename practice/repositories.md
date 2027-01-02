@@ -8,7 +8,8 @@ forge settings here are KofTwentyTwo's; [another company](companies.md) lists wh
 - Gitea is home. New repositories are created there, and `origin` points there.
 - GitHub is for mirrors and for the few projects that must live there. A mirror is pushed by Gitea and by
   nobody else. Its website field points home, and its issues, wiki and actions are off.
-- One product or library per repository. The name says what it is, in lower case with dashes.
+- One product or library per repository. Use lower case with dashes. For a product split across
+  repositories, follow [Combining repositories](monorepos.md).
 
 ## Files
 

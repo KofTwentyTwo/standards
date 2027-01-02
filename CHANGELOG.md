@@ -4,6 +4,8 @@
 
 ### Changed since 2.1.0
 
+- The [monorepo guide](practice/monorepos.md) explains how to preserve history and switch
+  publishing safely when combining repositories.
 - Agents verify delivery through protected workflows. Release approval can cover a specific
   repository, channel and version class in advance. Breaking changes still need a separate decision.
 
